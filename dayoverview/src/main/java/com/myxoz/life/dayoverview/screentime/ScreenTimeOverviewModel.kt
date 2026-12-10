@@ -31,7 +31,7 @@ class ScreenTimeOverviewModel(
         else -> updatingTodayFlow().subscribeToColdFlow(viewModelScope, LocalDate.now())
     }
 
-    internal val showsMore = MutableStateFlow(initialDate != null || initialDate == LocalDate.now())
+    internal val showsMore = MutableStateFlow(initialDate == null || initialDate == LocalDate.now())
 
     internal val zone: ZoneId = ZoneId.systemDefault()
     @OptIn(ExperimentalCoroutinesApi::class)

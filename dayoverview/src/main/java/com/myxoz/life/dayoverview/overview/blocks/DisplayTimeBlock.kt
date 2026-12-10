@@ -25,10 +25,12 @@ import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.def
 import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
 import com.myxoz.life.lifecore.Goals.screenTimeGoal
+import com.myxoz.life.lifecore.settings.Feature
+import com.myxoz.life.lifecore.settings.LocalSettings
 import com.myxoz.life.lifeui.diagrams.chartBasedAnimation
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
@@ -37,6 +39,9 @@ import com.myxoz.life.presentation.time.formatDuration
 
 @Composable
 internal fun DisplayTimeBlock(dayOverviewViewModel: DayOverviewViewModel) {
+    val settings = LocalSettings.current
+    val isScreenTimeEnabled by settings.has(Feature.ScreenTime).collectAsState()
+    if(!isScreenTimeEnabled) return
     val rawTimeInMs by dayOverviewViewModel.screenTime.collectAsState()
     val anim = remember { Animatable(0f) }
     LaunchedEffect(Unit) {

@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
 import com.myxoz.life.lifecore.Goals.stepsGoal
+import com.myxoz.life.lifecore.settings.Feature
+import com.myxoz.life.lifecore.settings.LocalSettings
 import com.myxoz.life.lifeui.diagrams.chartBasedAnimation
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontFamily
@@ -39,6 +41,9 @@ import com.myxoz.life.presentation.R
 
 @Composable
 internal fun DisplayStepsBlock(dayOverviewViewModel: DayOverviewViewModel){
+    val settings = LocalSettings.current
+    val isStepsEnabled by settings.has(Feature.StepCounting).collectAsState()
+    if(!isStepsEnabled) return
     val anim = remember { Animatable(0f) }
     val rawSteps by dayOverviewViewModel.steps.collectAsState()
     LaunchedEffect(rawSteps) {

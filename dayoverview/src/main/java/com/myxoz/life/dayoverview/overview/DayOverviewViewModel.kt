@@ -47,7 +47,7 @@ class DayOverviewViewModel(
     initialDate: LocalDate?
 ): ViewModel(), DateHolder {
     internal val screenTimeDetailsPath = NavPath.FullDay.ScreenTime(initialDate)
-    internal val transactionDetailsPath = NavPath.FullDay.ScreenTime(initialDate)
+    internal val transactionDetailsPath = NavPath.FullDay.Transactions(initialDate)
     override val date = when{
         initialDate != null -> MutableStateFlow(initialDate)
         else -> updatingTodayFlow().subscribeToColdFlow(viewModelScope, LocalDate.now())
@@ -87,7 +87,7 @@ class DayOverviewViewModel(
         date to today
     }.flatMapLatest { (date, today) ->
         when {
-            date == today && settings.hasAssured(Feature.StepCounting) -> screenTimeCollector.getTotalScreenTimeOnAsFlow(date, zone, 1.minutes)
+            date == today && settings.hasAssured(Feature.ScreenTime) -> screenTimeCollector.getTotalScreenTimeOnAsFlow(date, zone, 1.minutes)
             date < today -> daySummary.map { it?.screenTime }
             else -> flowOf(null)
         }

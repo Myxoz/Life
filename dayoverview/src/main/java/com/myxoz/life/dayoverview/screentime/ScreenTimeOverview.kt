@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -70,14 +69,12 @@ fun ScreenTimeOverview(screenTimeOverviewModel: ScreenTimeOverviewModel) {
             val pm = remember { context.packageManager }
             val associatedDaySummary by screenTimeOverviewModel.associatedDaySummary.collectAsState()
             val androidScreenTime by screenTimeOverviewModel.androidScreenTime.collectAsState()
-            val rawDisplayedEntries by remember {
-                derivedStateOf {
-                    if(showsMore) androidScreenTime else associatedDaySummary?.topApps?.map {
-                        AccUsageDataSession(it.packagename, it.duration)
-                    }
+            val displayedEntries =
+                if (showsMore)
+                    androidScreenTime
+                else associatedDaySummary?.topApps?.map {
+                    AccUsageDataSession(it.packagename, it.duration)
                 }
-            }
-            val displayedEntries = rawDisplayedEntries
             Column(
                 Modifier
                     .fillMaxWidth()
