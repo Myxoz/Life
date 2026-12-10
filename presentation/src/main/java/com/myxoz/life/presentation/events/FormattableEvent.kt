@@ -19,7 +19,7 @@ private val WORKTEXTCOLOR = Color.White
 private val SPONTTEXTCOLOR = Color(0xFF444444)
 enum class FormattableEvent(
     val displayName: String,
-    val textColors: Color,
+    val textColor: Color,
     val bg: Color,
     val secondary: Color?,
     val tagColors: TagColors?
@@ -98,7 +98,7 @@ enum class FormattableEvent(
         val TagEvents = setOf(Spont, Hobby, Learn, Social, Work)
         val TitleEvents = setOf(Spont, Hobby, Learn, Social, DigSoc, Work, Timewaste)
         val DetailsEvents = setOf(Hobby, Learn, Work)
-        val PeopleEvent = setOf(Social, DigSoc)
+        val PeopleEvents = setOf(Social, DigSoc)
         fun RawEvent.formattable() =
             when(this) {
                 is DigSocEvent -> DigSoc

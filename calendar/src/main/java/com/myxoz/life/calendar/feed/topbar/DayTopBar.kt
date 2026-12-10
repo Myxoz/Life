@@ -18,7 +18,7 @@ import com.myxoz.life.calendar.feed.events.dateBarHeight
 import com.myxoz.life.calendar.feed.events.daySummaryHeight
 import com.myxoz.life.calendar.feed.events.paddingBetweenSummaryAndDate
 import com.myxoz.life.lifecore.NavPath
-import com.myxoz.life.lifeui.providers.LocalNavController
+import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.reusedcompose.rippleClick
 import java.time.LocalDate
 
@@ -27,7 +27,7 @@ internal fun DayTopBar(
     topBarAggregator: TopBarAggregator,
     date: LocalDate,
 ) {
-    val nav = LocalNavController.current
+    val nav = LocalNavigation.current
     Column(
         Modifier
             .fillMaxWidth()

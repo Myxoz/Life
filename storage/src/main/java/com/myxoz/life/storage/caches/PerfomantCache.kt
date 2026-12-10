@@ -72,7 +72,7 @@ internal open class PerformantCache<K: Any, V: Any>(
         }
         return valueMap.entries.map { it.key to it.value }
     }
-    private suspend fun getAndCommitUnfetchedValues(keys: List<K>): List<Pair<K, V>> {
+    private suspend fun getAndCommitUnfetchedValues(keys: Iterable<K>): List<Pair<K, V>> {
         val needFetching = keys.filter { needsFetching(it) }
         if(needFetching.isEmpty()) return emptyList()
         val new = needFetching
@@ -91,7 +91,7 @@ internal open class PerformantCache<K: Any, V: Any>(
         }
     }
 
-    fun assureIsFetchingOrCachedAll(keys: List<K>){
+    fun assureIsFetchingOrCachedAll(keys: Iterable<K>){
         fetchScope.launch {
             getAndCommitUnfetchedValues(keys)
         }
@@ -129,7 +129,7 @@ internal open class PerformantCache<K: Any, V: Any>(
         }.distinctUntilChanged()
     }
     val allValuesFlow = content.map { it.values.toList() }
-    fun flowsByKey(keys: List<K>): Flow<List<V>> {
+    fun flowsByKey(keys: Set<K>): Flow<List<V>> {
         assureIsFetchingOrCachedAll(keys)
         return content.map { map ->
             keys.mapNotNull { key -> map[key] }

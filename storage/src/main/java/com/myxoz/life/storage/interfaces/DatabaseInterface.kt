@@ -20,7 +20,7 @@ import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
 class DatabaseInterface internal constructor(
-    val hooks: UpdateHooks,
+    internal val hooks: UpdateHooks,
     val keyValueStore: KeyValueStore,
     val calendarInterface: CalendarInterface,
     val daySummaryInterface: DaySummaryInterface,

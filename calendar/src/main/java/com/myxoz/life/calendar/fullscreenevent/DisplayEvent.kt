@@ -18,12 +18,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,13 +34,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
-import com.myxoz.life.LocalScreens
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.android.integration.HVV
-import com.myxoz.life.api.syncables.LocationSyncable
-import com.myxoz.life.lifeui.providers.LocalNavController
+import com.myxoz.life.lifecore.GMaps
+import com.myxoz.life.lifecore.HVV
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.bars.TimedTagLikeBar
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.ArrowDirection
+import com.myxoz.life.lifeui.reusedcompose.Chip
+import com.myxoz.life.lifeui.reusedcompose.drawArrowBehind
+import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.reusedcompose.toDp
+import com.myxoz.life.lifeui.reusedcompose.toPx
+import com.myxoz.life.lifeui.theme.FontFamily
+import com.myxoz.life.lifeui.theme.FontSize
+import com.myxoz.life.lifeui.theme.TypoStyle
+import com.myxoz.life.presentation.EventTagFormatting.Companion.formattable
+import com.myxoz.life.presentation.R
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.events.DetailsEvent
 import com.myxoz.life.storage.events.DigSocEvent
@@ -50,24 +60,12 @@ import com.myxoz.life.storage.events.TagEvent
 import com.myxoz.life.storage.events.TimewasteEvent
 import com.myxoz.life.storage.events.TitleEvent
 import com.myxoz.life.storage.events.TravelEvent
-import com.myxoz.life.storage.events.additionals.EventType
-import com.myxoz.life.storage.events.additionals.TimedTagLikeContainer.Companion.TimedTagLikeBar
-import com.myxoz.life.ui.ArrowDirection
-import com.myxoz.life.ui.Chip
-import com.myxoz.life.ui.drawArrowBehind
-import com.myxoz.life.ui.theme.FontFamily
-import com.myxoz.life.ui.theme.FontSize
-import com.myxoz.life.ui.theme.TypoStyle
-import com.myxoz.life.utils.formatTimeStamp
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.toDp
-import com.myxoz.life.utils.toPx
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DisplayEvent(fullEvent: SyncedEvent) {
+internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: DisplayEventAggregator) {
     val context = LocalContext.current
-    val screens = LocalNavController.current
+    val nav = LocalNavigation.current
     Column(
         Modifier
             .verticalScroll(rememberScrollState())
@@ -75,21 +73,22 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Spacer(Modifier.height(20.dp))
-        if (fullEvent.raw is TitleEvent) {
+        val rawEvent = fullEvent.raw
+        if (rawEvent is TitleEvent) {
             Text(
-                fullEvent.raw.title.takeIf { it.isNotBlank() } ?: "Kein Titel",
+                rawEvent.title.takeIf { it.isNotBlank() } ?: "Kein Titel",
                 Modifier
                     .fillMaxWidth(),
                 style =
-                    if (fullEvent.raw.title.isNotBlank())
+                    if (rawEvent.title.isNotBlank())
                         TypoStyle(Theme.primary, FontSize.XXLARGE, FontFamily.Display)
                     else
                         TypoStyle(Theme.secondary, FontSize.XXLARGE).copy(fontStyle = FontStyle.Italic)
             )
         }
-        if (fullEvent.raw is DetailsEvent && fullEvent.raw.details != null) {
+        if (rawEvent is DetailsEvent && rawEvent.details != null) {
             Text(
-                fullEvent.raw.details ?: "",
+                rawEvent.details ?: "",
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 10.dp),
@@ -97,27 +96,20 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
             )
         }
         Spacer(Modifier.height(10.dp))
-        if (fullEvent.raw is TagEvent) {
+        if (rawEvent is TagEvent) {
             val tagsHeight = FontSize.SMALL.size.toDp() + 2.dp
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                fullEvent.raw.eventTags.forEach {
+                rawEvent.eventTags.forEach {
                     Row(
                         Modifier
                             .padding(vertical = 5.dp)
                             .background(Theme.secondaryContainer, CircleShape)
                             .clip(CircleShape)
                             .rippleClick{
-                                screens.openCalendarWithSearch{
-                                    tags.value = tags.value.toMutableList().apply {
-                                        MutableList.add(it)
-                                    }
-                                    if(selectedEventTypes.value.isEmpty())
-                                        selectedEventTypes.value = _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.order.filter { t -> t.isTagEvent() }
-                                    else
-                                        selectedEventTypes.value = selectedEventTypes.value.filter { t -> t.isTagEvent() }
-                                            .ifEmpty { _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.order.filter { t -> t.isTagEvent() } }
+                                displayEventAggregator.searchWith {
+                                    this.putTags(this.selectedTags + it)
                                 }
                             }
                             .padding(horizontal = 10.dp, vertical = 5.dp)
@@ -126,13 +118,13 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            painterResource(it.drawable),
-                            it.displayName,
-                            modifier = height(tagsHeight),
+                            painterResource(it.formattable().drawable),
+                            it.formattable().displayName,
+                            modifier = Modifier.height(tagsHeight),
                             tint = Theme.onSecondaryContainer
                         )
                         Text(
-                            it.displayName,
+                            it.formattable().displayName,
                             color = Theme.onSecondaryContainer,
                             fontSize = FontSize.MEDIUM.size
                         )
@@ -140,28 +132,22 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
                 }
             }
         }
-        if(fullEvent.raw is DigSocEvent) {
-            TimedTagLikeBar(fullEvent.raw.digSocEntries) {
-                screens.openCalendarWithSearch {
-                    selectedEventTypes.value = listOf(_root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.DigSoc)
-                    digsocPlatforms.value = digsocPlatforms.value.toMutableList().apply {
-                        add(it)
-                    }
+        if(rawEvent is DigSocEvent) {
+            TimedTagLikeBar(rawEvent.digSocEntries) {
+                displayEventAggregator.searchWith {
+                    this.putDigSocPlatforms(setOf(it))
                 }
             }
         }
-        if(fullEvent.raw is TimewasteEvent) {
-            TimedTagLikeBar(fullEvent.raw.timewastePlatforms) {
-                screens.openCalendarWithSearch {
-                    selectedEventTypes.value = listOf(_root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.Timewaste)
-                    timewastePlatform.value = timewastePlatform.value.toMutableList().apply {
-                        MutableList.add(it)
-                    }
+        if(rawEvent is TimewasteEvent) {
+            TimedTagLikeBar(rawEvent.timewastePlatforms) {
+                displayEventAggregator.searchWith {
+                    putTimewastePlatforms(setOf(it))
                 }
             }
         }
-        if (fullEvent.raw is PeopleEvent) {
-            val displayedPeople by LocalScreens.current.activityScopedState.crossRepoSuper.getPeople(fullEvent.raw.people).collectAsState()
+        if (rawEvent is PeopleEvent) {
+            val displayedPeople by displayEventAggregator.allPeopleFlow.collectAsState(listOf())
             Spacer(Modifier.height(10.dp))
             Text("Mit:", style = TypoStyle(Theme.onSecondaryContainer, FontSize.LARGE))
             FlowRow(
@@ -171,20 +157,10 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
                 displayedPeople.forEach {
                     Chip(
                         {
-                            screens.openPersonDetails(it.id)
+                            nav.navigate(NavPath.Menu.Contacts.SpecificPerson.FullScreen(it.id))
                         }, {
-                            screens.openCalendarWithSearch {
-                                selectedPeople.value =
-                                    selectedPeople.value.toMutableList().apply {
-                                        MutableList.add(it.id)
-                                    }
-                                if (selectedEventTypes.value.isEmpty())
-                                    selectedEventTypes.value =
-                                        _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.order.filter { t -> t.isPeopleEvent() }
-                                else
-                                    selectedEventTypes.value = selectedEventTypes.value
-                                        .filter { t -> t.isPeopleEvent() }
-                                        .ifEmpty { _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.order.filter { t -> t.isPeopleEvent() } }
+                            displayEventAggregator.searchWith {
+                                selectedPeople = setOf(it.id)
                             }
                         }
                     ) {
@@ -194,115 +170,31 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
                         )
                     }
                 }
-                if(fullEvent.raw is SocialEvent && fullEvent.raw.more)
+                if(rawEvent is SocialEvent && rawEvent.more)
                     Chip(null, null, color = Color.Transparent) {
                         Text("+ Weitere", style = TypoStyle(Theme.secondary, FontSize.MEDIUM))
                     }
             }
         }
-        if (fullEvent.raw is TravelEvent) {
-            val profileViewModel = LocalScreens.current.activityScopedState.crossRepoSuper
-            val from by profileViewModel.getLocationById(fullEvent.raw.from).collectAsState()
-            val to by profileViewModel.getLocationById(fullEvent.raw.to).collectAsState()
-            val size = FontSize.MEDIUM.size.toDp()
-            @Composable
-            fun RenderLocation(location: LocationSyncable?, isFrom: Boolean) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(Theme.surfaceContainerHighest, RoundedCornerShape(20))
-                        .clip(RoundedCornerShape(20))
-                        .rippleClick{
-                            screens.openLocation(location?:return@rippleClick)
-                        }
-                        .padding(20.dp)
-                ) {
-                    Text(
-                        location?.name ?: "",
-                        style = TypoStyle(Theme.primary, FontSize.XLARGE)
-                    )
-                    Spacer(Modifier.height(5.dp))
-                    Text(
-                        location?.toAddress() ?: "",
-                        style = TypoStyle(Theme.secondary, FontSize.MEDIUM)
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        location?.toCords() ?: "",
-                        style = TypoStyle(Theme.secondary, FontSize.SMALLM)
-                    )
-                    Spacer(Modifier.height(15.dp))
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            Modifier.Companion
-                                .weight(1f)
-                                .background(Theme.primaryContainer, CircleShape)
-                                .clip(CircleShape)
-                                .rippleClick {
-                                    AndroidUtils.openLink(
-                                        context,
-                                        HVV.constructLink(if(isFrom) location else null, if(isFrom) null else location)
-                                    )
-                                }
-                                .padding(vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(
-                                10.dp,
-                                Alignment.CenterHorizontally
-                            ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.hvv),
-                                "HVV",
-                                height(FontSize.LARGE.size.toDp()),
-                                Theme.onPrimaryContainer
-                            )
-                            Text(
-                                "HVV App",
-                                style = TypoStyle(Theme.onPrimaryContainer, FontSize.MEDIUM)
-                            )
-                        }
-                        Row(
-                            Modifier.Companion
-                                .weight(1f)
-                                .background(Theme.primaryContainer, CircleShape)
-                                .clip(CircleShape)
-                                .rippleClick {
-                                    LocationSyncable.openInGoogleMaps(
-                                        context,
-                                        location
-                                    )
-                                }
-                                .padding(vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(
-                                10.dp,
-                                Alignment.CenterHorizontally
-                            ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.gmaps),
-                                "Maps",
-                                height(FontSize.LARGE.size.toDp()),
-                                Theme.onPrimaryContainer
-                            )
-                            Text(
-                                "Google Maps",
-                                style = TypoStyle(Theme.onPrimaryContainer, FontSize.MEDIUM)
-                            )
-                        }
-                    }
+        if (rawEvent is TravelEvent) {
+            val allLocations by displayEventAggregator.allLocationsFlow.collectAsState(listOf())
+            val from by remember {
+                derivedStateOf {
+                    allLocations.find { it.id == rawEvent.from }
                 }
             }
+            val to by remember {
+                derivedStateOf {
+                    allLocations.find { it.id == rawEvent.to }
+                }
+            }
+            val size = FontSize.MEDIUM.size.toDp()
             Column(
                 Modifier
                     .fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                RenderLocation(from, true)
+                RenderLocation(from, true, rawEvent.eventTime)
                 Row(
                     Modifier
                         .height(IntrinsicSize.Min)
@@ -320,21 +212,13 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
                                 .padding(vertical = 2.dp)
                                 .clip(CircleShape)
                                 .background(Theme.primaryContainer).rippleClick {
-                                    LocationSyncable.openRouteInGoogleMaps(
-                                        context,
-                                        from?.toAddress()?.substringBeforeLast(","),
-                                        from?.lat,
-                                        from?.longitude,
-                                        to?.toAddress()?.substringBeforeLast(","),
-                                        to?.lat,
-                                        to?.longitude,
-                                    )
+                                    GMaps.openRouteInGoogleMaps(context, from, to)
                                 }.padding(5.dp)
                         ) {
                             Icon(
                                 painterResource(R.drawable.gmaps),
                                 "Maps",
-                                size(size)
+                                Modifier.size(size)
                                 ,
                                 Theme.onPrimaryContainer
                             )
@@ -345,22 +229,13 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
                                 .padding(vertical = 2.dp)
                                 .clip(CircleShape)
                                 .background(Theme.primaryContainer).rippleClick {
-                                    AndroidUtils.openLink(
-                                        context, HVV.constructLink(
-                                            from,
-                                            to,
-                                            if(fullEvent.raw.end > System.currentTimeMillis())
-                                                fullEvent.raw.start.formatTimeStamp(calendar)
-                                            else
-                                                null
-                                        )
-                                    )
+                                    HVV.openHVV(context, from, to, rawEvent.eventTime, true)
                                 }.padding(5.dp)
                         ) {
                             Icon(
                                 painterResource(R.drawable.hvv),
                                 "HVV",
-                                size(size)
+                                Modifier.size(size)
                                 ,
                                 Theme.onPrimaryContainer
                             )
@@ -374,9 +249,9 @@ fun DisplayEvent(fullEvent: SyncedEvent) {
                         ,
                     )
                     Spacer(Modifier.width(5.dp))
-                    TimedTagLikeBar(fullEvent.raw.vehicles)
+                    TimedTagLikeBar(rawEvent.vehicles)
                 }
-                RenderLocation(to, false)
+                RenderLocation(to, false, rawEvent.eventTime)
             }
         }
     }

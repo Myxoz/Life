@@ -1,0 +1,42 @@
+package com.myxoz.life
+
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.navigation.LocalNavigationProvider
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import kotlin.reflect.KClass
+
+class LocalNavigationProviderImpl(
+    val nav: NavController,
+    val calendarFeedApplicationState: CalendarFeedApplicationState
+): LocalNavigationProvider {
+    override fun navigate(route: NavPath, popUpToHome: Boolean) {
+        if(route == NavPath.Home && nav.currentDestination?.hasRoute<NavPath.Home>() == false) {
+            nav.popBackStack(NavPath.Home, false)
+            return
+        }
+        if(popUpToHome && nav.previousBackStackEntry?.destination?.hasRoute<NavPath.Home>() == true) {
+            nav.navigate(route) {
+                popUpTo(NavPath.Home)
+            }
+            return
+        }
+        nav.navigate(route)
+    }
+
+    override fun back() {
+        nav.popBackStack()
+    }
+
+    override fun <T: NavPath> fullyNavigatedTo(destination: KClass<T>): Flow<Boolean> =
+        nav.currentBackStackEntryFlow.map { it.destination.hasRoute(destination) }
+
+    override fun openCalendarAt(date: LocalDate) {
+        calendarFeedApplicationState.setDate(date)
+        navigate(NavPath.Home)
+    }
+}

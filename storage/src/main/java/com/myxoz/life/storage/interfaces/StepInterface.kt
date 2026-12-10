@@ -31,7 +31,7 @@ class StepInterface internal constructor(
     private val stepsAtMidnight = MutableStateFlow(keyValueStore.get(stepsAtMidnightKey, 0))
     internal fun debugGetSteps() = _steps.value
     internal fun debugGetMidnightSteps() = stepsAtMidnight.value
-    private var lastDateSaved by keyValueStore.getAsState(lastStepsDateKey,LocalDate.now().minusDays(1))
+    private val lastDateSaved = keyValueStore.getAsWritableMutableState(lastStepsDateKey,LocalDate.now().minusDays(1))
     internal fun debugLastSteps() = lastDateSaved
     val steps = _steps.combine(stepsAtMidnight) { steps, atMidnight ->  steps - atMidnight }
     fun initialSteps() = _steps.value - stepsAtMidnight.value
@@ -39,12 +39,12 @@ class StepInterface internal constructor(
     private suspend fun resetStepsAsOldDay(totalSteps: Long? = null, midnightSteps: Long? = null) {
         val today = LocalDate.now()
         val stepsToInsert = (lastStepsAmount - stepsAtMidnight.value).coerceAtLeast(0).toInt()
-        insertedSteps.overwrite(lastDateSaved.toEpochDay(), stepsToInsert)
-        dao.insertSteps(ProposedStepsEntity(lastDateSaved.toEpochDay(), stepsToInsert))
+        insertedSteps.overwrite(lastDateSaved.value.toEpochDay(), stepsToInsert)
+        dao.insertSteps(ProposedStepsEntity(lastDateSaved.value.toEpochDay(), stepsToInsert))
 
         // ----------
 
-        lastDateSaved = today
+        lastDateSaved.value = today
         stepsAtMidnight.value = midnightSteps ?: totalSteps ?: lastStepsAmount
         lastStepsAmount = totalSteps ?: lastStepsAmount
         keyValueStore.edit {
@@ -93,7 +93,7 @@ From 30681 to 30680 at 1773570464845 (15.03.2026 11:27:44)
                     mutable?:listOf()
                 }
                 // To new day (edge case e.x. reboot at midnight)
-                if(today > lastDateSaved) {
+                if(today > lastDateSaved.value) {
                     resetStepsAsOldDay(totalSensorSteps, 0)
                 } else { // Step drop durring the day
                     val atMid = -lastStepsAmount + stepsAtMidnight.value
@@ -105,7 +105,7 @@ From 30681 to 30680 at 1773570464845 (15.03.2026 11:27:44)
                     lastStepsAmount = totalSensorSteps
                     _steps.value = totalSensorSteps
                 }
-            } else if (today > lastDateSaved) {
+            } else if (today > lastDateSaved.value) {
                 resetStepsAsOldDay(totalSensorSteps)
             }
 
@@ -114,7 +114,7 @@ From 30681 to 30680 at 1773570464845 (15.03.2026 11:27:44)
             _steps.value = totalSensorSteps
             if (delta >= 10) {
                 lastStepsAmount = totalSensorSteps
-                lastDateSaved = today
+                lastDateSaved.value = today
                 savePersistentSteps(today)
             }
         }

@@ -25,7 +25,7 @@ class DebugInterface internal constructor(
     fun lastStepAmountSaved() = stepInterface.debugGetSteps()
     fun stepsAtMidnight() = stepInterface.debugGetMidnightSteps()
     fun stepsLastSaved() = stepInterface.debugLastSteps()
-    var stepResetLog = keyValueStore.getAsState(stepLogs)
+    var stepResetLog = keyValueStore.getAsWritableMutableState(stepLogs, listOf())
     companion object {
         private val debugKeyPrefix = KeyValueStorePrefix("debug")
         private val stepLogs = debugKeyPrefix.keyOfType("stepLog", KeyValueType.StringListType)

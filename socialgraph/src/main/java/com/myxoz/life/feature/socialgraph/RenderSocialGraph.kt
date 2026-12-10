@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.myxoz.life.feature.socialgraph.RenderableSocialGraph.Companion.rotateBy
-import com.myxoz.life.presentation.time.formatMsToDuration
+import com.myxoz.life.presentation.time.formatDuration
 import com.myxoz.life.storage.api.syncables.PersonSyncable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -187,7 +187,7 @@ internal fun SocialGraphGraph(socialGraph: RenderableSocialGraph, requestPeopleN
                 val edgeCenter = socialGraph.centerOf(edge) ?: return@forEach
                 relevantEdgeTextPaint.color = displayNode.fontColor(CurrentTheme).toArgb()
                 drawContext.canvas.nativeCanvas.drawText(
-                    weight.formatMsToDuration(true),
+                    weight.formatDuration(),
                     edgeCenter.x,
                     edgeCenter.y + 15f,
                     relevantEdgeTextPaint

@@ -5,6 +5,7 @@ import com.myxoz.life.core.Rangable
 import com.myxoz.life.core.Rangable.Companion.rangableTo
 import com.myxoz.life.core.Rangable.Companion.startAndEndInMs
 import com.myxoz.life.core.dif
+import com.myxoz.life.core.nullIfEmpty
 import com.myxoz.life.core.toLocalDate
 import com.myxoz.life.storage.api.API
 import com.myxoz.life.storage.api.helper.MixedBankingEntity
@@ -95,7 +96,7 @@ class BankingInterface internal constructor(
         _manualTransactions.overwrite(new.id, new)
     }
 
-    internal suspend fun deleteManualTransaction(old: ManualTransactionSyncable){
+    suspend fun deleteManualTransaction(old: ManualTransactionSyncable){
         old.deleteAndSync(syncHelper)
         _manualTransactions.remove(old.id)
     }
@@ -167,9 +168,23 @@ class BankingInterface internal constructor(
         if(alreadyExists) return
         putManualTransaction(future)
     }
-    private suspend fun putManualTransaction(manual: ManualTransactionSyncable){
+    suspend fun putManualTransaction(manual: ManualTransactionSyncable){
         _manualTransactions.overwrite(manual.id, manual)
         manual.saveAndRequestSync(syncHelper)
+    }
+    suspend fun mergeAndSave(old: ManualTransactionSyncable?, name: String, purpose: String?, amountCents: Int, timestamp: Instant) {
+        val oldId = old?.id
+        val new = ManualTransactionSyncable(
+            oldId ?: API.generateId(),
+            old?.digital ?: false,
+            old?.cashless ?:false,
+            amountCents,
+            name,
+            timestamp,
+            purpose?.nullIfEmpty(),
+        )
+        putManualTransaction(new)
+
     }
     private suspend fun checkForExistingTransaction(future: ManualTransactionSyncable): Boolean {
         val day = future.timestamp.toLocalDate(zone)
@@ -250,6 +265,8 @@ class BankingInterface internal constructor(
     fun getDebtFor(person: Long): Flow<List<TransactionSplitSyncable>?> {
         return _transactionSplitCache.getInterlockedFlowFor(person)
     }
+
+    fun getManualTransaction(key: Long) = _manualTransactions.flowFor(key)
 
     fun getTransaction(pair: BankingDisplayEntityKey): Flow<MixedBankingEntity?> {
         val flow = if(pair.second != null)

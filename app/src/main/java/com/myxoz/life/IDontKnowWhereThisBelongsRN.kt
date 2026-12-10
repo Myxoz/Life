@@ -68,6 +68,7 @@ import com.myxoz.life.lifeui.theme.EventColors
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.lifeui.theme.TypoStyle
+import com.myxoz.life.presentation.LocationFormatting.coordsToDMS
 import com.myxoz.life.ui.transactions.TransactionFeedRepo
 import com.myxoz.life.utils.diagrams.PieChart
 import com.myxoz.life.utils.formatMinutesToVisual
@@ -162,16 +163,6 @@ val icon: Int = when{
 }
 
 
-@Composable
-override fun ModifyEventInputs(setSyncableTo: (FeedInstantEventSyncable) -> Unit) {
-    InputField(short.ifEmpty { null }, "Kategorie/Kurzfassung") {
-        setSyncableTo(copy(short = it))
-    }
-    InputField(details?.ifEmpty { null }, "Beschreibung") {
-        setSyncableTo(copy(details = it.nullIfEmpty()))
-    }
-}
-val syncEngine = SyncEngine(api, permissionChecker)
 fun copy(
     name: String = this.name,
     longitude: Double = this.longitude,
@@ -188,124 +179,7 @@ companion object : ServerSyncableCompanion<LocationSyncable> {
     fun coordinatesToString(lat: Double, longitude: Double): String {
         return "%.6f, %.6f (${coordsToDMS(lat, longitude)})".format(lat, longitude)
     }
-    fun coordsToDMS(lat: Double, longitude: Double): String {
-        fun toDMS(coordinate: Double, isLat: Boolean): String {
-            val abs = abs(coordinate)
-            val degrees = abs.toInt()
-            val minutesFloat = (abs - degrees) * 60
-            val minutes = minutesFloat.toInt()
-            val seconds = (minutesFloat - minutes) * 60
-            val hemisphere = when {
-                isLat && coordinate >= 0 -> "N"
-                isLat && coordinate < 0 -> "S"
-                !isLat && coordinate >= 0 -> "E"
-                else -> "W"
-            }
-            return "%d°%d'%1.1f\"%s".format(degrees, minutes, seconds, hemisphere)
-        }
-
-        val latDMS = toDMS(lat, true)
-        val lonDMS = toDMS(longitude, false)
-        return "$latDMS, $lonDMS"
-    }
-
-    fun openInGoogleMaps(context: Context, location: LocationSyncable?) = openInGoogleMaps(
-        context,
-        location?.toAddress(),
-        location?.lat,
-        location?.longitude,
-        location?.name ?: ""
-    )
-
-    fun openInGoogleMaps(
-        context: Context,
-        address: String? = null,
-        lat: Double? = null,
-        lon: Double? = null,
-        label: String = ""
-    ) {
-        val uri = when {
-            lat != null && lon != null ->
-                "geo:$lat,$lon?q=$lat,$lon($label)".toUri()
-
-            address != null ->
-                "geo:0,0?q=${Uri.encode(address)}".toUri()
-
-            else -> return
-        }
-
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        intent.setPackage("com.google.android.apps.maps")
-        context.startActivity(intent)
-    }
-
-    fun openRouteInGoogleMaps(
-        context: Context,
-        fromAddress: String? = null,
-        fromLat: Double? = null,
-        fromLon: Double? = null,
-        toAddress: String? = null,
-        toLat: Double? = null,
-        toLon: Double? = null,
-        mode: String = "transit" // can be "driving", "walking", "transit", "bicycling"
-    ) {
-        val origin = when {
-            fromLat != null && fromLon != null -> "$fromLat,$fromLon"
-            !fromAddress.isNullOrBlank() -> Uri.encode(fromAddress)
-            else -> "My Location"
-        }
-
-        val destination = when {
-            toLat != null && toLon != null -> "$toLat,$toLon"
-            !toAddress.isNullOrBlank() -> Uri.encode(toAddress)
-            else -> return
-        }
-
-        val uri = ("https://www.google.com/maps/dir/?api=1" +
-                "&origin=$origin" +
-                "&destination=$destination" +
-                "&travelmode=$mode").toUri()
-
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        intent.setPackage("com.google.android.apps.maps")
-        context.startActivity(intent)
-    }
 }
-@Composable
-override fun BoxScope.RenderContent(
-    oneHourDp: Dp,
-    startOfDay: Long,
-    endOfDay: Long,
-    isSmall: Boolean,
-    blockHeight: Int
-) {
-    Row(
-        Modifier
-            .padding(horizontal = if(isSmall) 2.dp else 5.dp)
-            .fillMaxWidth()
-            .align(Alignment.TopCenter)
-            .height(oneHourDp/4*blockHeight.coerceIn(0,2)),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if(isSmall) Arrangement.Center else Arrangement.SpaceBetween
-    ) {
-        if(!isSmall) Icon(
-            painterResource(if(blockHeight == 1) R.drawable.sleep_horr else R.drawable.sleep),
-            "Sleep",
-            Modifier
-                .height(((blockHeight*.9f).coerceIn(0f, 2f)*oneHourDp/4)),
-            tint = OldColors.SECONDARYFONT
-        )
-        Text(
-            length().formatMsToDuration(true),
-            fontSize = ((blockHeight*.9f).coerceIn(0f, if(!isSmall) 2f else 1.25f)*oneHourDp/4).toSp(),
-            color = type.colors.textColor,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
-
 fun length() = (end - start).coerceAtLeast(15*1000L*60)
 fun getAllStrechedDays(zone: ZoneId): List<LocalDate> {
     val startDate = Instant.ofEpochSecond(start/1000).atZone(zone).toLocalDate()
@@ -356,13 +230,6 @@ suspend fun eraseFromDB(db: WriteEventDetailsDao, id: Long) {
     eraseEventSpecificsFromDB(db, id)
 }
 protected abstract fun addEventSpecifics(jsonObject: JSONObject): JSONObject
-fun getBackgroundBrush(alpha: Float = 1f) = if(!uss && !usl) SolidColor(type.colors.bg.copy(alpha)) else Brush.verticalGradient(
-    listOf(
-        if(uss) Color.Transparent else type.colors.bg.copy(alpha),
-        type.colors.bg.copy(alpha),
-        if(usl) Color.Transparent else type.colors.bg.copy(alpha)
-    )
-)
 fun toJson(): JSONObject =
     addEventSpecifics(
         JSONObject()
@@ -435,42 +302,6 @@ companion object {
     }
 }
 companion object {
-    @Composable
-    @OptIn(ExperimentalLayoutApi::class)
-    fun <T: TagLike> TimedTagLikeBar(tags: List<TimedTagLikeContainer<T>>, onClick: ((T)->Unit)? = null){
-        val size = FontSize.MEDIUM.size.toDp()
-        FlowRow {
-            tags.forEach {
-                Box(
-                    Modifier.padding(2.dp)
-                    // Due to weirdness with vertical arrangement: last item ommited
-                ) {
-                    Chip(
-                        {
-                            onClick?.invoke(it.type)
-                        },
-                        spacing = 5.dp
-                    ) {
-                        Icon(
-                            painterResource(it.type.drawable),
-                            null,
-                            Modifier.run {
-                                if (it.type == Vehicle.Bus) width(2f * size).height(
-                                    size
-                                ) else size(size)
-                            },
-                            Theme.onSecondaryContainer
-                        )
-                        val m = it.duration / 1000 / 60
-                        Text(
-                            "${if(m >= 60) "${m/60}h " else ""}${(m%60).toString().padStart(if(m>10) 2 else 1, '0')}m",
-                            style = TypoStyle(Theme.onSecondaryContainer, FontSize.MEDIUM)
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 fun getDayPieChart(date: LocalDate) = repos.calendarInterface.eventsForDay(date).map { rawEvents ->
     val total = mutableMapOf<EventType, Long>()

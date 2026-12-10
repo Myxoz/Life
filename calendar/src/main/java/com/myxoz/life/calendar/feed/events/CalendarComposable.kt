@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.calendar.CalendarSuper
@@ -28,7 +27,7 @@ internal val daySummaryHeight = 15.dp
 internal val sidebarWidth = 40.dp
 
 @Composable
-fun CalendarComposable(
+internal fun CalendarComposable(
     calendarSuper: CalendarSuper,
     calendarFeedApplicationState: CalendarFeedApplicationState
 ) {
@@ -48,13 +47,11 @@ fun CalendarComposable(
         val days by calendarFeedApplicationState.days.collectAsState()
         val insets = windowPadding
         val screenHeight = LocalWindowInfo.current.dpHeight
-        val density = LocalDensity.current
         val fullDayDp = screenHeight -
                 insets.calculateTopPadding() -
                 insets.calculateBottomPadding() -
                 (FontSize.LARGE.size.toDp() + 34.dp) - // 20.dp + 2 * 7.dp bottom bar
                 (daySummaryHeight + dateBarHeight + paddingBetweenSummaryAndDate)
-        val fullDayHeightPx = with(density) { fullDayDp.toPx() }
         LazyRow(
             state = calendarFeedApplicationState.lazyListState,
             flingBehavior = calendarFeedApplicationState.snapFlingBehavior
@@ -65,8 +62,7 @@ fun CalendarComposable(
                     calendarFeedApplicationState,
                     day,
                     eachDayWidth.dp,
-                    fullDayDp,
-                    fullDayHeightPx
+                    fullDayDp
                 )
             }
         }

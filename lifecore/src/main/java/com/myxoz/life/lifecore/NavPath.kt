@@ -1,143 +1,147 @@
+@file:UseSerializers(LocalDateSerializer::class)
 package com.myxoz.life.lifecore
 
-import com.myxoz.life.lifecore.instantevents.InstantEvent
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
+import com.myxoz.life.lifecore.serializer.LocalDateSerializer
 import com.myxoz.life.storage.interfaces.BankingDisplayEntityKey
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
 
-object NavPath {
+@Serializable
+sealed interface NavPath {
     @Serializable
-    object Home
+    data object Home: NavPath
+    @Serializable
+    data class FullScreenSyncable(val fullScreenable: FullScreenable): NavPath
 
     @Serializable
-    data class FullScreenEvent(val eventId: Long)
+    data object SummarizeDay: NavPath
 
     @Serializable
-    object SummarizeDay
-
-    @Serializable
-    object AdvancedSearch
+    data object AdvancedSearch: NavPath
 
     object Pick {
         @Serializable
-        object Location
+        data object Location: NavPath
     }
 
     @Serializable
-    sealed class FullDay(val dateElseToday: LocalDate?) {
+    sealed interface FullDay: NavPath {
+        val dateElseToday: LocalDate?
         @Serializable
-        class Overview(dateElseToday: LocalDate?): FullDay(dateElseToday)
+        class Overview(override val dateElseToday: LocalDate?): FullDay
 
         @Serializable
-        class ScreenTime(dateElseToday: LocalDate?): FullDay(dateElseToday)
+        class ScreenTime(override val dateElseToday: LocalDate?): FullDay
 
         @Serializable
-        class Transactions(dateElseToday: LocalDate?): FullDay(dateElseToday)
+        class Transactions(override val dateElseToday: LocalDate?): FullDay
     }
 
-    @Serializable
-    class InstantEventSelection(val list: List<InstantEvent>)
     object Transactions {
         @Serializable
-        object Feed
+        data object Feed: NavPath
 
         @Serializable
-        data class Details(val transaction: BankingDisplayEntityKey)
+        data class Details(val transaction: BankingDisplayEntityKey): NavPath
 
         @Serializable
-        object Me
+        data object Me: NavPath
     }
     object Menu {
         @Serializable
-        object MenuItems
+        data object MenuItems: NavPath
 
         @Serializable
-        object Wrapped
+        data object Wrapped: NavPath
 
         @Serializable
-        object BirthdayQuiz
+        data object BirthdayQuiz: NavPath
 
         object Contacts {
             @Serializable
-            object List
+            data object List: NavPath
             @Serializable
-            sealed class SpecificPerson(val personId: Long) {
+            sealed interface SpecificPerson: NavPath {
+                val personId: Long
                 @Serializable
-                class FullScreen(personId: Long): SpecificPerson(personId)
+                class FullScreen(override val personId: Long): SpecificPerson
                 @Serializable
-                class DebtFeed(personId: Long): SpecificPerson(personId)
+                class DebtFeed(override val personId: Long): SpecificPerson
             }
         }
         @Serializable
-        object SocialGraph
+        data object SocialGraph: NavPath
 
         object Alarm {
             @Serializable
-            object AlarmClock
+            data object AlarmClock: NavPath
 
             @Serializable
-            object SoundSettings
+            data object SoundSettings: NavPath
         }
 
         object Streak {
             @Serializable
-            object AllStreaks
+            data object AllStreaks: NavPath
 
             @Serializable
-            sealed class SpecificStreak(val streakId: Long) {
+            sealed interface SpecificStreak: NavPath {
+                val streakId: Long
                 @Serializable
-                class FullScreen(streakId: Long): SpecificStreak(streakId)
+                class FullScreen(override val streakId: Long): SpecificStreak
 
                 @Serializable
-                class EditStreak(streakId: Long): SpecificStreak(streakId)
+                class EditStreak(override val streakId: Long): SpecificStreak
             }
         }
 
         @Serializable
-        object Map
+        data class Map(val focusedLocation: Long? = null): NavPath
 
         object Repos {
             @Serializable
-            object AllRepos
+            data object AllRepos: NavPath
 
             @Serializable
-            data class Commit(val sha: String)
+            data class Commit(val sha: String): NavPath
 
             @Serializable
-            data class Repo(val name: String)
+            data class Repo(val name: String): NavPath
         }
 
         object More {
             @Serializable
-            object MoreList
+            data object MoreList: NavPath
 
             @Serializable
-            object Information
+            data object Information: NavPath
 
             object Settings {
                 @Serializable
-                object MainSettings
+                data object MainSettings: NavPath
 
                 @Serializable
-                object Permissions
+                data object Permissions: NavPath
 
                 @Serializable
-                object Preferences
+                data object Preferences: NavPath
             }
 
             @Serializable
-            object AI
+            data object AI: NavPath
 
             @Serializable
-            object Debug
+            data object Debug: NavPath
         }
 
         object Todo {
             @Serializable
-            object TodoList
+            data object TodoList: NavPath
 
             @Serializable
-            data class SpecificTodo(val id: Long)
+            data class SpecificTodo(val id: Long): NavPath
         }
     }
 }

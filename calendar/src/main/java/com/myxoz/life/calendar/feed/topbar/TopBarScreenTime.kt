@@ -7,7 +7,7 @@ import androidx.compose.ui.res.painterResource
 import com.myxoz.life.calendar.feed.screenTimeGoal
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.presentation.R
-import com.myxoz.life.presentation.time.formatMsToDuration
+import com.myxoz.life.presentation.time.formatDuration
 import java.time.LocalDate
 
 
@@ -18,7 +18,7 @@ internal fun TopBarScreenTime(topBarAggregator: TopBarAggregator, date: LocalDat
     if (screenTimeSnapshot != null) {
         DayPill(
             painterResource(R.drawable.screentime),
-            screenTimeSnapshot.formatMsToDuration(true),
+            screenTimeSnapshot.formatDuration(),
             (screenTimeSnapshot / screenTimeGoal).coerceIn(0.0, 1.0),
             OldColors.SCREENTIME
         )

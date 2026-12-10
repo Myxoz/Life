@@ -152,7 +152,6 @@ internal open class InterlockedCache<K: Any, I: Any, V: Any, L: Any>(
     val allValuesFlow = itemCache.allValuesFlow
     val everythingFlow: Flow<Map<I, List<L>>> = flow
     fun flowFor(key: K) = itemCache.flowByKey(key)
-    fun flowsFor(keys: List<K>) = itemCache.flowsByKey(keys)
     fun getCachedContent(key: K) = itemCache.getCached(key)
 
     companion object {

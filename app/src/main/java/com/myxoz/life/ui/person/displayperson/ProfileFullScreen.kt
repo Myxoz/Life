@@ -1,7 +1,6 @@
 package com.myxoz.life.ui.person.displayperson
 
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -69,6 +68,13 @@ import com.myxoz.life.LocalScreens
 import com.myxoz.life.R
 import com.myxoz.life.Theme
 import com.myxoz.life.lifecore.android.image.ImagePicker
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.SCREENMAXWIDTH
+import com.myxoz.life.lifeui.reusedcompose.UnmodalBottomSheet
+import com.myxoz.life.lifeui.reusedcompose.datePickerColors
+import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.reusedcompose.toDp
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.storage.events.additionals.EventType
 import com.myxoz.life.storage.dbwrapper.banking.formatCents
 import com.myxoz.life.ui.ActionBar
@@ -425,106 +431,6 @@ private fun FlowRowScope.DebtDisplay(viewModel: ProfileInfoModel) {
         }
     }
 }
-
-@Composable
-fun UnmodalBottomSheet(isVisible: Boolean, close: ()->Unit, content: @Composable ()->Unit){
-    AnimatedVisibility(
-        isVisible,
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(0.4f))
-                .clickable(null, null) {
-                    close()
-                }
-        )
-    }
-    AnimatedVisibility(
-        isVisible,
-        enter = slideInVertically{it},
-        exit = slideOutVertically{it},
-    ) {
-        var progress by remember { mutableFloatStateOf(0f) }
-        PredictiveBackHandler {
-            it.collect { col ->
-                progress = col.progress
-            }
-            close()
-        }
-        Box(
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    transformOrigin = TransformOrigin(.5f, 1f)
-                    scaleX = (1 - progress * .15f)
-                    scaleY = (1 - progress * .15f)
-                }
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .background(Theme.surfaceContainer, RoundedCornerShape(20.dp, 20.dp))
-                    .pointerInput(Unit) {} // Block underlying scroll
-                    .padding(15.dp)
-                    .align(Alignment.BottomCenter)
-                ,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .pointerInput(Unit){
-                            close()
-                        }
-                        .padding(vertical = 10.dp)
-                    ,
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        Modifier.width(30.dp).height(4.dp).background(Theme.outline, CircleShape)
-                    )
-                }
-                content()
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun datePickerColors() = DatePickerDefaults.colors(
-    containerColor = Theme.surfaceContainer,
-    titleContentColor = Theme.secondary,
-    headlineContentColor = Theme.secondary,
-    weekdayContentColor = Theme.secondary,
-    subheadContentColor = Theme.secondary,
-    navigationContentColor = Theme.secondary,
-    yearContentColor = Theme.secondary,
-    currentYearContentColor = Theme.primary,
-    selectedYearContentColor = Theme.primary,
-    selectedYearContainerColor = Theme.primaryContainer,
-    dayContentColor = Theme.secondary,
-    selectedDayContentColor = Theme.primary,
-    selectedDayContainerColor = Theme.primaryContainer,
-    todayContentColor = Theme.primary,
-    todayDateBorderColor = Theme.primary,
-    dividerColor = Theme.outline,
-    dateTextFieldColors = TextFieldDefaults.colors(
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        focusedContainerColor = Theme.surfaceContainer,
-        unfocusedContainerColor = Theme.surfaceContainer,
-        cursorColor = Theme.primary,
-        focusedTextColor = Theme.primary,
-        unfocusedTextColor = Theme.primary,
-        focusedLabelColor = Theme.primary,
-        unfocusedLabelColor = Theme.primary,
-        focusedSupportingTextColor = Theme.primary,
-    ),
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

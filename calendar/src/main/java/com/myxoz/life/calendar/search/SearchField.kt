@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.myxoz.life.calendar.feed.events.prerendered.PrerenderedEvent
+import com.myxoz.life.lifeui.bars.LocationProvider
+import com.myxoz.life.lifeui.bars.PeopleProvider
 import com.myxoz.life.presentation.DigSocPlatformFormatting
 import com.myxoz.life.presentation.EventTagFormatting
 import com.myxoz.life.presentation.TimewastePlatformFormatting
@@ -33,7 +35,7 @@ internal class SearchField(
     peopleInterface: PeopleInterface,
     locationInterface: LocationInterface,
     viewModelScope: CoroutineScope
-) {
+): PeopleProvider, LocationProvider {
     internal sealed interface SearchMode {
         fun isSearched(prerenderedEvent: PrerenderedEvent): Boolean
         object NotSearching: SearchMode {
@@ -89,35 +91,35 @@ internal class SearchField(
                     true
                 )
             }
-            fun setTitleQuery(newTitle: String) {
+            fun putTitleQuery(newTitle: String) {
                 titleQuery = newTitle
                 selectedEventTypes = selectedEventTypes.intersect(FormattableEvent.TitleEvents)
             }
-            fun setDetailsQuery(details: String) {
+            fun putDetailsQuery(details: String) {
                 detailsQuery = details
                 selectedEventTypes = selectedEventTypes.intersect(FormattableEvent.DetailsEvents)
             }
-            fun setTags(tags: Set<EventTag>) {
+            fun putTags(tags: Set<EventTag>) {
                 selectedTags = tags
                 selectedEventTypes = selectedEventTypes.intersect(FormattableEvent.TagEvents)
             }
-            fun setLocationFrom(locationsFrom: Set<Long>) {
+            fun putLocationFrom(locationsFrom: Set<Long>) {
                 locationFrom = locationsFrom
                 selectedEventTypes = setOf(FormattableEvent.Travel)
             }
-            fun setLocationTo(locationsTo: Set<Long>) {
+            fun putLocationTo(locationsTo: Set<Long>) {
                 locationTo = locationsTo
                 selectedEventTypes = setOf(FormattableEvent.Travel)
             }
-            fun setVehicles(vehicles: Set<Vehicle>) {
+            fun putVehicles(vehicles: Set<Vehicle>) {
                 selectedVehicles = vehicles
                 selectedEventTypes = setOf(FormattableEvent.Travel)
             }
-            fun setTimewastePlatforms(timewastePlatforms: Set<TimewastePlatform>) {
+            fun putTimewastePlatforms(timewastePlatforms: Set<TimewastePlatform>) {
                 timewastePlatform = timewastePlatforms
                 selectedEventTypes = setOf(FormattableEvent.Timewaste)
             }
-            fun setDigSocPlatforms(digSocPlatforms: Set<DigSocPlatform>) {
+            fun putDigSocPlatforms(digSocPlatforms: Set<DigSocPlatform>) {
                 digsocPlatforms = digSocPlatforms
                 selectedEventTypes = setOf(FormattableEvent.DigSoc)
             }
@@ -284,15 +286,21 @@ internal class SearchField(
         newQuery.applied()
         query = newQuery
     }
+    val allPeople = peopleInterface.getAllPeople()
+    val allLocations = locationInterface.getAllLocations()
+
+    override val allPeopleFlow = peopleInterface.getAllPeople()
+    override val allLocationsFlow = locationInterface.getAllLocations()
+
     init {
         viewModelScope.launch {
             launch {
-                peopleInterface.getAllPeople().collect {
+                allPeople.collect {
                     searchAssist.allPeople = it
                 }
             }
             launch {
-                locationInterface.getAllLocations().collect {
+                allLocations.collect {
                     searchAssist.allLocations = it
                 }
             }

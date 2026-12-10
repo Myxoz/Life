@@ -5,19 +5,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.myxoz.life.calendar.CalendarSuper
 import com.myxoz.life.calendar.feed.events.CalendarComposable
-import com.myxoz.life.calendar.search.LifeBottomBar
-import com.myxoz.life.lifecore.settings.LocalSettings
+import com.myxoz.life.calendar.feed.popup.BackupIssuesPopup
+import com.myxoz.life.calendar.feed.popup.DaySummaryPopUp
+import com.myxoz.life.calendar.feed.popup.InstantEventSelectionPopup
+import com.myxoz.life.calendar.feed.popup.MainFeedDatePicker
+import com.myxoz.life.calendar.search.bottombar.LifeBottomBar
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeComposable(
     calendarFeedApplicationState: CalendarFeedApplicationState,
@@ -39,10 +40,11 @@ fun HomeComposable(
             Box(Modifier.weight(1f)) {
                 CalendarComposable(calendarSuper, calendarFeedApplicationState)
             }
-            LifeBottomBar(calendarRepo, calendarFeedApplicationState)
+            LifeBottomBar(calendarSuper, calendarFeedApplicationState)
         }
-        DaySummaryPopUp(calendarRepo)
-        BackupIssuesPopup(calendarRepo)
+        DaySummaryPopUp(calendarFeedApplicationState.homePopupAggregator)
+        BackupIssuesPopup(calendarFeedApplicationState.homePopupAggregator)
+        InstantEventSelectionPopup(calendarFeedApplicationState)
         MainFeedDatePicker(calendarFeedApplicationState)
     }
 }

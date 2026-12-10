@@ -53,8 +53,7 @@ fun AISettings(aiSettingsRepo: AISettingsRepo){
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
-            Modifier
-                .background(Theme.background)
+            background(Theme.background)
                 .edgeToEdgeGradient(Theme.background, insets)
                 .setMaxTabletWidth()
         ) {

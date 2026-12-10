@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.toPath
 import com.myxoz.life.Theme
+import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.ui.ToggleButton
 import com.myxoz.life.ui.setMaxTabletWidth
 import com.myxoz.life.ui.theme.FontSize
@@ -75,7 +77,7 @@ import kotlin.ranges.coerceAtMost
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
+internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
     Box(
         Modifier
             .align(Alignment.BottomCenter)

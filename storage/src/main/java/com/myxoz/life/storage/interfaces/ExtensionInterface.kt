@@ -1,9 +1,13 @@
 package com.myxoz.life.storage.interfaces
 
+import com.myxoz.life.storage.api.API
 import com.myxoz.life.storage.api.extensions.RepeatingEventsExtendable
+import com.myxoz.life.storage.api.extensions.RepeatingEventsExtendable.RepeatType
+import com.myxoz.life.storage.api.extensions.RepeatingEventsExtendable.RepeatingEvent
 import com.myxoz.life.storage.api.helper.SyncHelper
 import com.myxoz.life.storage.api.helper.SyncHelper.Companion.saveAndRequestSync
 import com.myxoz.life.storage.api.syncables.ExtensionSyncable
+import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.caches.PerformantCache
 import com.myxoz.life.storage.caches.PerformantCache.Companion.overwrite
 import com.myxoz.life.storage.dbwrapper.extension.ReadExtensionDao
@@ -64,9 +68,52 @@ class ExtensionInterface internal constructor(
         }
     }
 
+    suspend fun createRepeatingEvent(syncedEvent: SyncedEvent, type: RepeatType) {
+        val newRepeatingEvent = RepeatingEvent(
+            API.generateId(),
+            type,
+            syncedEvent.raw,
+            listOf(syncedEvent.id)
+        )
+        insertOrUpdateRepeatingEvent(newRepeatingEvent)
+    }
+
+    suspend fun deleteRepeatingEvent(repeatingEvent: RepeatingEvent) {
+        updateAndSyncWith(ExtensionSyncable.ExtensionSyncableType.RepeatingEvents) { old ->
+            val old = old.value ?: return
+            val res = RepeatingEventsExtendable(
+                old.events.filter { it.id != repeatingEvent.id }
+            )
+            return@updateAndSyncWith res
+        }
+    }
+
+    suspend fun updateRepeatingEvent(repeatingEvent: RepeatingEvent, newType: RepeatType) {
+        insertOrUpdateRepeatingEvent(repeatingEvent.copy(repeat = newType))
+    }
+
+    private suspend fun insertOrUpdateRepeatingEvent(repeatingEvent: RepeatingEvent) {
+        updateAndSyncWith(ExtensionSyncable.ExtensionSyncableType.RepeatingEvents) { old ->
+            when(old) {
+                Cached.Null -> RepeatingEventsExtendable(listOf(repeatingEvent))
+                is Cached.Value -> {
+                    if(old.content.events.any { it.id == repeatingEvent.id }) {
+                        RepeatingEventsExtendable(
+                            old.content.events.map { if(it.id == repeatingEvent.id) repeatingEvent else it }
+                        )
+                    } else {
+                        RepeatingEventsExtendable(old.content.events + listOf(repeatingEvent))
+                    }
+                }
+            }
+        }
+    }
+
     companion object {
-        inline fun <reified T: ExtensionSyncable.Extendable> ExtensionInterface.flowFor(type: ExtensionSyncable.ExtensionSyncableType<T>): Flow<T?> {
-            return rawFlowFor(type).map { if(it?.value != null) it.value as? T else null }
+        inline fun <reified T: ExtensionSyncable.Extendable> ExtensionInterface.flowFor(type: ExtensionSyncable.ExtensionSyncableType<T>): Flow<Cached<T>?> {
+            return rawFlowFor(type).map { extension ->
+                extension?.mapValue { it as? T }
+            }
         }
         suspend inline fun <reified T : ExtensionSyncable.Extendable> ExtensionInterface.getExtension(
             type: ExtensionSyncable.ExtensionSyncableType<T>,

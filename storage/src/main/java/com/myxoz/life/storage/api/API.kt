@@ -75,9 +75,9 @@ class API internal constructor(
     private val ONLYFORDEBUGFULLDB: Daos,
     private val context: Context
 ) {
-    private var lastUpdate by keyValueStore.getAsState(lastUpdateKey, Instant.EPOCH)
+    private val lastUpdate = keyValueStore.getAsWritableMutableState(lastUpdateKey, Instant.EPOCH)
     internal fun resetLastUpdateDebug() {
-        lastUpdate = Instant.EPOCH
+        lastUpdate.value = Instant.EPOCH
     }
     private val security = Security()
     private val logSyncableContent = true
@@ -171,7 +171,7 @@ class API internal constructor(
             if (jsonArray.length() < ELEMENTSPERREQUEST) break
             offset += ELEMENTSPERREQUEST
         }
-        lastUpdate = serverLastUpdate
+        lastUpdate.value = serverLastUpdate
         Log.i(LOGTAG, "Done with resyncing")
         return SyncingResponse.SUCCESS(receivedElements != 0)
     }
@@ -186,7 +186,7 @@ class API internal constructor(
 
     private suspend fun send(method: Method, data: String, offset: Int?): String? = security.send(
         "https://myxoz.de/life/_api.php",
-        lastUpdate,
+        lastUpdate.value,
         Instant.now(),
         data,
         method,
@@ -195,7 +195,7 @@ class API internal constructor(
     suspend fun testSign() = TestAPI.testSign(
         security,
         "https://myxoz.de/life/_api.php",
-        lastUpdate,
+        lastUpdate.value,
         Instant.now()
     )
 

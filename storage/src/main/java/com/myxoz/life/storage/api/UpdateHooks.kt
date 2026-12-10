@@ -33,7 +33,7 @@ import com.myxoz.life.storage.interfaces.utils.Cached
  * do not wanna trash the API file wiht specific hooks for every kind of update. So this file was
  * created.
  * */
-class UpdateHooks(
+internal class UpdateHooks(
     val calendarInterface: CalendarInterface,
     val extensionInterface: ExtensionInterface
 ) {

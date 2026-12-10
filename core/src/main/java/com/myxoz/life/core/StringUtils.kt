@@ -1,3 +1,3 @@
 package com.myxoz.life.core
 
-inline fun String.nullIfEmpty() = if(!isEmpty()) this else null
+inline fun String.nullIfEmpty() = ifEmpty { null }

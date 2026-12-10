@@ -37,8 +37,7 @@ import com.myxoz.life.background.settings.Settings
 fun PreferenceComposable() {
     val innerPadding = windowPadding
     Box(
-        Modifier
-            .background(Theme.background)
+        background(Theme.background)
             .fillMaxSize()
             .edgeToEdgeGradient(Theme.background, innerPadding)
             .verticalScroll(rememberScrollState())

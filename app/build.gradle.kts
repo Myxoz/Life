@@ -51,13 +51,19 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":background"))
+
     implementation(project(":core"))
     implementation(project(":storage"))
-    implementation(project(":socialgraph"))
     implementation(project(":lifeui"))
     implementation(project(":lifecore"))
-    implementation(project(":background"))
     implementation(project(":presentation"))
+
+    // Features
+    implementation(project(":calendar"))
+    implementation(project(":dayoverview"))
+    implementation(project(":socialgraph"))
+
     implementation(libs.androidx.compose.material3)
     implementation(libs.maps.compose.ndk27)
     implementation(libs.android.ndk27)

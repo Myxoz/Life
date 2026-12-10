@@ -1,6 +1,5 @@
 package com.myxoz.life.calendar.search
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,39 +21,42 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.LocalNavController
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.events.additionals.DigSocPlatform
-import com.myxoz.life.storage.events.additionals.EventType
-import com.myxoz.life.ui.ActionBar
-import com.myxoz.life.ui.NavPath
-import com.myxoz.life.ui.feed.CalendarRepo
-import com.myxoz.life.ui.setMaxTabletWidth
+import com.myxoz.life.calendar.CalendarSuper
+import com.myxoz.life.calendar.fullscreenevent.CalendarChip
+import com.myxoz.life.calendar.fullscreenevent.TagsBar
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.bars.PersonBar
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.ActionBar
+import com.myxoz.life.lifeui.reusedcompose.InputField
+import com.myxoz.life.lifeui.reusedcompose.rememberLastValid
+import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.reusedcompose.toDp
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.lifeui.theme.TypoStyle
+import com.myxoz.life.presentation.R
+import com.myxoz.life.presentation.events.FormattableEvent
+import com.myxoz.life.storage.events.additionals.DigSocPlatform
 import com.myxoz.life.storage.events.additionals.TimewastePlatform
 import com.myxoz.life.storage.events.additionals.Vehicle
-import com.myxoz.life.utils.toDp
-import com.myxoz.life.utils.windowPadding
-import kotlinx.coroutines.flow.MutableStateFlow
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AdvancedSearch(calendarRepo: CalendarRepo){
-    val search = calendarRepo.search
+fun AdvancedSearch(calendarSuper: CalendarSuper){
+    val searchField = calendarSuper.search
     val innerPadding = windowPadding
     Column(
-        background(Theme.background)
+        Modifier
+            .background(Theme.background)
             .fillMaxSize()
             .padding(innerPadding)
         ,
@@ -67,134 +69,87 @@ fun AdvancedSearch(calendarRepo: CalendarRepo){
             ,
             verticalArrangement = Arrangement.spacedBy(15.dp, Alignment.Bottom),
         ) {
-            val selectedPeople by search.selectedPeople.collectAsState()
-            val nav = LocalNavController.current
-            val selectedCalendars by search.selectedEventTypes.collectAsState()
-            if(selectedCalendars.isNotEmpty() && selectedCalendars.none { it != _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.DigSoc }){
-                val digsocPlatforms by search.digsocPlatforms.collectAsState()
-                TagLikeSelection(DigSocPlatform.entries.toList(), digsocPlatforms){
-                    search.digsocPlatforms.value = it
+            val search = rememberLastValid(searchField.query) { it as? SearchField.SearchMode.Target } ?: return@Column
+            val nav = LocalNavigation.current
+            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.DigSoc }){
+                TagLikeSelection(DigSocPlatform.entries.toSet(), search.digsocPlatforms){
+                    search.putDigSocPlatforms(it)
                 }
             }
-            if(selectedCalendars.isNotEmpty() && selectedCalendars.none { it != _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.Timewaste }){
-                val timewastePlatform by search.timewastePlatform.collectAsState()
-                TagLikeSelection(TimewastePlatform.entries.toList(), timewastePlatform){
-                    search.timewastePlatform.value = it
+            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.Timewaste }){
+                TagLikeSelection(TimewastePlatform.entries.toSet(), search.timewastePlatform){
+                    search.putTimewastePlatforms(it)
                 }
             }
-            if(selectedCalendars.isNotEmpty() && selectedCalendars.all { it.isTagEvent() }) {
-                val tags by search.tags.collectAsState()
-                com.myxoz.life.ui.feed.fullscreenevent.TagsBar(
-                    tags
-                ) {
-                    search.tags.value = it
+            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.TagEvents }){
+                TagsBar(search.selectedTags) {
+                    search.putTags(it)
                 }
             }
-            if(selectedCalendars.isNotEmpty() && selectedCalendars.all { it.isTitleEvent() }) {
-                val title by search.titleQuery.collectAsState()
-                com.myxoz.life.ui.feed.fullscreenevent.InputField(
-                    title,
-                    "Title",
-                ) {
-                    search.titleQuery.value = it
+            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.TitleEvents }){
+                InputField(search.titleQuery, "Title") {
+                    search.putTitleQuery(it)
                 }
             }
-            if(selectedCalendars.isNotEmpty() && selectedCalendars.all { it.isDetailsEvent() }) {
-                val details by search.detailsQuery.collectAsState()
-                com.myxoz.life.ui.feed.fullscreenevent.InputField(
-                    details,
-                    "Details",
-                ) {
-                    search.detailsQuery.value = it
+            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.DetailsEvents }){
+                InputField(search.detailsQuery, "Details") {
+                    search.putDetailsQuery(it)
                 }
             }
-            if(selectedCalendars.isNotEmpty() && selectedCalendars.none { it != _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.Travel }){
-                val from by search.locationFrom.collectAsState()
+            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.Travel }){
                 MultipleLoctionBar(
-                    from,
+                    searchField,
+                    search.locationFrom,
                     "Von"
                 ) {
-                    search.locationFrom.value = it
+                    search.putLocationFrom(it)
                 }
-                @SuppressLint("StateFlowValueCalledInComposition") // Default value, this is fine and SHOULD NOT update when it updates
-                TagLikeSelection(Vehicle.entries.toList(), search.selectedVehicles.value){
-                    search.selectedVehicles.value = it
+                TagLikeSelection(Vehicle.entries.toSet(), search.selectedVehicles){
+                    search.putVehicles(it)
                 }
-                val to by search.locationTo.collectAsState()
                 MultipleLoctionBar(
-                    to,
+                    searchField,
+                    search.locationTo,
                     "Nach"
                 ) {
-                    search.locationTo.value = it
+                    search.putLocationTo(it)
                 }
             }
-            @Composable
-            fun CheckBoxRow(mutableFlow: MutableStateFlow<Boolean>, title: String){
-                val textSize = FontSize.MEDIUM.size.toDp()
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                    ,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val ignoreCase by mutableFlow.collectAsState()
-                    Checkbox(ignoreCase, {
-                        mutableFlow.value = it
-                    },
-                        size(textSize),
-                    )
-                    Text(
-                        title,
-                        style = TypoStyle(Theme.secondary, FontSize.MEDIUM),
-                        modifier = Modifier
-                            .clickable(null, null){
-                                mutableFlow.value = !mutableFlow.value
-                            }
-                    )
-                }
-            }
-            CheckBoxRow(search.regexMode, "Regex-Modus")
-            CheckBoxRow(search.ignoreCase, "Groß- und Kleinschreibung ignorieren")
+            CheckBoxRow(search.regexMode, "Regex-Modus") {search.regexMode = it}
+            CheckBoxRow(search.ignoreCase, "Groß- und Kleinschreibung ignorieren") {search.ignoreCase = it}
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                for (type in _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.order) {
-                    com.myxoz.life.ui.feed.fullscreenevent.CalendarChip(
-                        type,
-                        selectedCalendars.contains(type)
-                    ) {
-                        if (!selectedCalendars.contains(type))
-                            search.selectedEventTypes.value = selectedCalendars + listOf(type)
+                for (type in FormattableEvent.entries) {
+                    CalendarChip(type, search.selectedEventTypes.contains(type)) {
+                        if (!search.selectedEventTypes.contains(type))
+                            search.selectedEventTypes += type
                         else
-                            search.selectedEventTypes.value = selectedCalendars.toMutableList()
-                                .apply { remove(type) }
+                            search.selectedEventTypes -= type
                     }
                 }
             }
             HorizontalDivider(Modifier.clip(CircleShape), color = Theme.outlineVariant)
-            com.myxoz.life.ui.feed.fullscreenevent.PersonBar(
-                selectedPeople,
+            PersonBar(
+                searchField,
+                search.selectedPeople,
                 false,
                 false,
-                {
-                    nav.navigate(NavPath.Menu.CONTACTS)
-                }
-            ) { l, _ ->
-                search.selectedPeople.value = l
+            ) { people, _ ->
+                search.selectedPeople = people
             }
             HorizontalDivider(Modifier.clip(CircleShape), color = Theme.outlineVariant)
             ActionBar(
                 {
-                    search.reset()
-                    nav.popBackStack(NavPath.HOME, false, true)
+                    searchField.reset()
+                    nav.navigate(NavPath.Home)
                 },
                 {
                     Icon(painterResource(R.drawable.close), "Close", Modifier.fillMaxSize(), tint = OldColors.SECONDARYFONT)
                 },
                 OldColors.SELECTED,
                 {
-                    nav.popBackStack(NavPath.HOME, false, true)
+                    nav.navigate(NavPath.Home)
                 },
             ) {
                 Text(
@@ -212,7 +167,27 @@ fun AdvancedSearch(calendarRepo: CalendarRepo){
                     modifier = Modifier.height(20.dp)
                 )
             }
-            search.wasUpdated()
         }
+    }
+}
+@Composable
+private fun CheckBoxRow(isEnabled: Boolean, title: String, onChange: (Boolean)->Unit){
+    val textSize = FontSize.MEDIUM.size.toDp()
+    Row(
+        Modifier
+            .fillMaxWidth()
+        ,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(isEnabled, onChange, Modifier.size(textSize))
+        Text(
+            title,
+            style = TypoStyle(Theme.secondary, FontSize.MEDIUM),
+            modifier = Modifier
+                .clickable(null, null){
+                    onChange(!isEnabled)
+                }
+        )
     }
 }

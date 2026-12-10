@@ -9,6 +9,7 @@ import com.myxoz.life.storage.dbwrapper.state.KeyValueType
 import com.myxoz.life.storage.stored.AlarmSound
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.time.Instant
 
 class AlarmAggregator internal constructor(
     private val keyValueStore: KeyValueStore,
@@ -20,7 +21,7 @@ class AlarmAggregator internal constructor(
         keyValueStore.put(sounds, alarmSound.toJson())
     }
     private fun getSound() = keyValueStore.get(sounds)?.fromJSON()
-    var nextAlarmTs by keyValueStore.getAsState(Companion.nextAlarmTs)
+    val nextAlarmTs = keyValueStore.getAsWritableMutableState(Companion.nextAlarmTs, Instant.EPOCH)
     companion object {
         fun AlarmSound.toJson() = LifeJSONObject().put("name", name).put("uri", uri.toString())
         val prefix = KeyValueStorePrefix("alarm")

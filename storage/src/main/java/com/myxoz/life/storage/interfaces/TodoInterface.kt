@@ -1,7 +1,9 @@
 package com.myxoz.life.storage.interfaces
 
 import com.myxoz.life.core.Rangable.Companion.startAndEndInMs
+import com.myxoz.life.core.nullIfEmpty
 import com.myxoz.life.core.toLocalDate
+import com.myxoz.life.storage.api.API
 import com.myxoz.life.storage.api.helper.SyncHelper
 import com.myxoz.life.storage.api.helper.SyncHelper.Companion.deleteAndSync
 import com.myxoz.life.storage.api.helper.SyncHelper.Companion.saveAndRequestSync
@@ -12,6 +14,7 @@ import com.myxoz.life.storage.convertion.SyncableFromEntity.fromEntity
 import com.myxoz.life.storage.dbwrapper.todos.ReadTodosDao
 import com.myxoz.life.storage.interfaces.utils.Cached
 import kotlinx.coroutines.CoroutineScope
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -52,5 +55,15 @@ class TodoInterface internal constructor(
     suspend fun save(synced: TodoSyncable) {
         synced.saveAndRequestSync(syncHelper)
         updateCachedTodo(synced)
+    }
+
+    suspend fun updateOrCreate(old: TodoSyncable?, timestamp: Instant, short: String, details: String?, done: Boolean) {
+        save(TodoSyncable(
+                old?.id ?: API.generateId(),
+                short,
+                details?.nullIfEmpty(),
+                done,
+                timestamp
+        ))
     }
 }

@@ -32,8 +32,7 @@ internal class TopBarAggregator(
     val daySummaryInterface: DaySummaryInterface
 ) {
     private val birthDayAtCached = StateFlowCache<LocalDate, List<PersonSyncable>> { date ->
-        peopleInterface.getPeopleWithBirthdayAt(date).map { it ?: listOf() }
-            .subscribeToColdFlow(viewModelScope, listOf())
+        peopleInterface.getPeopleWithBirthdayAt(date).subscribeToColdFlow(viewModelScope, listOf())
     }
     internal fun getPeopleWithBirthdayAt(date: LocalDate) = birthDayAtCached.get(date)
 

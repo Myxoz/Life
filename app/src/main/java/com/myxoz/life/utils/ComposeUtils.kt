@@ -56,13 +56,6 @@ import kotlin.reflect.KClass
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun Modifier.combinedRippleClick(onHold: (()->Unit)?=null, enabled: Boolean = true, onClick: ()->Unit): Modifier = this.combinedClickable(
-    remember { MutableInteractionSource() }, ripple(), onClick = onClick, onLongClick = onHold, enabled = enabled
-)
-data class Ref<T>(var value: T)
-
 @Composable
 fun <T> MutableStateFlow<T>.collectAsMutableState(): MutableState<T> {
     val state = this.collectAsState()
@@ -119,72 +112,7 @@ fun <T: Any> Flow<T?>.syncNullableToPrefs(
     }
 }
 
-suspend fun Clipboard.copy(text: String) {
-    setClipEntry(ClipEntry(ClipData.newPlainText(text, text)))
-}
 
-
-fun Modifier.boxShadow(
-    color: Color = Color.Black,
-    alpha: Float = 1f,
-    blur: Dp = 0.dp,
-    spread: Dp = 0.dp,
-    offsetX: Dp = 0.dp,
-    offsetY: Dp = 0.dp,
-    shape: Shape
-): Modifier = this
-    .graphicsLayer { clip = false } // essential for shadow blur
-    .drawBehind {
-        val blurPx = blur.toPx()
-        val spreadPx = spread.toPx()
-        val offsetXPx = offsetX.toPx()
-        val offsetYPx = offsetY.toPx()
-
-        // Create outline from shape with spread applied (scale the outline)
-        val spreadSize = Size(
-            size.width + spreadPx * 2,
-            size.height + spreadPx * 2
-        )
-        val spreadOutline = if (spreadPx != 0f) {
-            // Scale the original shape to the spread size
-            shape.createOutline(spreadSize, layoutDirection, this)
-        } else {
-            shape.createOutline(size, layoutDirection, this)
-        }
-
-        val paint = Paint().apply {
-            asFrameworkPaint().apply {
-                // Transparent fill – only the shadow will be visible
-                this.color = Color.Transparent.toArgb()
-                setShadowLayer(blurPx, offsetXPx, offsetYPx, color.copy(alpha = alpha).toArgb())
-            }
-        }
-
-        drawIntoCanvas { canvas ->
-            canvas.save()
-            if (spreadPx != 0f) {
-                // Translate to keep the spread shape centered
-                canvas.translate(-spreadPx, -spreadPx)
-            }
-            when (spreadOutline) {
-                is Outline.Rectangle -> canvas.drawRect(spreadOutline.rect, paint)
-                is Outline.Rounded ->  {
-                    val r = spreadOutline.roundRect
-                    canvas.drawRoundRect(
-                        left = r.left,
-                        top = r.top,
-                        right = r.right,
-                        bottom = r.bottom,
-                        radiusX = r.topLeftCornerRadius.x,
-                        radiusY = r.topLeftCornerRadius.y,
-                        paint = paint
-                    )
-                }
-                is Outline.Generic -> canvas.drawPath(spreadOutline.path, paint)
-            }
-            canvas.restore()
-        }
-    }
 // Fuck AI we use StackOverflow here:
 // https://stackoverflow.com/questions/68218714/angled-gradient-background-in-jetpack-compose#68219962
 fun Modifier.angledGradientBackground(colors: List<Color>, degrees: Float) = this.drawBehind {
@@ -216,10 +144,6 @@ fun Modifier.angledGradientBackground(colors: List<Color>, degrees: Float) = thi
         )
     }
 
-
-// Overwrite default height to 0.dp so while messuring this appears as 0.dp and gets streched later. Remember this trick.
-fun Modifier.matchInstrinsicHeight() = this.fillMaxHeight().height(0.dp)
-fun Modifier.matchInstrinsicHeight(fraction: Float) = this.fillMaxHeight(fraction).height(0.dp)
 
 // Fully Vibe-Coded... Famous last words. Man, can ChatGPT not just do its job?
 @Composable

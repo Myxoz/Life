@@ -33,3 +33,11 @@ fun updatingMinuteFlow(): Flow<Instant> = flow {
         emit(Instant.now())
     }
 }
+
+fun updatingSecondFlow(): Flow<Instant> = flow {
+    emit(Instant.now())
+    while(true) {
+        delay((1 * 1000L - (System.currentTimeMillis() % (1 * 1000L))).milliseconds)
+        emit(Instant.now())
+    }
+}

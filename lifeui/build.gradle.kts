@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -25,8 +26,13 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.graphics.shapes)
     implementation(libs.androidx.navigation.runtime.ktx)
+    implementation(project(":lifecore"))
+    implementation(project(":core"))
+    implementation(project(":storage"))
+    implementation(project(":presentation"))
     implementation(libs.material)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.activity.compose)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

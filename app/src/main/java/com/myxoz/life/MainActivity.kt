@@ -31,16 +31,22 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.navigation.toRoute
 import com.myxoz.life.android.MainApplication
 import com.myxoz.life.background.notifications.createNotificationChannels
 import com.myxoz.life.background.permissions.ActualServiceController
+import com.myxoz.life.calendar.feed.HomeComposable
+import com.myxoz.life.calendar.fullscreenevent.FullScreenEvent
+import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel
+import com.myxoz.life.calendar.search.AdvancedSearch
+import com.myxoz.life.dayoverview.overview.DayOverviewComposable
+import com.myxoz.life.dayoverview.DayOverviewViewModel
 import com.myxoz.life.feature.socialgraph.SocialGraph
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.lifecore.settings.Feature
 import com.myxoz.life.state.ActivityScopedState
 import com.myxoz.life.ui.AlarmUI
-import com.myxoz.life.ui.LocalScreensProvider
 import com.myxoz.life.ui.ModifyLocation
 import com.myxoz.life.ui.alarm.screens.AlarmScreen
 import com.myxoz.life.ui.alarm.screens.AlarmSoundSettings
@@ -49,18 +55,12 @@ import com.myxoz.life.ui.feed.commits.FullScreenCommitViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepo
 import com.myxoz.life.ui.feed.commits.FullScreenRepoViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepos
-import com.myxoz.life.ui.feed.dayoverview.DayOverviewComposable
 import com.myxoz.life.ui.feed.dayoverview.DayOverviewTransactionModel
-import com.myxoz.life.ui.feed.dayoverview.DayOverviewViewModel
 import com.myxoz.life.ui.feed.dayoverview.ScreenTimeOverview
 import com.myxoz.life.ui.feed.dayoverview.ScreenTimeOverviewModel
 import com.myxoz.life.ui.feed.dayoverview.TransactionList
-import com.myxoz.life.ui.feed.fullscreenevent.FullScreenEvent
-import com.myxoz.life.ui.feed.fullscreenevent.InspectedEventViewModel
 import com.myxoz.life.ui.feed.instantevents.InstantEventsScreen
 import com.myxoz.life.ui.feed.instantevents.InstantEventsViewModel
-import com.myxoz.life.ui.feed.main.HomeComposable
-import com.myxoz.life.ui.feed.search.AdvancedSearch
 import com.myxoz.life.ui.feed.summarizeday.SummarizeDay
 import com.myxoz.life.ui.map.MapBoxMap
 import com.myxoz.life.ui.options.AISettings
@@ -76,9 +76,9 @@ import com.myxoz.life.ui.person.FullScreenDebt
 import com.myxoz.life.ui.person.PersonalDebtViewModel
 import com.myxoz.life.lifecore.android.image.ImagePicker
 import com.myxoz.life.lifecore.settings.LocalSettings
-import com.myxoz.life.lifecore.settings.LocalStore
 import com.myxoz.life.lifeui.providers.LocalColors
-import com.myxoz.life.lifeui.providers.LocalNavController
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
 import com.myxoz.life.ui.pick.PickExistingLocation
 import com.myxoz.life.ui.quiz.BirthdayGuesser
@@ -105,13 +105,13 @@ import kotlin.system.exitProcess
 class MainActivity : ComponentActivity() {
     private val lifeApplication by lazy { application as MainApplication }
     private val dbInterface by lazy { lifeApplication.dbInterface }
-    private val activityScopedState by lazy { ActivityScopedState(dbInterface, this) }
     private val permissionChecker by lazy { lifeApplication.settingsChecker }
     private val settings by lazy { CompositionSettings(
         permissionChecker,
         this,
         ActualServiceController()
     ) }
+    private val activityScopedState by lazy { ActivityScopedState(dbInterface, this, settings, lifeApplication.syncEngine) }
     private val screenScopedViewModelFactory by lazy {
         ScreenScopedViewModelFactory(lifeApplication.dbInterface, activityScopedState)
     }
@@ -123,8 +123,6 @@ class MainActivity : ComponentActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             if(settings.hasAssured(Feature.AddNewPerson))
                 activityScopedState.contactsRepo.requestRefetchDeviceContacts()
-            activityScopedState.calendarRepo.requireAllPeople()
-            activityScopedState.calendarRepo.loadRepeatingEvents()
             activityScopedState.largeDataCache.preloadAll(applicationContext)
         }
         createNotificationChannels(applicationContext)
@@ -136,11 +134,10 @@ class MainActivity : ComponentActivity() {
             val colorScheme = systemColorScheme()
             val selectionColors = rememberTextSelectionColors(colorScheme)
             CompositionLocalProvider(
-                LocalNavController provides navController,
                 LocalSettings provides settings,
-                LocalScreens provides LocalScreensProvider(
-                    activityScopedState,
-                    navController
+                LocalNavigation provides LocalNavigationProviderImpl(
+                    navController,
+                    activityScopedState.calendarFeedApplicationState,
                 ),
                 LocalColors provides colorScheme,
                 LocalTextSelectionColors provides selectionColors
@@ -184,30 +181,50 @@ class MainActivity : ComponentActivity() {
                         slideOutHorizontally { it/2 } + fadeOut(navigationTransitionSpec)
                     },
                 ) {
-                    //  ---------- FEED ----------
+                    //  Calendar Feature
                     composable<NavPath.Home> {
                         if(!showHome) return@composable
-                        val calendarApplicationState = activityScopedState.calendarApplicationState
-                        HomeComposable(activityScopedState.calendarRepo, calendarApplicationState)
+                        HomeComposable(activityScopedState.calendarFeedApplicationState, activityScopedState.calendarSuper)
                     }
-                    composable(
-                        NavPath.FULLSCREEN_EVENT.asTemplate,
-                        arguments = NavPath.FULLSCREEN_EVENT.asLongArg()
-                    ) {
-                        val inspectedEventViewModel = viewModel<InspectedEventViewModel>(factory = screenScopedViewModelFactory)
+                    composable<NavPath.FullScreenSyncable> {
+                        val route = it.toRoute<NavPath.FullScreenSyncable>()
+                        val inspectedEventViewModel = viewModel {
+                            InspectedEventViewModel(
+                                route,
+                                dbInterface.extensionInterface,
+                                activityScopedState.calendarSuper,
+                                dbInterface.locationInterface,
+                                dbInterface.peopleInterface,
+                                dbInterface.todoInterface,
+                                dbInterface.calendarInterface,
+                                dbInterface.bankingInterface
+                            )
+                        }
                         FullScreenEvent(inspectedEventViewModel)
                     }
+                    composable<NavPath.AdvancedSearch> {
+                        AdvancedSearch(activityScopedState.calendarSuper)
+                    }
+
+                    // DayOverview-Feature
+                    composable<NavPath.FullDay.Overview> {
+                        val route = it.toRoute<NavPath.FullDay.Overview>()
+                        val dayOverviewModel = viewModel {
+                            DayOverviewViewModel(
+
+                            )
+                        }
+                        DayOverviewComposable()
+                    }
+
                     composable(NavPath.SUMMARIZE_DAY) {
                         // This is not clean, summarizeDay doesnt need the DayOverviewContent
                         val summarizeViewModel = viewModel<DayOverviewViewModel>(factory = screenScopedViewModelFactory)
-                        SummarizeDay(summarizeViewModel)
+                        NavPath.SummarizeDay(summarizeViewModel)
                     }
                     composable(NavPath.INSTANT_EVENT_SELECTION.asTemplate, NavPath.INSTANT_EVENT_SELECTION.asLongArg()) {
                         val instantEventsViewModel = viewModel<InstantEventsViewModel>(factory = screenScopedViewModelFactory)
                         InstantEventsScreen(instantEventsViewModel)
-                    }
-                    composable(NavPath.ADVANCED_SEARCH) {
-                        AdvancedSearch(activityScopedState.calendarRepo)
                     }
 
                         //  ---------- Pick -> ExistingLocation ----------

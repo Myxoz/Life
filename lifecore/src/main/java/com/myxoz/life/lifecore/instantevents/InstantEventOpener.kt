@@ -1,8 +1,7 @@
 package com.myxoz.life.lifecore.instantevents
 
-import android.content.Intent
+import android.app.PendingIntent
 
 abstract class InstantEventOpener{
-    abstract fun openRoute(any: Any)
-    abstract fun openIntent(intent: Intent)
+    abstract fun openIntent(pendingIntent: PendingIntent)
 }

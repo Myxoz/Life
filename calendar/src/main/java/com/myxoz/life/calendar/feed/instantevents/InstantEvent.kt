@@ -22,7 +22,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
-import com.myxoz.life.lifecore.instantevents.InstantEvent
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rippleClick
 import com.myxoz.life.lifeui.theme.FontSize
@@ -31,7 +30,13 @@ import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.R
 
 @Composable
-fun InstantEvent.RenderContent(oneHourDp: Dp, isEditing: Boolean = false, onClick: ()->Unit){
+internal fun RenderInstantEventContent(
+    oneHourDp: Dp,
+    icon: Int,
+    subText: String,
+    isEditing: Boolean = false,
+    onClick: ()->Unit
+){
     val instantEventDisplaySize = INSTANTEVENTSIZE * oneHourDp
     Column(
         Modifier

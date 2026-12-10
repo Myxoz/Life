@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.graphics.shapes)
+    // implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.activity.compose)
     implementation(project(":lifeui"))
     implementation(project(":lifecore"))

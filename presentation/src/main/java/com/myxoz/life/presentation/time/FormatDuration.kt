@@ -15,7 +15,7 @@ fun Long.formatMsToDuration(ignoreSeconds: Boolean=false): String {
             if(!ignoreSeconds) "${if((h!=0L || m!=0L) && s<=9) " 0" else " "}${s}s" else ""
 }
 
-fun Duration.formatMsToDuration(ignoreSeconds: Boolean=false): String {
+fun Duration.formatDuration(ignoreSeconds: Boolean=true): String {
     if(inWholeMilliseconds == 0L) return if(ignoreSeconds) "0m" else "0s"
     val hours = inWholeHours % 24
     val hasHours = hours != 0L

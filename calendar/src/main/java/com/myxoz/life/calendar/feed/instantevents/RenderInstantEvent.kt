@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import com.myxoz.life.core.minus
-import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.instantevents.InstantEvent
 import com.myxoz.life.lifecore.instantevents.InstantEventOpener
-import com.myxoz.life.lifeui.providers.LocalNavController
+import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rippleClick
 import com.myxoz.life.lifeui.theme.FontSize
@@ -37,13 +37,14 @@ import com.myxoz.life.lifeui.theme.TypoStyle
 import java.time.Instant
 
 @Composable
-fun RenderInstantEvents(
+internal fun RenderInstantEvents(
     instantEvents: List<InstantEventGroup>,
     instantEventOpener: InstantEventOpener,
     oneHourDp: Dp,
     startOfDay: Instant,
+    setInstantEvents: (List<InstantEvent>)-> Unit,
 ) {
-    val nav = LocalNavController.current
+    val nav = LocalNavigation.current
     val instantEventDisplaySize = INSTANTEVENTSIZE * oneHourDp
     for(instantEventGroup in instantEvents) {
         if(instantEventGroup.instantEvents.size == 1) {
@@ -55,8 +56,8 @@ fun RenderInstantEvents(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                ie.RenderContent(oneHourDp) {
-                    ie.openInstantEvent(instantEventOpener)
+                RenderInstantEventContent(oneHourDp, ie.icon, ie.subText) {
+                    ie.openInstantEvent(instantEventOpener, nav)
                 }
             }
         } else {
@@ -74,7 +75,7 @@ fun RenderInstantEvents(
                         .background(OldColors.SECONDARY.copy(.8f), CircleShape)
                         .clip(CircleShape)
                         .rippleClick {
-                            nav.navigate(NavPath.InstantEventSelection(instantEventGroup.instantEvents))
+                            setInstantEvents(instantEventGroup.instantEvents)
                         },
                 )
                 instantEventGroup.instantEvents.forEach { ev ->

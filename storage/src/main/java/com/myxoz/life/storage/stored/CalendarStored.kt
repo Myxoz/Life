@@ -13,5 +13,4 @@ sealed class CalendarStored<T>(
     }
     object DisplayedDays: CalendarStored<Int>(keyPrefix.keyOfType("displayed_days", KeyValueType.IntType))
     object VisibleDate: CalendarStored<LocalDate>(keyPrefix.keyOfType("visible_date", KeyValueType.LocalDateType))
-
 }

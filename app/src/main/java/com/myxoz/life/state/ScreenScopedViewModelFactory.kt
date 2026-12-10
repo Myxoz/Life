@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel
 import com.myxoz.life.state.activityscoped.AISettingsRepo
 import com.myxoz.life.state.activityscoped.BirthdayQuizRepo
 import com.myxoz.life.state.activityscoped.ContactsRepo
@@ -22,6 +23,7 @@ import com.myxoz.life.ui.feed.instantevents.InstantEventsViewModel
 import com.myxoz.life.ui.person.PersonalDebtViewModel
 import com.myxoz.life.ui.todo.TodoViewModel
 import com.myxoz.life.ui.transactions.TransactionOverviewViewModel
+import kotlin.jvm.java
 
 @Suppress("UNCHECKED_CAST")
 class ScreenScopedViewModelFactory(

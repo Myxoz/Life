@@ -56,8 +56,7 @@ fun SettingsPermissionComposable() {
     val innerPadding = windowPadding
     val screens = LocalScreens.current
     Box(
-        Modifier
-            .background(Theme.background)
+        background(Theme.background)
             .fillMaxSize()
             .edgeToEdgeGradient(Theme.background, innerPadding)
             .verticalScroll(rememberScrollState())

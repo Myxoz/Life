@@ -2,52 +2,52 @@ package com.myxoz.life.calendar.feed.renderevents
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
-import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
+import com.myxoz.life.calendar.CalendarSuper
+import com.myxoz.life.calendar.feed.events.EventHelper
 import com.myxoz.life.calendar.feed.events.prerendered.PrerenderedEvent
-import com.myxoz.life.calendar.search.SearchField
-import com.myxoz.life.lifeui.providers.LocalNavController
+import com.myxoz.life.calendar.feed.events.prerendered.RenderPrerenderedEvent
+import com.myxoz.life.core.atEndAsInstant
+import com.myxoz.life.core.atStartAsInstant
 import java.time.LocalDate
+import java.time.ZoneId
 
 @Composable
 internal fun RenderEvents(
-    events: List<PrerenderedEvent>,
-    search: SearchField,
-    calendarFeedApplicationState: CalendarFeedApplicationState,
+    eventHelper: EventHelper,
+    semgments: List<PrerenderedEvent>,
+    calendarSuper: CalendarSuper,
     date: LocalDate,
-    isEditing: Boolean,
     oneHourDp: Dp,
-    instantEventSize: Dp,
-    startOfDay: Long,
-    endOfDay: Long,
     width: Dp
 ) {
-    val editedEvent by calendarFeedApplicationState.event.collectAsState()
-    val segments by calendarFeedApplicationState.getSegmentedEvents(date)
-    val nav = LocalNavController.current
-    for(segmentedEvent in segments) {
-        if(isEditing && segmentedEvent.key == editedEvent.id) continue
-        val haptic = LocalHapticFeedback.current
-        segmentedEvent.value.Render(
-            calendarFeedApplicationState,
-            oneHourDp,
-            instantEventSize,
-            startOfDay,
-            endOfDay,
-            width,
-            !isEditing,
-            {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                calendarFeedApplicationState.
-                calendarSuper.setInspectedEventTo()
-                calendarFeedApplicationState.editExistingEvent(segmentedEvent.value.event)
+    val editedEvent by calendarSuper.state.collectAsState()
+    val zone = ZoneId.systemDefault()
+    val startOfDay = date.atStartAsInstant(zone)
+    val endOfDay = date.atEndAsInstant(zone)
+    for(segmentedEvent in semgments) {
+        val isBeeingEdited by remember {
+            derivedStateOf {
+                val searchState = (editedEvent as? CalendarSuper.CalendarEventState.Editing.EditingEvent.ExistingEvent)
+                searchState?.id == segmentedEvent.event.id
             }
-        ) {
-            calendarFeedApplicationState.setInspectedEventTo(segmentedEvent.value.event)
-            screens.gotoEventDetails()
+        }
+        if(isBeeingEdited) continue
+        key(segmentedEvent.event.id) {
+            RenderPrerenderedEvent(
+                eventHelper,
+                segmentedEvent,
+                calendarSuper.search,
+                oneHourDp,
+                startOfDay,
+                endOfDay,
+                width,
+                calendarSuper::editExistingEvent
+            )
         }
     }
 }

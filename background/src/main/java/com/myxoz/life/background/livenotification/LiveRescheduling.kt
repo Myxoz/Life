@@ -18,12 +18,12 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
-import com.myxoz.life.background.navigation.navigateTo
-import com.myxoz.life.core.min
 import com.myxoz.life.core.minus
 import com.myxoz.life.core.plus
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.R
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
+import com.myxoz.life.lifecore.navigation.navigateTo
 import com.myxoz.life.presentation.DigSocPlatformFormatting.Companion.formattable
 import com.myxoz.life.presentation.EventTagFormatting.Companion.formattable
 import com.myxoz.life.presentation.TimewastePlatformFormatting.Companion.formattable
@@ -31,7 +31,7 @@ import com.myxoz.life.presentation.VehicleFormatting.Companion.formattable
 import com.myxoz.life.presentation.asFormattable
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.presentation.time.formatDayTime
-import com.myxoz.life.presentation.time.formatMsToDuration
+import com.myxoz.life.presentation.time.formatDuration
 import com.myxoz.life.presentation.time.joinGramatically
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.events.DigSocEvent
@@ -98,7 +98,7 @@ class LiveRescheduling(
             if(primaryEvent != null && primaryId != null && secondaryEvent != null && secondaryId != null) {
                 Log.d(LOGTAG, "Found current event $primaryEvent with and secondary $secondaryEvent")
                 updateNotification(primaryEvent, secondaryEvent as? PeopleEvent, primaryId)
-                scheduleAtFor(min(primaryEvent.eventTime.end, secondaryEvent.eventTime.end) - debugOffset, listOf(primaryId, secondaryId))
+                scheduleAtFor(minOf(primaryEvent.eventTime.end, secondaryEvent.eventTime.end) - debugOffset, listOf(primaryId, secondaryId))
             } else {
                 val event = (primaryEvent ?: secondaryEvent) ?: return
                 val id = (primaryId ?: secondaryId) ?: return
@@ -111,15 +111,15 @@ class LiveRescheduling(
 
     fun cancelScheduled(){
         alarmManager.cancel(getPendingIntent())
-        lifeReschedulingAggregator.nextScheduledTimestamp = Instant.MIN
-        lifeReschedulingAggregator.observedEventIds = listOf()
+        lifeReschedulingAggregator.nextScheduledTimestamp.value = Instant.MIN
+        lifeReschedulingAggregator.observedEventIds.value = listOf()
     }
 
     fun scheduleAtFor(triggerAt: Instant, nextEvent: List<Long>) {
         cancelScheduled()
 
-        lifeReschedulingAggregator.observedEventIds = nextEvent.map { it.toString() }
-        lifeReschedulingAggregator.nextScheduledTimestamp = triggerAt
+        lifeReschedulingAggregator.observedEventIds.value = nextEvent.map { it.toString() }
+        lifeReschedulingAggregator.nextScheduledTimestamp.value = triggerAt
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if(!alarmManager.canScheduleExactAlarms()) return
         }
@@ -150,7 +150,7 @@ class LiveRescheduling(
     private fun <T: TagLike> formatSubtitle(tagLikeContainers: List<TimedTagLikeContainer<T>>) = tagLikeContainers
         .sortedByDescending { it.duration }
         .map {
-            it.duration.formatMsToDuration(true) + " " + it.type.asFormattable().displayName
+            it.duration.formatDuration() + " " + it.type.asFormattable().displayName
         }
         .joinGramatically()
     private fun <T: TagLike> mostUsedIcon(tagLikeContainers: List<TimedTagLikeContainer<T>>) = tagLikeContainers
@@ -166,7 +166,7 @@ class LiveRescheduling(
     fun updateNotification(mainEvent: RawEvent, secondaryEvent: PeopleEvent?, launchEventId: Long) {
         val chipText = when(mainEvent) {
             is SleepEvent -> {
-                mainEvent.eventTime.length().formatMsToDuration(true)
+                mainEvent.eventTime.length().formatDuration()
             }
             is TravelEvent -> "Reise"
             is TimewasteEvent, is WorkEvent, is DigSocEvent, is SocialEvent, is LearnEvent, is SpontEvent, is HobbyEvent -> mainEvent.title.takeIf { it.isNotBlank() }
@@ -212,7 +212,7 @@ class LiveRescheduling(
             is DigSocEvent -> formatSubtitle(mainEvent.digSocEntries)
             is EmptyEvent -> ""
             is WorkEvent, is LearnEvent, is HobbyEvent -> mainEvent.details ?: mainEvent.eventTags.map { it.formattable().displayName }.joinGramatically()
-            is SleepEvent -> mainEvent.eventTime.length().formatMsToDuration(true) + " von "+durationText
+            is SleepEvent -> mainEvent.eventTime.length().formatDuration() + " von "+durationText
             is SocialEvent -> "mit "+(if(mainEvent.more) "Weiteren" else "")
             is SpontEvent -> mainEvent.eventTags.map { it.formattable().displayName }.joinGramatically()
             is TimewasteEvent -> formatSubtitle(mainEvent.timewastePlatforms)
@@ -293,7 +293,7 @@ class LiveRescheduling(
 
         val pendingIntentIntent = navigationIntent.apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            navigateTo(NavPath.FULLSCREEN_EVENT.with(constructedNotificatiton.launchEventId))
+            navigateTo(NavPath.FullScreenSyncable(FullScreenable.Event(constructedNotificatiton.launchEventId)))
         }
         val pendingIntent = PendingIntent.getActivity(
             context, 0, pendingIntentIntent,
@@ -366,16 +366,16 @@ class LiveRescheduling(
         old: SyncedEvent?,
         new: SyncedEvent
     ) {
-        val cp = lifeReschedulingAggregator.observedEventIds ?: return
-        if(cp.contains(old?.id.toString()) || cp.contains(new.id.toString()) || new.raw.eventTime.start < lifeReschedulingAggregator.nextScheduledTimestamp) launchRefresh()
+        val cp = lifeReschedulingAggregator.observedEventIds.value ?: return
+        if(cp.contains(old?.id.toString()) || cp.contains(new.id.toString()) || new.raw.eventTime.start < lifeReschedulingAggregator.nextScheduledTimestamp.value) launchRefresh()
     }
 
     override fun eventRemoved(old: SyncedEvent) {
-        if(lifeReschedulingAggregator.observedEventIds?.contains(old.id.toString()) == true) launchRefresh()
+        if(lifeReschedulingAggregator.observedEventIds.value?.contains(old.id.toString()) == true) launchRefresh()
     }
 
     override fun eventAdded(new: SyncedEvent) {
-        if(new.raw.eventTime.start < lifeReschedulingAggregator.nextScheduledTimestamp) launchRefresh()
+        if(new.raw.eventTime.start < lifeReschedulingAggregator.nextScheduledTimestamp.value) launchRefresh()
     }
     fun launchRefresh(){
         serviceScope.launch {

@@ -12,6 +12,7 @@ import com.myxoz.life.storage.caches.PerformantCache
 import com.myxoz.life.storage.convertion.SyncableFromEntity.fromEntity
 import com.myxoz.life.storage.dbwrapper.people.PersonEntity
 import com.myxoz.life.storage.dbwrapper.people.ReadPeopleDao
+import com.myxoz.life.storage.interfaces.utils.Cached
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,13 +32,8 @@ class PeopleInterface internal constructor(
     private var requestedAllPeople = false
     private val _meFlow = MutableStateFlow<PersonSyncable?>(null)
     val meFlow: StateFlow<PersonSyncable?> = _meFlow
-    private val _cachedPeople = InterlockedCache.dayedSame(
+    private val _cachedPeople = PerformantCache<Long, PersonSyncable>(
         appScope,
-        { first, other -> first.id == other.id },
-        {
-            it.birthday?.allFutureBirthdays() ?: emptyList()
-        },
-        { it.id },
         { id ->
             readPeopleDao.getPersonById(id)
                 .let { entity ->
@@ -46,18 +42,9 @@ class PeopleInterface internal constructor(
                 }
                 .fromEntity(readPeopleDao)
         },
-        { range ->
-            range.between.flatMap { date ->
-                readPeopleDao.getPeopleWithBirthdayAt(date).map { entry ->
-                    entry.fromEntity(readPeopleDao)
-                }
-            }
-        }
-    ) { _, new ->
-        if(new.id == ME_ID) _meFlow.update { new }
-    }
-    fun getPerson(personId: Long) = _cachedPeople.flowFor(personId)
-    fun getPeople(personIds: Set<Long>) = _cachedPeople.flowsFor(personIds.toList())
+    )
+    fun getPerson(personId: Long) = _cachedPeople.flowByKey(personId)
+    fun getPeople(personIds: Set<Long>) = _cachedPeople.flowsByKey(personIds)
     private val _pps = PerformantCache<Long, ProfilePictureSyncable>(appScope) { id ->
         val pp = readPeopleDao.getPPById(id)
         ProfilePictureSyncable(id, if(pp != null && pp.hasPP) loadBase64ByPerson(context, id) else null)
@@ -87,7 +74,15 @@ class PeopleInterface internal constructor(
         requireAllPeople()
         return _cachedPeople.allValuesFlow
     }
-    fun getPeopleWithBirthdayAt(date: LocalDate) = _cachedPeople.getInterlockedFlowFor(date)
+    fun getPeopleWithBirthdayAt(date: LocalDate) = _cachedPeople.allValuesFlow.map { people ->
+        people.filter { person ->
+            if(person.birthday == null) return@filter false
+            val birthday = person.birthday
+            return@filter birthday.dayOfMonth == date.dayOfMonth &&
+                    birthday.monthValue == date.monthValue &&
+                    date >= birthday
+        }
+    }
     fun LocalDate.allFutureBirthdays(maxAge: Int = 130): List<LocalDate> {
         // Lets hope the life expectancy doesnt rise more than this /halfjoke
         val monthDay = MonthDay.from(this)

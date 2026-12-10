@@ -30,7 +30,7 @@ fun <T> List<T>.filteredWith(
     keyB: (T) -> String,
     keyA: (T) -> String
 ): List<T> {
-    if (query.isBlank()) return this
+    if (query.isBlank()) return this.toList()
 
     val qNorm = query.normalizeForSearch()
 

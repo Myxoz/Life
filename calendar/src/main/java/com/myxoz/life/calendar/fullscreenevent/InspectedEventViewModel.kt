@@ -1,116 +1,116 @@
 package com.myxoz.life.calendar.fullscreenevent
 
-import android.icu.util.Calendar
-import androidx.lifecycle.SavedStateHandle
+import android.annotation.SuppressLint
+import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.myxoz.life.api.API
-import com.myxoz.life.api.Syncable
-import com.myxoz.life.api.extensions.RepeatingEventsExtendable
-import com.myxoz.life.api.syncables.ExtensionSyncable
-import com.myxoz.life.state.activityscoped.supermodule.CalendarSuper
+import com.myxoz.life.calendar.CalendarSuper
+import com.myxoz.life.calendar.fullscreenevent.repeatingevent.RepeatingEventAggregator
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.flows.subscribeToColdFlow
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
+import com.myxoz.life.lifecore.time.updatingSecondFlow
+import com.myxoz.life.lifeui.bars.LocationProvider
+import com.myxoz.life.lifeui.bars.PeopleProvider
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.api.syncables.SyncedEvent
-import com.myxoz.life.storage.events.EmptyEvent
-import com.myxoz.life.storage.interfaces.DatabaseInterface
-import com.myxoz.life.storage.interfaces.ExtensionInterface.Companion.updateAndSyncWith
-import com.myxoz.life.subscribeToColdFlow
-import com.myxoz.life.ui.NavPath
+import com.myxoz.life.storage.interfaces.BankingInterface
+import com.myxoz.life.storage.interfaces.CalendarInterface
+import com.myxoz.life.storage.interfaces.ExtensionInterface
+import com.myxoz.life.storage.interfaces.LocationInterface
+import com.myxoz.life.storage.interfaces.PeopleInterface
+import com.myxoz.life.storage.interfaces.TodoInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flatMapMerge
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 class InspectedEventViewModel(
-    savedStateHandle: SavedStateHandle,
-    private val dbInterface: DatabaseInterface,
-    private val calendarSuper: CalendarSuper
-): ViewModel() {
-    val eventId = savedStateHandle.get<Long>(NavPath.FULLSCREEN_EVENT.parameterName).takeIf { (it ?: 0) > 0 }
-    val showRepeatPopup = MutableStateFlow(false)
-    val timeFlow = flow {
-        emit(System.currentTimeMillis())
-        while (true) {
-            delay(1 * 1000L - System.currentTimeMillis() % (1 * 1000L))
-            emit(System.currentTimeMillis())
-        }
+    initial: NavPath.FullScreenSyncable,
+    private val extensionInterface: ExtensionInterface,
+    private val calendarSuper: CalendarSuper,
+    private val locationInterface: LocationInterface,
+    private val peopleInterface: PeopleInterface,
+    private val todoInterface: TodoInterface,
+    private val calendarInterface: CalendarInterface,
+    private val bankingInterface: BankingInterface
+): ViewModel(), PeopleProvider, LocationProvider {
+    internal val displayState = MutableStateFlow(initial.fullScreenable)
+    internal fun setCalendarEventState(calendarEventState: CalendarSuper.CalendarEventState) {
+        calendarSuper.setCalendarEventState(calendarEventState)
     }
-    val repeatingEvents = dbInterface.extensionInterface.rawFlowFor(ExtensionSyncable.ExtensionSyncableType.RepeatingEvents)
-    suspend fun updateRepeatingEvent(event: SyncedEvent, type: RepeatingEventsExtendable.RepeatType?, oldId: Long?) {
-        dbInterface.extensionInterface.updateAndSyncWith(ExtensionSyncable.ExtensionSyncableType.RepeatingEvents) { old ->
-            if(type == null) {
-                val old = old.value ?: return
-                val res = RepeatingEventsExtendable(
-                    old.events.mapNotNull {
-                        if (it.id == oldId) null else it
-                    }
-                )
-                dbInterface.hooks.updateRepeatingEvents(res)
-                return@updateAndSyncWith res
-            }
-            val calendar = Calendar.getInstance()
-            val oldItem = old.value?.events?.find { it.id == oldId }
-            val self = if(oldId == null || oldItem == null)
-                RepeatingEventsExtendable.RepeatingEvent(
-                    API.Companion.generateId(),
-                    type,
-                    event.raw.copyWithTimes(
-                        type.getNext(calendar, event.raw.start),
-                        type.getNext(calendar, event.raw.end),
-                    ),
-                    listOf(event.id)
-                )
-            else
-                oldItem
-
-            val res = if(old.value == null)
-                RepeatingEventsExtendable(listOf(self))
-            else if(oldItem != null) {
-                RepeatingEventsExtendable(
-                    old.value.events.map { if (it.id == oldId) self else it }
-                )
-            } else {
-                RepeatingEventsExtendable(
-                    old.value.events + listOf(self)
-                )
-            }
-            dbInterface.hooks.updateRepeatingEvents(res)
-            return@updateAndSyncWith res
-        }
-    }
-
-    suspend fun removeSyncedEvent(event: SyncedEvent) = dbInterface.calendarInterface.removeSyncedEvent(event)
-    suspend fun updateOrCreateSyncedEvent(event: SyncedEvent, wasEdited: Boolean) = dbInterface.calendarInterface.updateOrCreateSyncedEvent(event, wasEdited)
-    suspend fun updateOrCreateSynced(syncable: Syncable.FeedInstantEventSyncable, delete: Boolean = false) {
-        if(delete){
-            syncable.delete(dbInterface)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val syncedEventFlow = displayState.flatMapLatest { fullScreenable ->
+        if(fullScreenable is FullScreenable.Event) {
+           calendarInterface.eventById(fullScreenable.id).map { it?.value }
         } else {
-            syncable.saveWithCache(dbInterface)
+            flowOf(null)
         }
     }
-
-    // Propagated
-    val isEditing = calendarSuper.isEditing
-    val semanticNullValueEvent = SyncedEvent(-1L, 0L, null,
-        EmptyEvent(0L, 0L, false, usl = false)
+    internal val repeatingEventAggregator = RepeatingEventAggregator(
+        extensionInterface, syncedEventFlow
+    )
+    internal val displayEventAggregator = DisplayEventAggregator(
+        this,
+        this,
+        calendarSuper.search,
+        calendarSuper::editRawEvent
     )
     @OptIn(ExperimentalCoroutinesApi::class)
-    val event =
-        (
-            if(eventId != null && !isEditing.value)
-                isEditing.flatMapMerge { isEditing ->
-                    if(isEditing) calendarSuper.state else dbInterface.calendarInterface.eventById(eventId).map { it?.value ?: semanticNullValueEvent }
+    internal val displayContent = displayState.flatMapLatest { fullScreenable ->
+        when(fullScreenable) {
+            is FullScreenable.Event ->
+                calendarInterface.eventById(fullScreenable.id).map {
+                    FullDayRenderable.FullDayEvent(it?.value ?: return@map null)
                 }
-                    .filter { it != semanticNullValueEvent }
-                    .subscribeToColdFlow(viewModelScope, semanticNullValueEvent)
-            else
-                calendarSuper.state
-        )
-    val editedSyncable = calendarSuper.editedSyncable
-    fun setInspectedEventTo(event: SyncedEvent) = calendarSuper.setInspectedEventTo(event)
-    fun setEditedSyncableTo(editedSyncable: Syncable.FeedInstantEventSyncable) = calendarSuper.setEditedSyncableTo(editedSyncable)
-    fun setEditing(isNowEditing: Boolean) = calendarSuper.setEditing(isNowEditing)
-    fun updateStartTs(ts: Long) = calendarSuper.updateStartTs(ts)
+            FullScreenable.InitialEditing ->
+                calendarSuper.state.map {
+                    FullDayRenderable.Editing(it as? CalendarSuper.CalendarEventState.Editing ?: return@map null)
+                }
+        }
+    }.subscribeToColdFlow(viewModelScope, null)
+    internal val fullScreenAggregator = FullScreenSaveAggregator(
+        calendarInterface, bankingInterface, todoInterface, calendarSuper, displayContent, this::startEditing
+    )
+    internal val secondFlow = updatingSecondFlow()
+    internal fun updateEventUSSUSL(newUSS: Boolean?, newUSL: Boolean?) {
+        calendarSuper.updateUSSUSL(newUSS, newUSL)
+    }
+    private fun startEditing() {
+        displayState.value = FullScreenable.InitialEditing
+    }
+
+    @SuppressLint("ComposableNaming")
+    @Composable
+    internal fun colorSchemeForDisplayState(state: FullDayRenderable?): ColorScheme {
+        val theme = Theme
+        val color = remember(state) {
+            when(state) {
+                null -> theme.primary
+                is FullDayRenderable.Editing -> {
+                    when(state.edit) {
+                        is CalendarSuper.CalendarEventState.Editing.EditingEvent -> state.edit.raw.formattable().bg
+
+                        is CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingManualTransaction,
+                        is CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingTodo ->
+                            theme.primary
+                    }
+                }
+                is FullDayRenderable.FullDayEvent -> state.syncedEvent.raw.formattable().bg
+            }
+        }
+        return rememberColorScemeFromColor(color)
+    }
+
+    internal sealed interface FullDayRenderable {
+        class FullDayEvent(val syncedEvent: SyncedEvent): FullDayRenderable
+        class Editing(val edit: CalendarSuper.CalendarEventState.Editing): FullDayRenderable
+    }
+
+    override val allPeopleFlow = peopleInterface.getAllPeople()
+    override val allLocationsFlow = locationInterface.getAllLocations()
 }

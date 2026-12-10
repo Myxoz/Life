@@ -26,6 +26,10 @@ import com.myxoz.life.LocalNavController
 import com.myxoz.life.Theme
 import com.myxoz.life.api.syncables.LocationSyncable
 import com.myxoz.life.api.API
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.utils.rippleClick
@@ -36,7 +40,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ModifyLocation(locationEditingViewModel: LocationEditingViewModel){
-    val nav = LocalNavController.current
+    val nav = LocalNavigation.current
     val defaultLocation = locationEditingViewModel.nowEditing
     Box(
         Modifier

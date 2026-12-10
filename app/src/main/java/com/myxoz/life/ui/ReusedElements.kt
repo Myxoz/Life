@@ -73,8 +73,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.toPath
+import androidx.graphics.shapes.transformed
 import com.myxoz.life.R
 import com.myxoz.life.Theme
+import com.myxoz.life.lifeui.clipboard.copy
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.ui.feed.fullscreenevent.InputField
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.shapes.MaterialShapes
@@ -90,135 +93,6 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.pow
 import kotlin.math.roundToInt
-
-@Composable
-fun ActionBar(smallActionClick: (()->Unit)?, smallContent: (@Composable ()->Unit)?, color: Color, onLargeClick: ()->Unit, largeContent: @Composable ()->Unit){
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(20.dp)
-    ) {
-        val gradientEnd by animateColorAsState(color, tween(2000, easing = LinearEasing))
-        if(smallContent!=null){
-            Box(
-                Modifier
-                    .size(75.dp)
-                    .background(Theme.surfaceContainerHigh, RoundedCornerShape(25))
-                    .clip(RoundedCornerShape(25))
-                    .rippleClick{
-                        smallActionClick?.invoke()
-                    }
-                    .padding(22.5.dp)
-                ,
-                contentAlignment = Alignment.Center
-            ) {
-                smallContent()
-            }
-        }
-        Box(
-            Modifier
-                .padding(bottom = 10.dp)
-                .fillMaxWidth()
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(Theme.surfaceContainerHigh, gradientEnd),
-                        startX = 250f
-                    ),
-                    RoundedCornerShape(25)
-                )
-                .clip(RoundedCornerShape(25))
-                .rippleClick{
-                    onLargeClick()
-                }
-                .height(75.dp)
-            ,
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ){
-                largeContent()
-            }
-        }
-    }
-}
-enum class ArrowDirection {
-    Up, Right, Down, Left
-}
-fun Modifier.drawArrowBehind(direction: ArrowDirection, arrowWidth: Float, color: Color) = this.drawWithCache{
-    val width = this.size.width
-    val height = this.size.height
-    val pointerSize = arrowWidth/1.5f
-    val strokeWidth = arrowWidth/3f
-    val components = when(direction){
-        ArrowDirection.Up -> arrayOf(width/2 to height-strokeWidth, width/2 to strokeWidth, -pointerSize to pointerSize)
-        ArrowDirection.Right -> arrayOf(strokeWidth to height/2, width-strokeWidth to height/2, -pointerSize to -pointerSize)
-        ArrowDirection.Down -> arrayOf(width/2 to strokeWidth, width/2 to height-strokeWidth, pointerSize to -pointerSize)
-        ArrowDirection.Left -> arrayOf(strokeWidth-width to height/2, strokeWidth to height/2, pointerSize to pointerSize)
-    }
-    onDrawBehind {
-        drawLine(
-            color,
-            Offset(components[0].first, components[0].second),
-            Offset(components[1].first, components[1].second),
-            strokeWidth,
-            StrokeCap.Round
-        )
-        drawLine(
-            color,
-            Offset(components[1].first+components[2].first, components[1].second+components[2].second),
-            Offset(components[1].first, components[1].second),
-            strokeWidth,
-            StrokeCap.Round
-        )
-        drawLine(
-            color,
-            Offset(
-                components[1].first+(if(components[2].first == components[2].second) components[2].first else -components[2].first),
-                components[1].second+(if(components[2].first == components[2].second) -components[2].second else components[2].second)
-            ),
-            Offset(components[1].first, components[1].second),
-            strokeWidth,
-            StrokeCap.Round
-        )
-    }
-}
-@Composable
-fun Chip(onClick: (()->Unit)?=null, onHold: (()->Unit)?=null, spacing: Dp =0.dp, color: Color=Theme.secondaryContainer, content: @Composable RowScope.()->Unit){
-    Row(
-        Modifier
-            .clip(CircleShape)
-            .background(color)
-            .combinedRippleClick({
-                onHold?.invoke()
-            }, onClick!=null || onHold!=null){
-                onClick?.invoke()
-            }
-            .padding(horizontal = 10.dp, vertical = 5.dp)
-        ,
-        horizontalArrangement = Arrangement.spacedBy(spacing),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        content()
-    }
-}
-@Composable
-fun RowChip(onClick: (()->Unit)?=null, onHold: (()->Unit)?=null, spacing: Dp = 0.dp, color: Color=Theme.secondaryContainer, isFirst: Boolean, isLast: Boolean, content: @Composable RowScope.()->Unit){
-    Row(
-        Modifier
-            .clip(rememberAsymmetricalHorrizontalCornerRadius(isFirst, isLast, 50))
-            .background(color)
-            .combinedRippleClick({
-                onHold?.invoke()
-            }, onClick!=null || onHold!=null){
-                onClick?.invoke()
-            }
-            .padding(horizontal = 10.dp, vertical = 5.dp)
-        ,
-        horizontalArrangement = Arrangement.spacedBy(spacing),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        content()
-    }
-}
 
 class ThreeStateBottomSheetState(
     val initialState: SheetValue,
@@ -406,21 +280,6 @@ fun MeasuredSheetContent(
     }
 }
 
-@Composable
-fun rememberAsymmetricalVerticalCornerRadius(isFirst: Boolean, isLast: Boolean, scaling: Int = 24, reverse: Boolean = false) = remember(isFirst, isLast) { RoundedCornerShape(
-    if((!reverse && isFirst) || (reverse && isLast)) scaling else scaling/2,
-    if((!reverse && isFirst) || (reverse && isLast)) scaling else scaling/2,
-    if((reverse && isFirst) || (!reverse && isLast)) scaling else scaling/2,
-    if((reverse && isFirst) || (!reverse && isLast)) scaling else scaling/2,
-) }
-
-@Composable
-fun rememberAsymmetricalHorrizontalCornerRadius(isFirst: Boolean, isLast: Boolean, scaling: Int = 24, reverse: Boolean = false) = remember(isFirst, isLast) { RoundedCornerShape(
-    if((!reverse && isFirst) || (reverse && isLast)) scaling else scaling/2,
-    if((reverse && isFirst) || (!reverse && isLast)) scaling else scaling/2,
-    if((reverse && isFirst) || (!reverse && isLast)) scaling else scaling/2,
-    if((!reverse && isFirst) || (reverse && isLast)) scaling else scaling/2,
-) }
 
 val BOTTOMSEARCHBARHEIGHT = 56.dp + 5.dp * 2 + 15.dp
 @Composable
@@ -521,40 +380,6 @@ object ToggleButton {
         ) {
             content()
         }
-    }
-}
-
-
-@Composable
-fun LifeProgressIndicator(modifier: Modifier, color: Color){
-    Box(
-        modifier
-            .aspectRatio(1f)
-    ) {
-        val infiniteAnimation = rememberInfiniteTransition()
-        val rotation by infiniteAnimation.animateFloat(
-            0f,
-            360f,
-            infiniteRepeatable(
-                tween(2000, easing = LinearEasing))
-            )
-        Icon(
-            painterResource(R.drawable.life_icon_outer_trimmed),
-            "Loading",
-            Modifier
-                .fillMaxSize()
-                .rotate(rotation)
-            ,
-            color
-        )
-        Icon(
-            painterResource(R.drawable.life_icon_center_trimmed),
-            null,
-            Modifier
-                .fillMaxSize()
-            ,
-            color
-        )
     }
 }
 

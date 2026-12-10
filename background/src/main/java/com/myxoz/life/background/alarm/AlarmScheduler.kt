@@ -39,7 +39,7 @@ class AlarmScheduler(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
-    fun getNextAlarm() = alarmAggregator.nextAlarmTs
+    fun getNextAlarm() = alarmAggregator.nextAlarmTs.value
     fun setAlarm(alarmTs: Instant, context: Context){
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -47,7 +47,7 @@ class AlarmScheduler(
                 return
             }
         }
-        alarmAggregator.nextAlarmTs = alarmTs
+        alarmAggregator.nextAlarmTs.value = alarmTs
         alarmManager.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             alarmTs.toEpochMilli(),

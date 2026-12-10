@@ -32,8 +32,6 @@ operator fun Instant.minus(other: Instant): Duration =
 
 fun Instant.toLocalDate(zone: ZoneId): LocalDate = atZone(zone).toLocalDate()
 
-fun <T: Comparable<T>> min(a: T, b: T): T = if(a > b) a else b
-
 fun Long.toInstant(): Instant = Instant.ofEpochMilli(this)
 private const val block = 15 * 60 * 1000L // 15 mintes in ms
 fun Instant.roundToNearest15Min(): Instant {

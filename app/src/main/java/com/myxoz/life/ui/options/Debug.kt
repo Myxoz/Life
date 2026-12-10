@@ -31,20 +31,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.MainActivity
-import com.myxoz.life.Theme
 import com.myxoz.life.android.MainApplication
 import com.myxoz.life.background.livenotification.LiveEventRefreshReceiver
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.theme.FontColor
+import com.myxoz.life.lifeui.theme.FontSize
+import com.myxoz.life.lifeui.theme.OldColors
+import com.myxoz.life.lifeui.theme.TypoStyle
+import com.myxoz.life.lifeui.theme.TypoStyleOld
 import com.myxoz.life.state.ActivityScopedState
 import com.myxoz.life.storage.api.API
 import com.myxoz.life.storage.interfaces.DatabaseInterface
 import com.myxoz.life.storage.interfaces.DebugInterface
 import com.myxoz.life.ui.alarm.screens.AlarmActivity
 import com.myxoz.life.ui.holdToCopy
-import com.myxoz.life.lifeui.theme.FontColor
-import com.myxoz.life.lifeui.theme.FontSize
-import com.myxoz.life.lifeui.theme.OldColors
-import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.lifeui.theme.TypoStyleOld
 import com.myxoz.life.utils.formatTimeStamp
 import kotlinx.coroutines.launch
 import java.io.File
@@ -71,7 +71,7 @@ fun DebugScreen(
             var lastSavedSteps by remember { mutableLongStateOf(db.lastStepAmountSaved()) }
             var stepsAtMidnight by remember { mutableLongStateOf(db.stepsAtMidnight()) }
             var lastDateSaved by remember { mutableStateOf( db.stepsLastSaved() ) }
-            var stepLog by db.stepResetLog
+            val stepLog by db.stepResetLog.collectAsState()
             //Text(
                 //sprefs.all.map { "${it.key}: ${it.value}\n" }.joinToString(""),
                 //    style = TypoStyleOld(FontColor.PRIMARY, FontSize.MEDIUM)

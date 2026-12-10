@@ -21,8 +21,8 @@ class LifeReschedulingAggregator internal constructor(
     private val store = KeyValueStorePrefix("liferescheduling")
     private val NEXTSCHEDULINGTIMESTAMPKEY = store.keyOfType("next_scheduled_ts", KeyValueType.InstantType)
     private val OBSERVEDEVENTIDKEY = store.keyOfType("observed_event_id", KeyValueType.StringListType)
-    var nextScheduledTimestamp by keyValueStore.getAsState(NEXTSCHEDULINGTIMESTAMPKEY)
-    var observedEventIds by keyValueStore.getAsState(OBSERVEDEVENTIDKEY)
+    val nextScheduledTimestamp = keyValueStore.getAsWritableMutableState(NEXTSCHEDULINGTIMESTAMPKEY, Instant.EPOCH)
+    val observedEventIds = keyValueStore.getAsWritableMutableState(OBSERVEDEVENTIDKEY, listOf())
     suspend fun getEventAt(now: Instant): List<SyncedEvent> {
         val ms = now.toEpochMilli()
         val event = readEventDetailsDao.getEventsOverlapping(ms, ms)

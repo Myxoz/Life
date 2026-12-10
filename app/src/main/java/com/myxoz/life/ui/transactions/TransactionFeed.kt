@@ -99,8 +99,7 @@ fun TransactionFeed(
         Modifier.fillMaxSize()
     ) {
         LazyColumn(
-            modifier = Modifier
-                .background(Theme.background)
+            modifier = background(Theme.background)
                 .edgeToEdgeGradient(Theme.background, innerPadding)
                 .fillMaxSize()
                 .nestedScroll(nestedScrollConnection)

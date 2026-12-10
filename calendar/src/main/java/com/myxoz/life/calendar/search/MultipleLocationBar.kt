@@ -27,27 +27,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.LocalScreens
-import com.myxoz.life.Theme
-import com.myxoz.life.storage.events.additionals.TagLike
-import com.myxoz.life.ui.Chip
+import com.myxoz.life.core.filteredWith
+import com.myxoz.life.core.nullIfEmpty
+import com.myxoz.life.lifeui.bars.LocationProvider
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.Chip
+import com.myxoz.life.lifeui.reusedcompose.ImeActionClicked
+import com.myxoz.life.lifeui.reusedcompose.InputField
+import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontColor
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyleOld
-import com.myxoz.life.utils.filteredWith
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.toDp
+import com.myxoz.life.presentation.LocationFormatting
+import com.myxoz.life.presentation.asFormattable
+import com.myxoz.life.storage.events.additionals.TagLike
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MultipleLoctionBar(
-    defaultSelectedLocations: List<Long>,
+internal fun MultipleLoctionBar(
+    locationProvider: LocationProvider,
+    defaultSelectedLocations: Set<Long>,
     placeholder: String,
-    updateLocations: (List<Long>)->Unit
+    updateLocations: (Set<Long>)->Unit
 ){
     val selectedLocations = remember { defaultSelectedLocations.toMutableStateList() }
-    val crossRepoSuper = LocalScreens.current.activityScopedState.crossRepoSuper
-    val allLocations by crossRepoSuper.allLocations.collectAsState()
+    val allLocations by locationProvider.allLocationsFlow.collectAsState(listOf())
     var search: String? by remember {
         mutableStateOf(null)
     }
@@ -58,7 +63,7 @@ fun MultipleLoctionBar(
             }
             val search = search
             if(search != null)
-                locations.filteredWith(search, {it.toAddress(true)}){ it.name }
+                locations.filteredWith(search, { LocationFormatting.formatAddress(it, true) }){ it.name }
             else
                 locations
         }
@@ -77,7 +82,7 @@ fun MultipleLoctionBar(
                 val decPerson = allLocations.firstOrNull { it.id == person }
                 Chip({
                     selectedLocations.remove(person)
-                    updateLocations(selectedLocations)
+                    updateLocations(selectedLocations.toSet())
                 }) {
                     Text(
                         decPerson?.name?:"NULL",
@@ -95,7 +100,7 @@ fun MultipleLoctionBar(
             leftItems.forEach { person ->
                 Chip({
                     selectedLocations.add(person.id)
-                    updateLocations(selectedLocations)
+                    updateLocations(selectedLocations.toSet())
                 }) {
                     Text(
                         person.name,
@@ -104,32 +109,31 @@ fun MultipleLoctionBar(
                 }
             }
         }
-        com.myxoz.life.ui.feed.fullscreenevent.InputField(
+        InputField(
             null,
             placeholder,
             onImeAction = {
                 return@InputField if (search != null) {
-                    leftItems.getOrNull(0)
-                        ?.apply { selectedLocations.add(this.id); updateLocations(selectedLocations) }
-                    com.myxoz.life.ui.feed.fullscreenevent.ImeActionClicked(
+                    leftItems.getOrNull(0)?.apply { selectedLocations.add(this.id); updateLocations(selectedLocations.toSet()) }
+                    ImeActionClicked(
                         false,
                         clearField = true
                     )
                 } else {
-                    com.myxoz.life.ui.feed.fullscreenevent.ImeActionClicked(
+                    ImeActionClicked(
                         true,
                         clearField = false
                     )
                 }
             }) {
-            search = it.ifEmpty { null }
+            search = it.nullIfEmpty()
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun <T: TagLike> TagLikeSelection(allTags: List<T>, defaultSelectedTags: List<T>, updateTags: (List<T>)->Unit){
+internal fun <T: TagLike> TagLikeSelection(allTags: Set<T>, defaultSelectedTags: Set<T>, updateTags: (Set<T>)->Unit){
     val selectedTags = remember { defaultSelectedTags.toMutableStateList() }
     val height = FontSize.MEDIUM.size.toDp()
     val notSelectedTags by remember {
@@ -146,23 +150,25 @@ fun <T: TagLike> TagLikeSelection(allTags: List<T>, defaultSelectedTags: List<T>
     ) {
         (selectedTags.map{it to true} + notSelectedTags.map{it to false}).forEach {
             Box(
-                background(Theme.secondaryContainer, CircleShape)
+                Modifier
+                    .background(Theme.secondaryContainer, CircleShape)
                     .clip(CircleShape)
                     .rippleClick{
                         if(it.second) {
                             selectedTags.remove(it.first)
-                            updateTags(selectedTags)
+                            updateTags(selectedTags.toSet())
                         } else {
                             selectedTags.add(it.first)
-                            updateTags(selectedTags)
+                            updateTags(selectedTags.toSet())
                         }
                     }
                     .padding(horizontal = 10.dp, vertical = 5.dp)
             ){
                 Icon(
-                    painterResource(it.first.drawable),
+                    painterResource(it.first.asFormattable().drawable),
                     "Icon",
-                    size(height),
+                    Modifier
+                        .size(height),
                     if(it.second) Theme.primary else Theme.secondary.copy(.5f)
                 )
             }
