@@ -20,9 +20,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.ActionBar
-import com.myxoz.life.lifeui.reusedcompose.LiffyFace
-import com.myxoz.life.lifeui.reusedcompose.UnmodalBottomSheet
+import com.myxoz.life.lifeui.components.ActionBar
+import com.myxoz.life.lifeui.components.LiffyFace
+import com.myxoz.life.lifeui.components.UnmodalBottomSheet
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.R

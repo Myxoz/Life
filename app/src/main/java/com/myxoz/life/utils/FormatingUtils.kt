@@ -20,10 +20,3 @@ fun Long.formatDayTime(calendar: Calendar): String {
 }
 @Deprecated("Move to using java.time")
 fun Long.formatMinutesToVisual() = if(this == 0L) "" else "${if(this >= 60) this / 60 else ""}${if(this >= 60) (this%60).toInt().padStart(2,'0') else this%60}"
-
-fun Int.formatMToDistance(): String =
-    when(this) {
-        in 0..1000 -> "${this}m"
-        in 1000..10_000 -> "${this/1000},${(this/10)%100} km"
-        else -> "${this/1000},${(this/100)%10} km"
-    }

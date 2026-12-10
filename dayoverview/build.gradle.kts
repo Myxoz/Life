@@ -22,12 +22,15 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(project(":storage"))
+    implementation(project(":presentation"))
     implementation(project(":lifeui"))
     implementation(project(":lifecore"))
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.graphics.shapes)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)

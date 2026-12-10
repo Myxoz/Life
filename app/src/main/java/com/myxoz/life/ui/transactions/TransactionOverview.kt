@@ -89,6 +89,9 @@ import com.myxoz.life.utils.windowPadding
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.collections.firstOrNull
+import kotlin.collections.isNotEmpty
+import kotlin.collections.joinToString
 import kotlin.math.abs
 
 @Composable
@@ -297,86 +300,6 @@ fun MyCard(largeDataCache: LargeDataCache, transactionFeedRepo: TransactionFeedR
         }
         BankCard(self?.fullName?:"Ich", self?.iban?:"***", false, largeDataCache, transactionFeedRepo)
         Spacer(Modifier.height(innerPadding.calculateBottomPadding()))
-    }
-}
-
-@Composable
-fun BankingEntryComposable(entry: BankingInterface.MixedBankingEntity, isFirst: Boolean, isLast: Boolean) {
-    val calendar = remember { Calendar.getInstance() }
-    val screens = LocalScreens.current
-    Column(
-        Modifier
-            .padding(vertical = 2.5.dp)
-            .clip(rememberAsymmetricalVerticalCornerRadius(isFirst, isLast))
-            .alpha(if(entry.isCashlessPayment) .5f else 1f)
-            .background(Theme.surfaceContainerHigh)
-            .rippleClick{screens.openTransaction(entry)}
-            .padding(horizontal = 20.dp, vertical = 15.dp)
-        ,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-            ,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                val height = FontSize.MEDIUMM.size.toDp()
-                Icon(
-                    painterResource(entry.icon),
-                    "Payment Type",
-                    Modifier
-                        .height(height)
-                        .width(height),
-                    Theme.secondary
-                )
-                Text(
-                    entry.categorization,
-                    style = TypoStyle(Theme.secondary, FontSize.MEDIUMM)
-                )
-            }
-            Text(
-                entry.timestamp.formatDayTime(calendar),
-                style = TypoStyle(Theme.secondary, FontSize.MEDIUMM)
-            )
-        }
-        Row(
-            Modifier
-                .fillMaxWidth()
-            ,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(
-                Modifier
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    entry.title,
-                    style = TypoStyle(Theme.primary, FontSize.LARGE),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    entry.subTitle,
-                    style = TypoStyle(Theme.secondary, FontSize.SMALLM),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Text(
-                entry.amount.formatCents(),
-                color = if(entry.amount > 0) OldColors.Transactions.PLUS else OldColors.Transactions.MINUS,
-                fontFamily = FontFamily.Display.family,
-                fontSize = FontSize.XLARGE.size,
-            )
-        }
     }
 }
 

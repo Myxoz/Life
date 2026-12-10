@@ -1,4 +1,4 @@
-package com.myxoz.life.lifeui.reusedcompose
+package com.myxoz.life.lifeui.modifiers
 
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height

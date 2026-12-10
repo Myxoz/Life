@@ -28,9 +28,9 @@ import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.filteredWith
 import com.myxoz.life.core.matchesNormalized
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.ImeActionClicked
-import com.myxoz.life.lifeui.reusedcompose.InputField
-import com.myxoz.life.lifeui.reusedcompose.RowChip
+import com.myxoz.life.lifeui.components.ImeActionClicked
+import com.myxoz.life.lifeui.components.InputField
+import com.myxoz.life.lifeui.components.RowChip
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle

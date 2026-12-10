@@ -11,7 +11,7 @@ import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.lifeui.bars.PeopleProvider
 import com.myxoz.life.lifeui.bars.PersonBar
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.InputField
+import com.myxoz.life.lifeui.components.InputField
 import com.myxoz.life.presentation.events.FormattableEvent
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.events.DigSocEvent

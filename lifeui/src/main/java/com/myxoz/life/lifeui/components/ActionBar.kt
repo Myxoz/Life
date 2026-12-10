@@ -1,4 +1,4 @@
-package com.myxoz.life.lifeui.reusedcompose
+package com.myxoz.life.lifeui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.modifiers.rippleClick
 
 @Composable
 fun ActionBar(
@@ -40,7 +41,7 @@ fun ActionBar(
                     .size(75.dp)
                     .background(Theme.surfaceContainerHigh, RoundedCornerShape(25))
                     .clip(RoundedCornerShape(25))
-                    .rippleClick{
+                    .rippleClick {
                         smallActionClick?.invoke()
                     }
                     .padding(22.5.dp)

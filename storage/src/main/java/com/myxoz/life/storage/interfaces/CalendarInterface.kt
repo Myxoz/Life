@@ -111,12 +111,8 @@ class CalendarInterface internal constructor(
         }
     }
 
-    fun eventsForDay(date: LocalDate): Flow<List<SyncedEvent>?> {
-        return _cachedEvents.getInterlockedFlowFor(date)
-    }
-
+    fun eventsForDay(date: LocalDate): Flow<List<SyncedEvent>?> = _cachedEvents.getInterlockedFlowFor(date)
     fun eventById(eventId: Long) = _cachedEvents.flowFor(eventId)
-
     suspend fun prefetchDays(from: LocalDate, to: LocalDate) = _cachedEvents.fetchRange(from.rangableTo(to))
 
     private fun deleteSyncedEventFromCache(id: Long) {

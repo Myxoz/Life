@@ -1,4 +1,4 @@
-package com.myxoz.life.lifeui.reusedcompose
+package com.myxoz.life.lifeui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.modifiers.combinedRippleClick
 
 @Composable
 fun Chip(onClick: (()->Unit)?=null, onHold: (()->Unit)?=null, spacing: Dp =0.dp, color: Color=Theme.secondaryContainer, content: @Composable RowScope.()->Unit){

@@ -2,7 +2,6 @@ package com.myxoz.life.aggregator
 
 import android.util.Log
 import com.myxoz.life.feature.socialgraph.SocialGraph
-import com.myxoz.life.feature.socialgraph.SocialGraphPanel
 import com.myxoz.life.feature.socialgraph.SocialGraphRepo
 import com.myxoz.life.storage.interfaces.CalendarInterface
 import com.myxoz.life.storage.interfaces.PeopleInterface.Companion.ME_ID
@@ -11,18 +10,8 @@ import kotlin.text.get
 import kotlin.time.Duration.Companion.seconds
 
 import com.myxoz.life.storage.api.syncables.ProfilePictureSyncable
-import com.myxoz.life.storage.api.syncables.SyncedEvent
-import com.myxoz.life.storage.events.RawEvent
-import com.myxoz.life.storage.events.additionals.EventType
-import com.myxoz.life.storage.interfaces.DatabaseInterface
-import com.myxoz.life.ui.options.settings.ME_ID
-import com.myxoz.life.ui.socialgraph.SocialGraph
-import com.myxoz.life.ui.socialgraph.SocialGraphPanel
-import com.myxoz.life.utils.diagrams.PieChart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
 class PeopleAggregator(

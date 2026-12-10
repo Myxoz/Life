@@ -39,8 +39,12 @@ import com.myxoz.life.calendar.feed.HomeComposable
 import com.myxoz.life.calendar.fullscreenevent.FullScreenEvent
 import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel
 import com.myxoz.life.calendar.search.AdvancedSearch
+import com.myxoz.life.dayoverview.transactions.DayOverviewTransactionModel
 import com.myxoz.life.dayoverview.overview.DayOverviewComposable
-import com.myxoz.life.dayoverview.DayOverviewViewModel
+import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
+import com.myxoz.life.dayoverview.screentime.ScreenTimeOverview
+import com.myxoz.life.dayoverview.screentime.ScreenTimeOverviewModel
+import com.myxoz.life.dayoverview.transactions.TransactionList
 import com.myxoz.life.feature.socialgraph.SocialGraph
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.settings.CompositionSettings
@@ -55,9 +59,6 @@ import com.myxoz.life.ui.feed.commits.FullScreenCommitViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepo
 import com.myxoz.life.ui.feed.commits.FullScreenRepoViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepos
-import com.myxoz.life.ui.feed.dayoverview.DayOverviewTransactionModel
-import com.myxoz.life.ui.feed.dayoverview.ScreenTimeOverview
-import com.myxoz.life.ui.feed.dayoverview.ScreenTimeOverviewModel
 import com.myxoz.life.ui.feed.dayoverview.TransactionList
 import com.myxoz.life.ui.feed.instantevents.InstantEventsScreen
 import com.myxoz.life.ui.feed.instantevents.InstantEventsViewModel
@@ -211,16 +212,39 @@ class MainActivity : ComponentActivity() {
                         val route = it.toRoute<NavPath.FullDay.Overview>()
                         val dayOverviewModel = viewModel {
                             DayOverviewViewModel(
-
+                                dbInterface.daySummaryInterface,
+                                dbInterface.peopleInterface,
+                                dbInterface.bankingInterface,
+                                dbInterface.stepInterface,
+                                dbInterface.calendarInterface,
+                                activityScopedState.screenTimeCollector,
+                                settings,
+                                route.dateElseToday
                             )
                         }
-                        DayOverviewComposable()
+                        DayOverviewComposable(dayOverviewModel)
                     }
-
-                    composable(NavPath.SUMMARIZE_DAY) {
-                        // This is not clean, summarizeDay doesnt need the DayOverviewContent
-                        val summarizeViewModel = viewModel<DayOverviewViewModel>(factory = screenScopedViewModelFactory)
-                        NavPath.SummarizeDay(summarizeViewModel)
+                    composable<NavPath.FullDay.ScreenTime> {
+                        val route = it.toRoute<NavPath.FullDay.ScreenTime>()
+                        val screenTimeOverviewModel = viewModel {
+                            ScreenTimeOverviewModel(
+                                dbInterface.daySummaryInterface,
+                                activityScopedState.screenTimeCollector,
+                                settings,
+                                route.dateElseToday
+                            )
+                        }
+                        ScreenTimeOverview(screenTimeOverviewModel)
+                    }
+                    composable<NavPath.FullDay.Transactions> {
+                        val route = it.toRoute<NavPath.FullDay.Transactions>()
+                        val dayOverviewTransactionModel = viewModel {
+                            DayOverviewTransactionModel(
+                                dbInterface.bankingInterface,
+                                route.dateElseToday
+                            )
+                        }
+                        TransactionList(dayOverviewTransactionModel)
                     }
                     composable(NavPath.INSTANT_EVENT_SELECTION.asTemplate, NavPath.INSTANT_EVENT_SELECTION.asLongArg()) {
                         val instantEventsViewModel = viewModel<InstantEventsViewModel>(factory = screenScopedViewModelFactory)
@@ -253,10 +277,6 @@ class MainActivity : ComponentActivity() {
                         composable(NavPath.DAY_OVERVIEW.asTemplate, NavPath.DAY_OVERVIEW.asLongArg()) {
                             val overviewModel: DayOverviewViewModel = viewModel(factory = screenScopedViewModelFactory)
                             DayOverviewComposable(overviewModel)
-                        }
-                        composable(NavPath.DayOverview.SCREENTIME.asTemplate, NavPath.DayOverview.SCREENTIME.asLongArg()) {
-                            val screenTimeOverviewModel: ScreenTimeOverviewModel = viewModel(factory = screenScopedViewModelFactory)
-                            ScreenTimeOverview(screenTimeOverviewModel)
                         }
                         composable(NavPath.DayOverview.TRANSACTIONS.asTemplate, NavPath.DayOverview.TRANSACTIONS.asLongArg()) {
                             val overviewTransactitonModel: DayOverviewTransactionModel = viewModel(factory = screenScopedViewModelFactory)

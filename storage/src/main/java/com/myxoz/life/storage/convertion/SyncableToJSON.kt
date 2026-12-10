@@ -61,7 +61,7 @@ internal object SyncableToJSON{
             .put("stress", stress)
             .put("successfulness", successfulness)
             .put("happyness", happyness)
-            .put("screen_time_ms", screenTimeMs)
+            .put("screen_time_ms", screenTime)
             .put("steps", steps)
             .put("top", LifeJSONArray.from(topApps) {
                 put("duration", it.duration)

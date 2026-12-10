@@ -34,8 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import com.myxoz.life.calendar.feed.events.EventHelper
 import com.myxoz.life.core.inDoubleHours
-import com.myxoz.life.lifeui.reusedcompose.ArrowDirection
-import com.myxoz.life.lifeui.reusedcompose.drawArrowBehind
+import com.myxoz.life.lifeui.modifiers.ArrowDirection
+import com.myxoz.life.lifeui.modifiers.drawArrowBehind
 import com.myxoz.life.lifeui.reusedcompose.toPx
 import com.myxoz.life.lifeui.reusedcompose.toSp
 import com.myxoz.life.presentation.VehicleFormatting.Companion.formattable

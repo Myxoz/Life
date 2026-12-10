@@ -54,7 +54,7 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.toPath
 import com.myxoz.life.Theme
 import com.myxoz.life.lifecore.android.image.ImagePicker
-import com.myxoz.life.lifeui.reusedcompose.SCREENMAXWIDTH
+import com.myxoz.life.lifeui.modifiers.SCREENMAXWIDTH
 import com.myxoz.life.state.screenscoped.ProfileInfoModel
 import com.myxoz.life.storage.api.syncables.ProfilePictureSyncable
 import com.myxoz.life.lifeui.theme.FontFamily

@@ -22,18 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.LocalNavController
-import com.myxoz.life.Theme
 import com.myxoz.life.api.syncables.LocationSyncable
 import com.myxoz.life.api.API
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.windowPadding
 import com.myxoz.life.state.screenscoped.LocationEditingViewModel
 import kotlinx.coroutines.launch
 

@@ -29,9 +29,10 @@ class ActivityScopedState(
     settings: CompositionSettings,
     syncEngine: SyncEngine
 ) {
+    val screenTimeCollector = ScreenTimeCollector(activity.applicationContext)
     private val factory = viewModelFactory {
         initializer { WrappedActivityViewModel(dbInterface) }
-        initializer { CalendarSuperImpl(
+        initializer<CalendarSuper> { CalendarSuperImpl(
             dbInterface.peopleInterface,
             activity.applicationContext,
             settings,
@@ -39,9 +40,9 @@ class ActivityScopedState(
             dbInterface.calendarInterface,
             syncEngine
         ) }
-        initializer { CalendarFeedApplicationStateImpl(
+        initializer<CalendarFeedApplicationState> { CalendarFeedApplicationStateImpl(
             dbInterface.keyValueStore,
-            ScreenTimeCollector(activity.applicationContext),
+            screenTimeCollector,
             settings,
             dbInterface.calendarInterface,
             dbInterface.bankingInterface,
@@ -53,6 +54,7 @@ class ActivityScopedState(
             dbInterface.commitsInterface,
             dbInterface.todoInterface,
             syncEngine.lastApiResponse,
+            calendarSuper.instantEventOpener,
             dbInterface.api
         ) }
     }

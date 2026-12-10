@@ -51,7 +51,7 @@ import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.lifeui.theme.makeContrasty
 import com.myxoz.life.lifeui.shapes.MaterialShapes
 import com.myxoz.life.utils.asUnixWeek
-import com.myxoz.life.utils.diagrams.chartBasedAnimation
+import com.myxoz.life.lifeui.diagrams.chartBasedAnimation
 import com.myxoz.life.utils.plural
 import com.myxoz.life.utils.rippleClick
 import com.myxoz.life.lifeui.shapes.toShape

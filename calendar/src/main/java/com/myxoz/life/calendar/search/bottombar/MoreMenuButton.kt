@@ -16,7 +16,7 @@ import com.myxoz.life.calendar.R
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.shapes.MaterialShapes
 import com.myxoz.life.lifeui.shapes.toShape
 

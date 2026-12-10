@@ -25,8 +25,8 @@ import com.myxoz.life.calendar.feed.events.prerendered.PrerenderedEvent
 import com.myxoz.life.calendar.feed.localevents.LocalEventsAggregator
 import com.myxoz.life.core.atEndAsInstant
 import com.myxoz.life.core.atStartAsInstant
-import com.myxoz.life.lifeui.reusedcompose.combinedRippleClick
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.combinedRippleClick
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import java.time.LocalDate

@@ -2,31 +2,20 @@ package com.myxoz.life
 
 import android.R.attr.end
 import android.R.attr.type
-import android.content.Context
-import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.util.Log
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.SearchBarDefaults.InputField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.myxoz.life.core.atEndAsMillis
 import com.myxoz.life.core.atStartAsMillis
 import com.myxoz.life.core.nullIfEmpty
@@ -36,9 +25,7 @@ import com.myxoz.life.storage.api.syncables.FullDaySyncable
 import com.myxoz.life.storage.api.syncables.LocationSyncable
 import com.myxoz.life.storage.api.syncables.ServerSyncableCompanion
 import com.myxoz.life.storage.api.syncables.SyncedEvent
-import com.myxoz.life.storage.api.syncables.TodoSyncable
 import com.myxoz.life.storage.convertion.events.PreparedEventContent
-import com.myxoz.life.storage.dbwrapper.days.DayScreenTimeEntity
 import com.myxoz.life.storage.dbwrapper.events.EventEntity
 import com.myxoz.life.storage.dbwrapper.events.WriteEventDetailsDao
 import com.myxoz.life.storage.events.DigSocEvent
@@ -54,36 +41,18 @@ import com.myxoz.life.storage.events.TravelEvent
 import com.myxoz.life.storage.events.WorkEvent
 import com.myxoz.life.storage.events.PeopleEvent
 import com.myxoz.life.storage.events.TagEvent
-import com.myxoz.life.storage.events.additionals.TagLike
-import com.myxoz.life.storage.events.additionals.TimedTagLikeContainer
 import com.myxoz.life.storage.events.TitleEvent
-import com.myxoz.life.storage.events.additionals.Vehicle
 import com.myxoz.life.storage.interfaces.BankingInterface.MixedBankingEntity
-import com.myxoz.life.ui.Chip
 import com.myxoz.life.ui.feed.fullscreenevent.TimeBasedVisualTransformation
-import com.myxoz.life.ui.feed.instantevents.InstantEvent
-import com.myxoz.life.background.screentime.getAccumulatedUsageDurationByPackagename
-import com.myxoz.life.lifecore.flows.FlowCache
 import com.myxoz.life.lifeui.theme.EventColors
-import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
-import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.LocationFormatting.coordsToDMS
 import com.myxoz.life.ui.transactions.TransactionFeedRepo
-import com.myxoz.life.utils.diagrams.PieChart
+import com.myxoz.life.lifeui.diagrams.PieChart
 import com.myxoz.life.utils.formatMinutesToVisual
 import com.myxoz.life.utils.formatMsToDuration
-import com.myxoz.life.utils.toDp
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.isActive
 import org.json.JSONObject
 import java.time.Instant
 import java.time.LocalDate
@@ -92,8 +61,6 @@ import java.time.temporal.TemporalQueries.zone
 import kotlin.collections.filter
 import kotlin.collections.forEach
 import kotlin.div
-import kotlin.math.abs
-import kotlin.math.min
 import kotlin.text.toLong
 
 @Composable
@@ -303,21 +270,6 @@ companion object {
 }
 companion object {
 }
-fun getDayPieChart(date: LocalDate) = repos.calendarInterface.eventsForDay(date).map { rawEvents ->
-    val total = mutableMapOf<EventType, Long>()
-    val startOfDay = date.atStartAsMillis(zone)
-    val endOfDay = date.atEndAsMillis(zone)
-    val events = rawEvents ?: return@map mapOf()
-    events.forEach {
-        val duration = it.raw.end.coerceAtMost(endOfDay) - it.raw.start.coerceAtLeast(startOfDay)
-        total[it.raw.type] = total[it.raw.type]?.plus(duration) ?: duration
-    }
-    total.mapValues {
-        PieChart.Companion.PieChartPart(it.key.colors.bg, it.value.toDouble())
-    }.mapKeys {
-        it.key.calendarName
-    }
-}
 @Composable
 fun StreakFlameActive(blurRadius: Dp){
     Image(
@@ -371,7 +323,7 @@ override fun getInvalidReason(): String? = null
 fun currentStreakValue(events: List<FullDaySyncable>): Long {
     return when(type) {
         DayTargetType.Steps -> events.sumOf { it.steps }.toLong()
-        DayTargetType.Screentime -> events.sumOf { it.screenTimeMs.toLong() }
+        DayTargetType.Screentime -> events.sumOf { it.screenTime.toLong() }
     }
 }
 override val iconColor = Color.White

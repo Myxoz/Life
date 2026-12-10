@@ -25,8 +25,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.hours
 
-internal val screenTimeGoal = 4.hours
-internal const val stepsGoal = 6000.0
 @Composable
 internal fun DayComposable(
     calendarSuper: CalendarSuper,

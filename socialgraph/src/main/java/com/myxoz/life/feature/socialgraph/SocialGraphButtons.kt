@@ -47,10 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.toPath
 import com.myxoz.life.Theme
-import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
-import com.myxoz.life.ui.ToggleButton
-import com.myxoz.life.ui.setMaxTabletWidth
 import com.myxoz.life.ui.theme.FontSize
 import com.myxoz.life.ui.theme.TypoStyle
 import com.myxoz.life.utils.MaterialShapes
@@ -67,7 +65,6 @@ import com.myxoz.life.utils.toLocalDate
 import com.myxoz.life.utils.toShape
 import com.myxoz.life.utils.transformed
 import com.myxoz.life.utils.updatingToday
-import com.myxoz.life.utils.windowPadding
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId

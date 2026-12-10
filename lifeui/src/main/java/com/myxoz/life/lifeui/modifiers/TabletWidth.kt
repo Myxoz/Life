@@ -1,4 +1,4 @@
-package com.myxoz.life.lifeui.reusedcompose
+package com.myxoz.life.lifeui.modifiers
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import com.myxoz.life.lifeui.reusedcompose.dpWidth
 
 val SCREENMAXWIDTH = 700.dp
 @Composable

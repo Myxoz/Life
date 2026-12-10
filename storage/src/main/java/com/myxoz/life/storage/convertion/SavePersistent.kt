@@ -92,7 +92,7 @@ internal object SavePersistent{
         )
     }
     suspend fun FullDaySyncable.saveToDB(daysDao: WriteDaysDao) {
-        daysDao.insertDay(DaysEntity(id, screenTimeMs.inWholeMilliseconds.toInt(), steps, happyness, stress, successfulness))
+        daysDao.insertDay(DaysEntity(id, screenTime.inWholeMilliseconds.toInt(), steps, happyness, stress, successfulness))
         daysDao.insertAllDayScreenTime(topApps.map {
             DayScreenTimeEntity(
                 id,

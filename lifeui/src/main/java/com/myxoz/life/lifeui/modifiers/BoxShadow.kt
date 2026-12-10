@@ -1,4 +1,4 @@
-package com.myxoz.life.lifeui.reusedcompose
+package com.myxoz.life.lifeui.modifiers
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind

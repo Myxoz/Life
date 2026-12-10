@@ -37,7 +37,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.calendar.fullscreenevent.TimeBasedVisualTransformation.Companion.formatDurationToTimedTagLikeDisplayable
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontColor
 import com.myxoz.life.lifeui.theme.FontSize

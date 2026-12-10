@@ -11,9 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
 import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.reusedcompose.UnmodalBottomSheet
+import com.myxoz.life.lifeui.components.UnmodalBottomSheet
 import com.myxoz.life.lifeui.reusedcompose.rememberLastValidNonNull
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.rippleClick
 
 
 @Composable

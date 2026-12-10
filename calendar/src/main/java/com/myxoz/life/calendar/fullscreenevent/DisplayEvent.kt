@@ -40,10 +40,10 @@ import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.bars.TimedTagLikeBar
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.ArrowDirection
-import com.myxoz.life.lifeui.reusedcompose.Chip
-import com.myxoz.life.lifeui.reusedcompose.drawArrowBehind
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.ArrowDirection
+import com.myxoz.life.lifeui.components.Chip
+import com.myxoz.life.lifeui.modifiers.drawArrowBehind
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.reusedcompose.toPx
 import com.myxoz.life.lifeui.theme.FontFamily

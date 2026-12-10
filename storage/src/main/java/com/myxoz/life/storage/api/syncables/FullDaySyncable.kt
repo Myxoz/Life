@@ -9,7 +9,7 @@ data class FullDaySyncable internal constructor(
     val stress: Int,
     val successfulness: Int,
     val steps: Int,
-    val screenTimeMs: Duration,
+    val screenTime: Duration,
     val topApps: List<DayScreenTime>,
     override val id: Long
 ) : Syncable

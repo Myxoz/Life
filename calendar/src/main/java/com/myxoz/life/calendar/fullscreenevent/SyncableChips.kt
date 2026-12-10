@@ -20,8 +20,8 @@ import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingEvent
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.matchInstrinsicHeight
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.matchInstrinsicHeight
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.R

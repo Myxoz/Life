@@ -24,7 +24,7 @@ import com.myxoz.life.ui.alarm.AlarmRepo
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.diagrams.chartBasedAnimation
+import com.myxoz.life.lifeui.diagrams.chartBasedAnimation
 import com.myxoz.life.utils.formatDayTime
 import com.myxoz.life.utils.formatMsToDuration
 

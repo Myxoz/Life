@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.painterResource
-import com.myxoz.life.calendar.feed.screenTimeGoal
+import com.myxoz.life.lifecore.Goals.screenTimeGoal
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.presentation.R
 import com.myxoz.life.presentation.time.formatDuration

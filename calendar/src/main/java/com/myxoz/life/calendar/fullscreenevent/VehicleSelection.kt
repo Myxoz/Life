@@ -27,9 +27,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.ArrowDirection
-import com.myxoz.life.lifeui.reusedcompose.drawArrowBehind
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.ArrowDirection
+import com.myxoz.life.lifeui.modifiers.drawArrowBehind
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.reusedcompose.toPx
 import com.myxoz.life.lifeui.theme.FontColor

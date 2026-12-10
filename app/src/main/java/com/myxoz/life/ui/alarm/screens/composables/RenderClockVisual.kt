@@ -32,7 +32,7 @@ import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.utils.atEndAsMillis
 import com.myxoz.life.utils.atStartAsMillis
-import com.myxoz.life.utils.diagrams.chartBasedLongAnimation
+import com.myxoz.life.lifeui.diagrams.chartBasedLongAnimation
 import com.myxoz.life.utils.formatDayTime
 import com.myxoz.life.utils.toLocalDate
 import java.time.ZoneId

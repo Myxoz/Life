@@ -1,4 +1,4 @@
-package com.myxoz.life.dayoverview
+package com.myxoz.life.dayoverview.transactions
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,24 +12,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.myxoz.life.Theme
-import com.myxoz.life.ui.setMaxTabletWidth
-import com.myxoz.life.ui.transactions.BankingEntryComposable
-import com.myxoz.life.utils.windowPadding
+import com.myxoz.life.lifeui.components.BankingEntryComposable
+import com.myxoz.life.lifeui.modifiers.edgeToEdgeGradient
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 
 @Composable
 fun TransactionList(dayOverviewTransactionModel: DayOverviewTransactionModel) {
     val bankingEntries by dayOverviewTransactionModel.transactions.collectAsState()
     val innerPadding = windowPadding
     Column(
-        background(Theme.background)
+        Modifier
+            .background(Theme.background)
             .edgeToEdgeGradient(Theme.background, innerPadding)
             .fillMaxSize()
         ,
         verticalArrangement = Arrangement.Bottom,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(height(innerPadding.calculateTopPadding()))
+        Spacer(Modifier.height(innerPadding.calculateTopPadding()))
         bankingEntries.forEachIndexed { i, it ->
             Box(
                 Modifier
@@ -38,6 +40,6 @@ fun TransactionList(dayOverviewTransactionModel: DayOverviewTransactionModel) {
                 BankingEntryComposable(it, i == 0, i == bankingEntries.size-1)
             }
         }
-        Spacer(height(innerPadding.calculateBottomPadding()))
+        Spacer(Modifier.height(innerPadding.calculateBottomPadding()))
     }
 }

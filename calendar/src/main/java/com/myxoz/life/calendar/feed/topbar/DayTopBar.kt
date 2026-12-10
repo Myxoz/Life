@@ -19,7 +19,7 @@ import com.myxoz.life.calendar.feed.events.daySummaryHeight
 import com.myxoz.life.calendar.feed.events.paddingBetweenSummaryAndDate
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import java.time.LocalDate
 
 @Composable

@@ -1,4 +1,4 @@
-package com.myxoz.life.utils.diagrams
+package com.myxoz.life.lifeui.diagrams
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D

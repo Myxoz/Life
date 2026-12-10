@@ -46,24 +46,22 @@ internal class TopBarAggregator(
     @OptIn(ExperimentalCoroutinesApi::class)
     private val screenTimeFlowCache = StateFlowCache<LocalDate, Duration?>{ date ->
         updatingTodayFlow().flatMapLatest { today ->
-            if(date == today && settings.hasAssured(Feature.ScreenTime))
-                screenTimeCollector.getTotalScreenTimeOnAsFlow(date, zone, 1.minutes)
-            else if(date < today)
-                getDaySummary(date).map { it?.value?.screenTimeMs }
-            else
-                flowOf(null)
+            when {
+                date == today && settings.hasAssured(Feature.ScreenTime) -> screenTimeCollector.getTotalScreenTimeOnAsFlow(date, zone, 1.minutes)
+                date < today -> getDaySummary(date).map { it?.value?.screenTime }
+                else -> flowOf(null)
+            }
         }.subscribeToColdFlow(viewModelScope, null)
     }
     fun getScreentime(date: LocalDate) = screenTimeFlowCache.get(date)
     @OptIn(ExperimentalCoroutinesApi::class)
     private val stepsCache = StateFlowCache<LocalDate, Long?>{ date ->
         updatingTodayFlow().flatMapLatest { today ->
-            if(date == today && settings.hasAssured(Feature.StepCounting))
-                stepInterface.steps
-            else if(date < today)
-                getDaySummary(today).map { it?.value?.steps?.toLong() }
-            else
-                flowOf(null)
+            when {
+                date == today && settings.hasAssured(Feature.StepCounting) -> stepInterface.steps
+                date < today -> getDaySummary(today).map { it?.value?.steps?.toLong() }
+                else -> flowOf(null)
+            }
         }.subscribeToColdFlow(viewModelScope, null)
     }
     fun getSteps(date: LocalDate) = stepsCache.get(date)

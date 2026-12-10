@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.combinedRippleClick
+import com.myxoz.life.lifeui.modifiers.combinedRippleClick
 
 @Composable
 internal fun DayAmountSelector(

@@ -34,10 +34,10 @@ import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.bars.PersonBar
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.reusedcompose.ActionBar
-import com.myxoz.life.lifeui.reusedcompose.InputField
+import com.myxoz.life.lifeui.components.ActionBar
+import com.myxoz.life.lifeui.components.InputField
 import com.myxoz.life.lifeui.reusedcompose.rememberLastValid
-import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize

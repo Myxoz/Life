@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel
+import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
 import com.myxoz.life.state.activityscoped.AISettingsRepo
 import com.myxoz.life.state.activityscoped.BirthdayQuizRepo
 import com.myxoz.life.state.activityscoped.ContactsRepo
@@ -56,9 +57,6 @@ class ScreenScopedViewModelFactory(
 
             modelClass.isAssignableFrom(LocationEditingViewModel::class.java) ->
                 LocationEditingViewModel(dbInterfaces.locationInterface) as T
-
-            modelClass.isAssignableFrom(DayOverviewViewModel::class.java) ->
-                DayOverviewViewModel(dbInterfaces, handle) as T
 
             modelClass.isAssignableFrom(ScreenTimeOverviewModel::class.java) ->
                 ScreenTimeOverviewModel(dbInterfaces, handle) as T

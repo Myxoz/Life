@@ -28,7 +28,7 @@ import com.myxoz.life.core.minus
 import com.myxoz.life.lifeui.providers.LocalColors
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rememberLastValid
-import com.myxoz.life.lifeui.reusedcompose.setMaxTabletWidth
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import java.time.Instant
 

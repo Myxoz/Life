@@ -7,21 +7,17 @@ import com.myxoz.life.storage.api.helper.SyncHelper.Companion.saveAndRequestSync
 import com.myxoz.life.storage.api.syncables.PersonSyncable
 import com.myxoz.life.storage.api.syncables.ProfilePictureSyncable
 import com.myxoz.life.storage.api.syncables.ProfilePictureSyncable.Companion.loadBase64ByPerson
-import com.myxoz.life.storage.caches.InterlockedCache
 import com.myxoz.life.storage.caches.PerformantCache
 import com.myxoz.life.storage.convertion.SyncableFromEntity.fromEntity
 import com.myxoz.life.storage.dbwrapper.people.PersonEntity
 import com.myxoz.life.storage.dbwrapper.people.ReadPeopleDao
-import com.myxoz.life.storage.interfaces.utils.Cached
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.MonthDay
 
 class PeopleInterface internal constructor(
     private val readPeopleDao: ReadPeopleDao,
@@ -78,25 +74,16 @@ class PeopleInterface internal constructor(
         people.filter { person ->
             if(person.birthday == null) return@filter false
             val birthday = person.birthday
+            // Maybe check for 29.2 here, optional, it is not wrong currently
             return@filter birthday.dayOfMonth == date.dayOfMonth &&
                     birthday.monthValue == date.monthValue &&
                     date >= birthday
         }
     }
-    fun LocalDate.allFutureBirthdays(maxAge: Int = 130): List<LocalDate> {
-        // Lets hope the life expectancy doesnt rise more than this /halfjoke
-        val monthDay = MonthDay.from(this)
-        val startYear = this.year
-        return (1..maxAge).mapNotNull { offset ->
-                val year = startYear + offset
-                monthDay.atYear(year).takeIf { it.monthValue == monthDay.monthValue }
-            }
-    }
     fun requireAllPeople(){
         if(requestedAllPeople) return
         requestedAllPeople = true
         // We mark this before loading to avoid race conditions
-        _cachedPeople.markAllEntriesAsLoaded()
         appScope.launch {
             _cachedPeople.overwriteAll(
                 readPeopleDao.getAllPeople().map {
@@ -105,7 +92,7 @@ class PeopleInterface internal constructor(
             )
         }
     }
-    fun getCachedPeopleById(ids: List<Long>) = ids.mapNotNull { _cachedPeople.getCachedContent(it) }
+    fun getCachedPeopleById(ids: List<Long>) = ids.mapNotNull { _cachedPeople.getCached(it) }
     companion object {
         const val ME_ID = 1L
     }

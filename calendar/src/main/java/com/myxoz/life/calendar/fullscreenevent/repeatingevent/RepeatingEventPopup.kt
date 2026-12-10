@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.def
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rememberLastValidNonNull
-import com.myxoz.life.lifeui.reusedcompose.rippleClick
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.storage.api.extensions.RepeatingEventsExtendable

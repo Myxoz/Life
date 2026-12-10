@@ -19,7 +19,7 @@ import com.myxoz.life.storage.interfaces.BankingInterface
 import com.myxoz.life.storage.interfaces.PeopleInterface
 import com.myxoz.life.storage.interfaces.aggregator.PeopleEventAggregator
 import com.myxoz.life.subscribeToColdFlow
-import com.myxoz.life.utils.diagrams.PieChart
+import com.myxoz.life.lifeui.diagrams.PieChart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
