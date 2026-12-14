@@ -113,7 +113,7 @@ enum class FormattableEvent(
                 is WorkEvent -> Work
             }
 
-        fun PeopleEvent.formattable() =
+        fun PeopleEvent.peopleFormattable() =
             when(this) {
                 is DigSocEvent -> DigSoc
                 is SocialEvent -> Social

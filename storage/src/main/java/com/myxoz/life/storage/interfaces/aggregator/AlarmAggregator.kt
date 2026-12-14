@@ -6,32 +6,30 @@ import com.myxoz.life.storage.api.LifeJSONObject
 import com.myxoz.life.storage.dbwrapper.state.KeyValueStore
 import com.myxoz.life.storage.dbwrapper.state.KeyValueStorePrefix
 import com.myxoz.life.storage.dbwrapper.state.KeyValueType
+import com.myxoz.life.storage.interfaces.utils.Cached
 import com.myxoz.life.storage.stored.AlarmSound
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import java.time.Instant
+import kotlin.time.Duration
 
-class AlarmAggregator internal constructor(
-    private val keyValueStore: KeyValueStore,
-) {
-    private val _currentSond = MutableStateFlow(getSound())
-    val currentSound: StateFlow<AlarmSound?> = _currentSond
-    fun setSound(alarmSound: AlarmSound) {
-        _currentSond.value = alarmSound
-        keyValueStore.put(sounds, alarmSound.toJson())
-    }
-    private fun getSound() = keyValueStore.get(sounds)?.fromJSON()
-    val nextAlarmTs = keyValueStore.getAsWritableMutableState(Companion.nextAlarmTs, Instant.EPOCH)
+class AlarmAggregator internal constructor(keyValueStore: KeyValueStore) {
+    val nextAlarmTs = keyValueStore.getAsWritableMutableState(nextAlarmTsKey, Cached.Null)
+    val timeToGetReady = keyValueStore.getAsWritableMutableState(timeToGetReadyKey, Duration.ZERO)
+    val sound = keyValueStore.getAsWritableMutableState(soundsKey, Cached.Null)
     companion object {
-        fun AlarmSound.toJson() = LifeJSONObject().put("name", name).put("uri", uri.toString())
         val prefix = KeyValueStorePrefix("alarm")
-        val nextAlarmTs = prefix.keyOfType("nextAlarmTs", KeyValueType.InstantType)
-        val sounds = prefix.keyOfType("ringtone", KeyValueType.JSONObjectType)
+        val nextAlarmTsKey = prefix.keyOfType("nextAlarmTs", KeyValueType.Nullable(KeyValueType.InstantType))
+        val timeToGetReadyKey = prefix.keyOfType("timeToGetReady", KeyValueType.DurationType)
+        val soundsKey = prefix.keyOfType("ringtone", KeyValueType.Nullable(MappedAlarmSoundKey))
+
+    }
+    internal object MappedAlarmSoundKey: KeyValueType.MappedValueType<AlarmSound>() {
         @SuppressLint("UseKtx")
-        fun LifeJSONObject.fromJSON() =
+        override fun decodeToType(json: LifeJSONObject): AlarmSound? =
             AlarmSound(
-                getString("name"),
-                Uri.parse(getString("uri"))
+                json.getStringOrNull("name") ?: return null,
+                Uri.parse(json.getStringOrNull("uri") ?: return null)
             )
+
+        override fun encodeToJSON(value: AlarmSound): LifeJSONObject =
+            LifeJSONObject().put("name", value.name).put("uri", value.uri.toString())
     }
 }

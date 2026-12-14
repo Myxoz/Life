@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.alarm.screens
+package com.myxoz.life.alarm.screens
 
 import android.media.MediaPlayer
 import android.widget.Toast
@@ -8,50 +8,48 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.myxoz.life.Theme
-import com.myxoz.life.android.alarm.AlarmScheduler
-import com.myxoz.life.android.alarm.AlarmScheduler.getSystemAlarms
-import com.myxoz.life.ui.AlarmUI
-import com.myxoz.life.ui.alarm.AlarmRepo
-import com.myxoz.life.ui.feed.dayoverview.edgeToEdgeGradient
-import com.myxoz.life.ui.setMaxTabletWidth
+import com.myxoz.life.alarm.AlarmApplicationState
+import com.myxoz.life.lifeui.modifiers.edgeToEdgeGradient
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.collectAsMutableState
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.windowPadding
+import com.myxoz.life.storage.stored.AlarmSound
 
 @Composable
-fun AlarmUI.AlarmSoundSettings(alarmRepo: AlarmRepo){
+fun AlarmSoundSettings(alarmApplicationState: AlarmApplicationState){
     val context = LocalContext.current
-    val allSound = remember {
-        getSystemAlarms(context)
+    val allSounds = remember {
+        alarmApplicationState.getAllAlarmSounds(context)
     }
-    var selectedAlarm by alarmRepo.alarmSound.collectAsMutableState()
+    val selectedAlarm by alarmApplicationState.alarmSound.collectAsState()
     val mediaPlayer = remember { MediaPlayer().apply {
         isLooping = true
     } }
-    fun previewSound(sound: AlarmScheduler.AlarmSound){
-        if(!alarmRepo.hasWarnedFullSound) {
+    fun previewSound(sound: AlarmSound){
+        if(!alarmApplicationState.hasWarnedFullSound) {
             Toast.makeText(context, "Der Alarm spielt immer auf voller Lautstärke", Toast.LENGTH_LONG).show()
-            alarmRepo.hasWarnedFullSound = true
+            alarmApplicationState.hasWarnedFullSound = true
         }
         mediaPlayer.apply {
-            reset()
-            setDataSource(context, sound.uri)
-            prepare()
-            start()
+            mediaPlayer.reset()
+            mediaPlayer.setDataSource(context, sound.uri)
+            mediaPlayer.prepare()
+            mediaPlayer.start()
         }
     }
     DisposableEffect(Unit) {
@@ -71,12 +69,12 @@ fun AlarmUI.AlarmSoundSettings(alarmRepo: AlarmRepo){
             horizontalAlignment = Alignment.CenterHorizontally,
             contentPadding = windowPadding,
         ) {
-            items(allSound, {it.uri}){
+            items(allSounds, {it.uri}){
                 Row(
                     Modifier
                         .setMaxTabletWidth()
                         .rippleClick{
-                            selectedAlarm = it
+                            alarmApplicationState.setAlarmSound(it)
                             previewSound(it)
                         }
                     ,
@@ -93,7 +91,7 @@ fun AlarmUI.AlarmSoundSettings(alarmRepo: AlarmRepo){
                     RadioButton(
                         selectedAlarm == it,
                         {
-                            selectedAlarm = it
+                            alarmApplicationState.setAlarmSound(it)
                             previewSound(it)
                         },
                         colors = RadioButtonColors(

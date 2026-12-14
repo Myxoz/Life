@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
     implementation(project(":lifeui"))
+    implementation(project(":lifecore"))
     implementation(project(":storage"))
     implementation(project(":core"))
     implementation(project(":presentation"))

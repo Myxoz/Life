@@ -35,7 +35,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.calendar.fullscreenevent.TimeBasedVisualTransformation.Companion.formatDurationToTimedTagLikeDisplayable
+import com.myxoz.life.lifeui.visualtransformation.TimeBasedVisualTransformation.Companion.formatDurationToTimedTagLikeDisplayable
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.reusedcompose.toDp
@@ -43,6 +43,7 @@ import com.myxoz.life.lifeui.theme.FontColor
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.lifeui.theme.TypoStyleOld
+import com.myxoz.life.lifeui.visualtransformation.TimeBasedVisualTransformation
 import com.myxoz.life.presentation.asFormattable
 import com.myxoz.life.storage.events.additionals.TagLike
 import com.myxoz.life.storage.events.additionals.TimedTagLikeContainer

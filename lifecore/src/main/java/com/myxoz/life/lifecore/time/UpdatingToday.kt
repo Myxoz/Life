@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-suspend fun waitUntilNextMidnight(){
+private suspend fun waitUntilNextMidnight(){
     delay(timeUntilNextMidnight())
 }
 private fun timeUntilNextMidnight(): Duration {
@@ -20,13 +20,13 @@ private fun timeUntilNextMidnight(): Duration {
     return java.time.Duration.between(now, tomorrow).toMillis().milliseconds + 10.milliseconds
 }
 
-fun updatingTodayFlow(): Flow<LocalDate> = flow {
+val updatingTodayFlow = flow {
     while(true) {
         emit(LocalDate.now())
         waitUntilNextMidnight()
     }
 }
-fun updatingMinuteFlow(): Flow<Instant> = flow {
+val updatingMinuteFlow = flow {
     emit(Instant.now())
     while(true) {
         delay((60 * 1000L - (System.currentTimeMillis() % (60 * 1000L))).milliseconds)
@@ -34,7 +34,7 @@ fun updatingMinuteFlow(): Flow<Instant> = flow {
     }
 }
 
-fun updatingSecondFlow(): Flow<Instant> = flow {
+val updatingSecondFlow: Flow<Instant> = flow {
     emit(Instant.now())
     while(true) {
         delay((1 * 1000L - (System.currentTimeMillis() % (1 * 1000L))).milliseconds)

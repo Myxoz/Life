@@ -5,19 +5,21 @@ import android.app.PendingIntent
 import android.content.Intent
 import com.myxoz.life.MainActivity
 import com.myxoz.life.SyncEngine
-import com.myxoz.life.background.ContainsAlarmScheduler
+import com.myxoz.life.activities.AlarmActivity
 import com.myxoz.life.background.ContainsLifeRescheduling
 import com.myxoz.life.background.PushApplicationState
 import com.myxoz.life.background.alarm.AlarmReceiver
-import com.myxoz.life.background.alarm.AlarmScheduler
+import com.myxoz.life.background.alarm.AlarmSchedulerImpl
 import com.myxoz.life.background.livenotification.LiveRescheduling
+import com.myxoz.life.background.notifications.createNotificationChannels
 import com.myxoz.life.background.permissions.ActualPermissionChecker
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.navigation.addNavigateToRouteExtra
 import com.myxoz.life.lifecore.settings.AppNavigatable
 import com.myxoz.life.lifecore.settings.AppPermissionable
 import com.myxoz.life.lifecore.settings.Permission
 import com.myxoz.life.storage.DatabaseInterfacable
 import com.myxoz.life.storage.interfaces.DatabaseInterface
-import com.myxoz.life.ui.alarm.screens.AlarmActivity
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 class MainApplication : Application(),
@@ -26,7 +28,6 @@ class MainApplication : Application(),
     AppPermissionable,
     AppNavigatable,
     ContainsLifeRescheduling,
-    ContainsAlarmScheduler,
     PushApplicationState
 {
     // Maybe lazy
@@ -48,7 +49,7 @@ class MainApplication : Application(),
         syncEngine.stopResync()
     }
 
-    override val alarmScheduler = AlarmScheduler(dbInterface.aggregators.alarmAggregators)
+    override val alarmScheduler = AlarmSchedulerImpl(dbInterface.aggregators.alarmAggregators)
     override val liveRescheduling = LiveRescheduling(
         applicationContext,
         dbInterface.aggregators.lifeRescheduling,
@@ -61,14 +62,17 @@ class MainApplication : Application(),
         )
     }
 
-    override fun navigateTo(route: String): PendingIntent {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            navigateTo(route)
-        }
+    override fun navigateTo(route: NavPath): PendingIntent {
+        val intent = Intent(this, MainActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        intent.addNavigateToRouteExtra(route)
+
         return PendingIntent.getActivity(
             this, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+    init {
+        createNotificationChannels(applicationContext)
     }
 }

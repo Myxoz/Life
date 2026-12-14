@@ -69,7 +69,7 @@ class StepsService : Service(), SensorEventListener {
         )
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(channel)
-        val pendingIntent = navigatable.navigateTo(NavPath.DAY_OVERVIEW.with(0))
+        val pendingIntent = navigatable.navigateTo(NavPath.FullDay.Overview(null))
 
         return NotificationCompat.Builder(this, channelId)
             .setContentTitle(StepsServiceRepresentation.NOTIFICATIONTITLE)

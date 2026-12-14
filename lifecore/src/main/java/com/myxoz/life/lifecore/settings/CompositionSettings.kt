@@ -2,8 +2,10 @@ package com.myxoz.life.lifecore.settings
 
 import android.app.Activity
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -22,12 +24,16 @@ class CompositionSettings(
         serviceController
     )
     private val permissions = mutableMapOf<Permission, MutableStateFlow<Boolean>>()
-    private val dependencies = mutableMapOf<Permission, MutableStateFlow<Set<Feature>>>()
+
+    private val dependencies: Map<Permission, Set<Feature>> = Feature.entries
+        .flatMap { feature -> feature.reliesOn.map { it to feature } }
+        .groupingBy { it.first }
+        .fold(emptySet()) { acc, (_, feature) -> acc + feature }
+
     fun has(feature: Feature): MutableStateFlow<Boolean> {
         val cachedFeature = features[feature]
         if(cachedFeature != null) return cachedFeature
         val stored = settingsChecker.store.get(feature.storedSetting.key, false)
-        updateDependency(feature, stored)
         return features.getOrPut(feature) { MutableStateFlow(stored) }
     }
 
@@ -46,7 +52,6 @@ class CompositionSettings(
 
     fun set(feature: Feature, newVal: Boolean) {
         has(feature).update { newVal }
-        updateDependency(feature, newVal)
         settingsChecker.store.put(feature.storedSetting.key, newVal)
         if(newVal) feature.onEnable?.invoke(changeContext) else feature.onDisable?.invoke(changeContext)
     }
@@ -60,23 +65,22 @@ class CompositionSettings(
                 if(permission in it.reliesOn) set(it, false)
             }
         }
-        awaitForValue(permission, newVal){
+        awaitForValue(permission, newVal) {
             has(permission).value = newVal
             permission.onEnabled?.invoke(changeContext)
         }
     }
 
-    private fun getDependencies(permission: Permission) =
-        dependencies.getOrPut(permission) { MutableStateFlow(setOf()) }
+    private fun getDependencies(permission: Permission) = dependencies[permission]
 
-    private fun updateDependency(feature: Feature, active: Boolean) {
-        feature.reliesOn.forEach {
-            if(active) getDependencies(it).value += feature else getDependencies(it).value -= feature
+    fun permissionUnnecessary(permission: Permission): Flow<Boolean> {
+        val deps = getDependencies(permission)
+        if(deps.isNullOrEmpty()) return flowOf(true)
+        return combine(deps.map { has(it) }) { featuresEnabled ->
+            featuresEnabled.none { it }
         }
     }
 
-    /* Cache this value */
-    fun isUseless(permission: Permission) = getDependencies(permission).map { it.isEmpty() }
     private suspend fun awaitForValue(permission: Permission, expect: Boolean, onSuccess: ()-> Unit){
         while (true) {
             if (permission.check(settingsChecker) == expect){

@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.alarm.screens
+package com.myxoz.life.alarm.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,11 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -35,32 +35,30 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.LocalNavController
-import com.myxoz.life.LocalScreens
-import com.myxoz.life.LocalSettings
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.ui.AlarmUI
-import com.myxoz.life.ui.NavPath
-import com.myxoz.life.ui.alarm.AlarmRepo
-import com.myxoz.life.ui.alarm.screens.composables.NextEventInformation
-import com.myxoz.life.ui.alarm.screens.composables.RenderClockVisual
-import com.myxoz.life.ui.feed.fullscreenevent.TimeBasedVisualTransformation
-import com.myxoz.life.ui.setMaxTabletWidth
+import com.myxoz.life.alarm.AlarmApplicationState
+import com.myxoz.life.alarm.composables.NextEventInformation
+import com.myxoz.life.alarm.composables.RenderClockVisual
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.settings.Feature
+import com.myxoz.life.lifecore.settings.LocalSettings
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.toDp
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.collectAsMutableState
-import com.myxoz.life.utils.formatMinutesToVisual
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.toDp
-import com.myxoz.life.utils.windowPadding
-import com.myxoz.life.background.settings.Settings
+import com.myxoz.life.lifeui.visualtransformation.TimeBasedVisualTransformation
+import com.myxoz.life.presentation.R
+import com.myxoz.life.presentation.time.formatDuration
+import com.myxoz.life.storage.interfaces.utils.Cached
 
 @Composable
-fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
+fun AlarmScreen(alarmApplicationState: AlarmApplicationState) {
     LaunchedEffect(Unit) {
-        alarmRepo.refresh()
+        alarmApplicationState.refresh()
     }
     Column(
         Modifier
@@ -70,16 +68,16 @@ fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
         ,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val nav = LocalNavController.current
-        val rawNextEvent by alarmRepo.nextEvent.collectAsState()
+        val nav = LocalNavigation.current
+        val rawNextEvent by alarmApplicationState.nextEvent.collectAsState()
         val nextEvent = rawNextEvent
         if(nextEvent == null) {
             Text("Kein nächstes Event", style = TypoStyle(Theme.secondary, FontSize.MEDIUM))
             return@Column
         }
-        NextEventInformation(alarmRepo, nextEvent, LocalScreens.current, LocalScreens.current.activityScopedState.crossRepoSuper)
+        NextEventInformation(nextEvent, alarmApplicationState)
         Spacer(Modifier.weight(1f))
-        AlarmUI.RenderClockVisual(alarmRepo, nextEvent.raw.start)
+        RenderClockVisual(alarmApplicationState, nextEvent.raw.eventTime.start)
         Spacer(Modifier.weight(1f))
         Row(
             Modifier
@@ -97,7 +95,7 @@ fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment =  Alignment.CenterVertically
         ) {
-            val alarmSound by alarmRepo.alarmSound.collectAsState()
+            val alarmSound by alarmApplicationState.alarmSound.collectAsState()
             Text("Alarmton", style = TypoStyle(Theme.secondary, FontSize.MEDIUM))
             Spacer(Modifier.width(10.dp))
             Row(
@@ -105,14 +103,14 @@ fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
                     .background(Theme.secondaryContainer, CircleShape)
                     .clip(CircleShape)
                     .rippleClick{
-                        nav.navigate(NavPath.Menu.Alarm.ALARM_SOUND_SETTINGS)
+                        nav.navigate(NavPath.Menu.Alarm.SoundSettings)
                     }
                     .padding(horizontal = 15.dp, vertical = 10.dp)
                     .weight(1f, false)
                 ,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(alarmSound?.name ?: "Systemstandard", Modifier.weight(1f, false), style = TypoStyle(Theme.onSecondaryContainer, FontSize.SMALLM), overflow = TextOverflow.Ellipsis, maxLines = 1)
+                Text(alarmSound.value?.name ?: "Systemstandard", Modifier.weight(1f, false), style = TypoStyle(Theme.onSecondaryContainer, FontSize.SMALLM), overflow = TextOverflow.Ellipsis, maxLines = 1)
                 Icon(painterResource(R.drawable.settings), "Settings", Modifier.size(FontSize.SMALLM.size.toDp()), Theme.onSecondaryContainer)
             }
         }
@@ -125,13 +123,13 @@ fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
             verticalAlignment =  Alignment.CenterVertically
         ) {
             Text("Zeit zum Aufstehen", style = TypoStyle(Theme.secondary, FontSize.MEDIUM))
-            var timeToGetReadyMinutes by alarmRepo.minutesToGetReady.collectAsMutableState()
+            val timeToGetReadyMinutes by alarmApplicationState.timeToGetReady.collectAsState()
             val focusManager = LocalFocusManager.current
             val textMeasurer = rememberTextMeasurer()
-            var text = timeToGetReadyMinutes.formatMinutesToVisual()
+            var text = timeToGetReadyMinutes.formatDuration(false)
             val textWidth = with(LocalDensity.current){
                 textMeasurer.measure(
-                    TimeBasedVisualTransformation.Companion.toTransformed(text),
+                    TimeBasedVisualTransformation.toTransformed(text),
                     style = TypoStyle(Theme.onSecondary, FontSize.MEDIUM),
                 ).size.width.toDp()
             }
@@ -139,7 +137,7 @@ fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
                 text,
                 {
                     text = it.trimStart('0')
-                    timeToGetReadyMinutes = TimeBasedVisualTransformation.Companion.displayMinutesToMinutes(it).toLong()
+                    alarmApplicationState.timeToGetReady.value = TimeBasedVisualTransformation.displayMinutesToDuration(it)
                 },
                 textStyle = TypoStyle(Theme.onSecondary, FontSize.MEDIUM),
                 keyboardOptions = KeyboardOptions(
@@ -160,9 +158,10 @@ fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
         }
         Spacer(Modifier.height(10.dp))
         val settings = LocalSettings.current
-        val hasAlarmsPermission by settings.has(Settings.Feature.LifeAlarmClock).collectAsState()
-        val nextScheduledTs by alarmRepo.nextScheduled.collectAsState()
-        val alarmIsSet = nextScheduledTs > System.currentTimeMillis()
+        val hasAlarmsPermission by settings.has(Feature.LifeAlarmClock).collectAsState()
+        val nextScheduledTs by alarmApplicationState.nextScheduled.collectAsState()
+        val alarmIsSet = nextScheduledTs != Cached.Null
+        val context = LocalContext.current
         Box(
             Modifier
                 .setMaxTabletWidth()
@@ -170,12 +169,12 @@ fun AlarmUI.AlarmScreen(alarmRepo: AlarmRepo) {
                 .background(if(!hasAlarmsPermission) Theme.primary else if(!alarmIsSet) Theme.primary else Theme.secondary, CircleShape)
                 .clip(CircleShape)
                 .rippleClick{
-                    if(!settings.hasAssured(Settings.Feature.LifeAlarmClock)){
-                        nav.navigate(NavPath.Menu.More.Settings.PERMISSIONS)
+                    if(!settings.hasAssured(Feature.LifeAlarmClock)){
+                        nav.navigate(NavPath.Menu.More.Settings.Permissions)
                     } else if(!alarmIsSet) {
-                        alarmRepo.setAlarm(nextEvent.raw.start)
+                        alarmApplicationState.setAlarm(nextEvent.raw.eventTime.start, context)
                     } else {
-                        alarmRepo.removeAlarm()
+                        alarmApplicationState.removeAlarm(context)
                     }
                 }
                 .padding(vertical = 20.dp)

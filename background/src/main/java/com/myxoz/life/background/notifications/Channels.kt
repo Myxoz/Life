@@ -9,4 +9,5 @@ fun createNotificationChannels(context: Context) {
     val nm = context.getSystemService(NotificationManager::class.java)
     LiveRescheduling.createNotificationChannel(nm)
     StepsService.createNotificationChannel(nm)
+    AlarmChannel.ensureExists(nm)
 }

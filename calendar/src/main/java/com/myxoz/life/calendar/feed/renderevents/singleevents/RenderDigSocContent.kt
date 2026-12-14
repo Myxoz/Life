@@ -9,7 +9,6 @@ import com.myxoz.life.calendar.feed.events.prerendered.PrerenderedEvent
 import com.myxoz.life.calendar.feed.renderevents.RenderBasicEventContent
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.events.DigSocEvent
-import com.myxoz.life.storage.events.RawEvent
 import kotlin.time.Duration
 
 @Composable
@@ -28,7 +27,7 @@ internal fun RenderDigSocContent(
         displayText,
         !segment.isLeft,
         event.digSocEntries.map { it.type }.toSet(),
-        (event as RawEvent).formattable(),
+        event.formattable(),
         oneHourDp,
         segmentLength
     )

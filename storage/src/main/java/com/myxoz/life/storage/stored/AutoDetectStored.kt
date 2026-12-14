@@ -22,10 +22,10 @@ sealed class AutoDetectStored(
         val LastWhatsAppCallStored = AUTODETECTPREFIX.keyOfType(
             "lastWhatsAppCall",
             object: KeyValueType.MappedValueType<LastWhatsAppCall>() {
-                override fun decodeToType(json: LifeJSONObject): LastWhatsAppCall =
+                override fun decodeToType(json: LifeJSONObject): LastWhatsAppCall? =
                     LastWhatsAppCall(
-                        json.getInstant("start"),
-                        json.getString("notificationKey"),
+                        json.getInstantOrNull("start") ?: return null,
+                        json.getStringOrNull("notificationKey") ?: return null,
                         json.getJSONArray("people").mapIndexed { getLong(it) }.toSet(),
                     )
 

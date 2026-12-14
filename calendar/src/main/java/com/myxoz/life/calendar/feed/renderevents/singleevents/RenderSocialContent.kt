@@ -22,7 +22,6 @@ import com.myxoz.life.calendar.feed.renderevents.RenderTagAndTitleBar
 import com.myxoz.life.core.inDoubleHours
 import com.myxoz.life.lifeui.reusedcompose.toSp
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
-import com.myxoz.life.storage.events.PeopleEvent
 import com.myxoz.life.storage.events.SocialEvent
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -38,7 +37,7 @@ internal fun BoxScope.RenderSocialContent(
 ) {
     val people by eventHelper.getPeople(event.people).collectAsState()
     val displayText = people?.joinToString(" · ") { it.name }.orEmpty()
-    val formattable = (event as PeopleEvent).formattable()
+    val formattable = event.formattable()
     if(isSmall) {
         Text(
             displayText,

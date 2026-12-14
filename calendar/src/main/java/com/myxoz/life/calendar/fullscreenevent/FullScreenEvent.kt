@@ -25,12 +25,12 @@ import com.myxoz.life.calendar.CalendarSuper.CalendarEventState
 import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel.FullDayRenderable
 import com.myxoz.life.calendar.fullscreenevent.repeatingevent.RepeatingEventPopup
 import com.myxoz.life.core.minus
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.providers.LocalColors
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rememberLastValid
-import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
-import java.time.Instant
+import com.myxoz.life.lifeui.time.updatingSecond
 
 @Composable
 fun FullScreenEvent(
@@ -61,7 +61,7 @@ fun FullScreenEvent(
                 val asEventEditing = (displayContent as? FullDayRenderable.Editing)?.edit as? CalendarEventState.Editing.EditingEvent
                 val eventTime = asDisplayEvent?.syncedEvent?.raw?.eventTime ?: asEventEditing?.raw?.eventTime
                 if(eventTime != null) {
-                    val now by inspectedEventViewModel.secondFlow.collectAsState(Instant.now())
+                    val now by updatingSecond()
                     TimeBar(
                         eventTime,
                         if(now >= eventTime.start) if(now <= eventTime.end) ((now - eventTime.start) / eventTime.length()).toFloat() else 1f else 0f,

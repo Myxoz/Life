@@ -20,9 +20,8 @@ internal class HomePopupAggregator(
     val viewModelScope: CoroutineScope,
     val getBase64Public: ()->String
 ) {
-    val todayFlow = updatingTodayFlow()
     @OptIn(ExperimentalCoroutinesApi::class)
-    internal val yesterdaysStats = todayFlow
+    internal val yesterdaysStats = updatingTodayFlow
         .flatMapLatest { today ->
             val yesterday = today.minusDays(1)
             topBarAggregator.getDaySummary(yesterday).flatMapLatest { cachedFullDay ->

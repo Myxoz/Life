@@ -100,8 +100,7 @@ abstract class CalendarFeedApplicationState(
     internal val dayAmountWrapper = DayAmountWrapper(settings.localSettings)
     private var isInitialized = false
     internal val isSelectDayVisible = MutableStateFlow(false)
-    internal val minuteFlow = updatingMinuteFlow().subscribeToColdFlow(viewModelScope, Instant.now()!!)
-    private val todayFlow = updatingTodayFlow()
+    internal val minuteFlow = updatingMinuteFlow.subscribeToColdFlow(viewModelScope, Instant.now()!!)
     private val currentCalendarDisplayDate = store.getAsWritableMutableState(CalendarStored.VisibleDate.key, LocalDate.now())
     internal val currentYear = currentCalendarDisplayDate.map { it.year }
         .subscribeToColdFlow(viewModelScope, LocalDate.now().year)
@@ -176,7 +175,7 @@ abstract class CalendarFeedApplicationState(
                     }
             }
             launch {
-                todayFlow.collect {
+                updatingTodayFlow.collect {
                     stepInterface.insertYesterdayIfNeeded(it)
                 }
             }

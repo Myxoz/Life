@@ -23,9 +23,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
+import kotlin.time.Duration
 
 val chartBasedAnimation = tween<Float>(durationMillis = 1000, easing = FastOutSlowInEasing)
-val chartBasedLongAnimation = tween<Long>(durationMillis = 1000, easing = FastOutSlowInEasing)
+val chartBasedInstantAnimation = tween<Instant>(durationMillis = 1000, easing = FastOutSlowInEasing)
+val chartBasedDurationAnimation = tween<Duration>(durationMillis = 1000, easing = FastOutSlowInEasing)
 class PieChart{
     val components = MutableStateFlow<Map<String, PieChartPart>>(mapOf())
     fun update(newComponents: Map<String, PieChartPart>) {

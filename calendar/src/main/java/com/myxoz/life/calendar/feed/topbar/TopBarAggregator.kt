@@ -45,7 +45,7 @@ internal class TopBarAggregator(
     @SuppressLint("MissingPermission")
     @OptIn(ExperimentalCoroutinesApi::class)
     private val screenTimeFlowCache = StateFlowCache<LocalDate, Duration?>{ date ->
-        updatingTodayFlow().flatMapLatest { today ->
+        updatingTodayFlow.flatMapLatest { today ->
             when {
                 date == today && settings.hasAssured(Feature.ScreenTime) -> screenTimeCollector.getTotalScreenTimeOnAsFlow(date, zone, 1.minutes)
                 date < today -> getDaySummary(date).map { it?.value?.screenTime }
@@ -56,7 +56,7 @@ internal class TopBarAggregator(
     fun getScreentime(date: LocalDate) = screenTimeFlowCache.get(date)
     @OptIn(ExperimentalCoroutinesApi::class)
     private val stepsCache = StateFlowCache<LocalDate, Long?>{ date ->
-        updatingTodayFlow().flatMapLatest { today ->
+        updatingTodayFlow.flatMapLatest { today ->
             when {
                 date == today && settings.hasAssured(Feature.StepCounting) -> stepInterface.steps
                 date < today -> getDaySummary(today).map { it?.value?.steps?.toLong() }

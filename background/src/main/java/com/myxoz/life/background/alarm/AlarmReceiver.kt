@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import com.myxoz.life.lifecore.android.AlarmScheduler
 import com.myxoz.life.presentation.R
 
 class AlarmReceiver : BroadcastReceiver() {
@@ -16,6 +17,7 @@ class AlarmReceiver : BroadcastReceiver() {
     }
     interface AlarmHandler {
         fun launchAlarmFullScreen()
+        val alarmScheduler: AlarmScheduler
     }
     companion object {
         fun alarmWithIntent(context: Context, intent: Intent) {

@@ -9,6 +9,7 @@ import com.myxoz.life.storage.dbwrapper.state.KeyValueType
 import com.myxoz.life.storage.interfaces.CalendarInterface
 import com.myxoz.life.storage.interfaces.LocationInterface
 import com.myxoz.life.storage.interfaces.PeopleInterface
+import com.myxoz.life.storage.interfaces.utils.Cached
 import java.time.Instant
 
 class LifeReschedulingAggregator internal constructor(
@@ -19,9 +20,9 @@ class LifeReschedulingAggregator internal constructor(
     private val peopleInterface: PeopleInterface,
 ) {
     private val store = KeyValueStorePrefix("liferescheduling")
-    private val NEXTSCHEDULINGTIMESTAMPKEY = store.keyOfType("next_scheduled_ts", KeyValueType.InstantType)
+    private val NEXTSCHEDULINGTIMESTAMPKEY = store.keyOfType("next_scheduled_ts", KeyValueType.Nullable(KeyValueType.InstantType))
     private val OBSERVEDEVENTIDKEY = store.keyOfType("observed_event_id", KeyValueType.StringListType)
-    val nextScheduledTimestamp = keyValueStore.getAsWritableMutableState(NEXTSCHEDULINGTIMESTAMPKEY, Instant.EPOCH)
+    val nextScheduledTimestamp = keyValueStore.getAsWritableMutableState(NEXTSCHEDULINGTIMESTAMPKEY, Cached.Null)
     val observedEventIds = keyValueStore.getAsWritableMutableState(OBSERVEDEVENTIDKEY, listOf())
     suspend fun getEventAt(now: Instant): List<SyncedEvent> {
         val ms = now.toEpochMilli()

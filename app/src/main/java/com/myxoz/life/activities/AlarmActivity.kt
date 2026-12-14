@@ -1,7 +1,8 @@
-package com.myxoz.life.ui.alarm.screens
+package com.myxoz.life.activities
 
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
@@ -13,17 +14,34 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.core.content.edit
-import com.myxoz.life.LocalColors
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.myxoz.life.MainActivity
+import com.myxoz.life.alarm.alarming.AlarmingScreen
+import com.myxoz.life.alarm.alarming.AlarmingViewModel
 import com.myxoz.life.android.MainApplication
-import com.myxoz.life.background.alarm.AlarmScheduler
+import com.myxoz.life.background.alarm.AlarmReceiver
+import com.myxoz.life.core.plus
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.navigation.LocalNavigationProvider
+import com.myxoz.life.lifecore.navigation.addNavigateToRouteExtra
+import com.myxoz.life.lifeui.providers.LocalColors
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.storage.DatabaseInterfacable
 import com.myxoz.life.storage.stored.AlarmSound
-import com.myxoz.life.ui.AlarmUI
 import com.myxoz.life.utils.systemColorScheme
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import java.time.Instant
+import java.time.LocalDate
+import kotlin.reflect.KClass
+import kotlin.time.Duration.Companion.minutes
 
 class AlarmActivity: ComponentActivity() {
     private var mediaPlayer: MediaPlayer? = null
 
+    val repos = (application as? MainApplication)?.dbInterface
+    val aggregator = (application as? DatabaseInterfacable)?.dbInterface?.aggregators?.alarmAggregators
+    val alarmScheduler = (application as? AlarmReceiver.AlarmHandler)?.alarmScheduler
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -34,21 +52,39 @@ class AlarmActivity: ComponentActivity() {
                     WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
         )
 
-        val repos = (application as? MainApplication)?.dbInterface ?: return
-        val aggregator = (application as? MainApplication)?.dbInterface?.aggregators?.alarmAggregators
-        startAlarmSound(aggregator?.currentSound?.value)
+        startAlarmSound(aggregator?.sound?.value?.value)
+        val alarmNavigation = object: LocalNavigationProvider {
+            override fun navigate(
+                route: NavPath,
+                popUpToHome: Boolean
+            ) {
+                val intent = Intent(applicationContext, MainActivity::class.java)
+                intent.addNavigateToRouteExtra(route)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                startActivity(intent)
+            }
+            override fun openCalendarAt(date: LocalDate) = navigate(NavPath.Home)
+            override fun back() = finishAffinity()
+            override fun <T : NavPath> fullyNavigatedTo(destination: KClass<T>): Flow<Boolean> = flowOf(true)
+        }
+        if(repos == null) return;
 
         setContent {
+            val alarmingViewModel = viewModel {
+                AlarmingViewModel(
+                    repos.locationInterface,
+                    repos.calendarInterface,
+                    this@AlarmActivity::dismissAlarm,
+                    this@AlarmActivity::snoozeAlarm,
+
+                )
+            }
             val colorScheme = systemColorScheme()
             CompositionLocalProvider(
-                LocalColors provides colorScheme
+                LocalColors provides colorScheme,
+                LocalNavigation provides alarmNavigation
             ) {
-                AlarmUI.AlarmingScreen(
-                    repos,
-                    { stopAlarm() },
-                    { snoozeAlarm() },
-                    appRepos.crossRepoSuper,
-                )
+                AlarmingScreen(alarmingViewModel)
             }
         }
     }
@@ -92,31 +128,22 @@ class AlarmActivity: ComponentActivity() {
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
     }
 
-    private fun stopAlarm() {
+    private fun dismissAlarm() {
         mediaPlayer?.stop()
         mediaPlayer?.release()
         mediaPlayer = null
         val vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
         vibrator.cancel() // stop looping vibration
         killNotification()
-        val repos = (this.application as? MainApplication)?.dbInterface ?: return
-        repos.prefs.edit {
-            putLong("nextAlarmTs", -1L)
-        }
+        alarmScheduler?.resetAlarm(applicationContext)
         finishAndRemoveTask()
     }
 
     private fun snoozeAlarm() {
-        stopAlarm()
+        dismissAlarm()
         killNotification()
 
-        val snoozeTime = System.currentTimeMillis() + 2 * 60 * 1000
-        AlarmScheduler.setAlarm(snoozeTime, this)
-
-        val repos = (this.application as? MainApplication)?.dbInterface ?: return
-        repos.prefs.edit {
-            putLong("nextAlarmTs", snoozeTime)
-        }
+        alarmScheduler?.setAlarm(Instant.now() + 2.minutes, this)
         finishAndRemoveTask()
     }
 

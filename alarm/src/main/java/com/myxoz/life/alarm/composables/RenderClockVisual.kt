@@ -1,9 +1,6 @@
-package com.myxoz.life.ui.alarm.screens.composables
+package com.myxoz.life.alarm.composables
 
-import android.icu.util.Calendar
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -25,56 +22,55 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import com.myxoz.life.Theme
-import com.myxoz.life.ui.getMaxTabletScreenWidth
+import com.myxoz.life.alarm.AlarmApplicationState
+import com.myxoz.life.core.atEndAsInstant
+import com.myxoz.life.core.atStartAsInstant
+import com.myxoz.life.core.minus
+import com.myxoz.life.core.toLocalDate
+import com.myxoz.life.lifeui.diagrams.chartBasedInstantAnimation
+import com.myxoz.life.lifeui.modifiers.getMaxTabletScreenWidth
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.atEndAsMillis
-import com.myxoz.life.utils.atStartAsMillis
-import com.myxoz.life.lifeui.diagrams.chartBasedLongAnimation
-import com.myxoz.life.utils.formatDayTime
-import com.myxoz.life.utils.toLocalDate
+import com.myxoz.life.lifeui.time.updatingMinute
+import com.myxoz.life.presentation.time.formatDayTime
+import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
+import kotlin.time.Duration.Companion.hours
 
-private val LongToAnimationVector = TwoWayConverter<Long, AnimationVector1D>(
-    convertToVector = { AnimationVector1D(it.toFloat()) },
-    convertFromVector = { it.value.toLong() }
-)
 @Composable
-fun com.myxoz.life.ui.AlarmUI.RenderClockVisual(alarmRepo: com.myxoz.life.ui.alarm.AlarmRepo, eventStart: Long) {
+internal fun RenderClockVisual(alarmApplicationState: AlarmApplicationState, eventStart: Instant) {
     val boxSize = getMaxTabletScreenWidth()
-    val now by alarmRepo.minuteFlow.collectAsState()
-    val getReadyMinutes by alarmRepo.minutesToGetReady.collectAsState()
+    val now by updatingMinute()
+    val getReadyDuration by alarmApplicationState.timeToGetReady.collectAsState()
     val zone = remember { ZoneId.systemDefault() }
 
     // Yes this can be 23 or 25, maybe I'll fix this later TODO optional
-    val hoursInDay = ((now.toLocalDate(zone).atEndAsMillis(zone) - now.toLocalDate(zone).atStartAsMillis(zone)) / (3600 * 1000)).toInt()
-    val anglesInDay = (hoursInDay*1000f*3600/360f)
-    val nowAngle = remember(now) { (now - now.toLocalDate(zone).atStartAsMillis(zone)) / anglesInDay - 90f }
+    val hoursInDay = (now.toLocalDate(zone).atEndAsInstant(zone) - now.toLocalDate(zone).atStartAsInstant(zone)).inWholeHours.toInt()
+    val anglesInDay = hoursInDay.hours / 360
+    val nowAngle = remember(now) {
+        ((now - now.toLocalDate(zone).atStartAsInstant(zone)) / anglesInDay).toFloat() - 90f
+    }
 
-    val wakeUpTarget = eventStart - getReadyMinutes * 60_000L
+    val wakeUpTarget = eventStart - getReadyDuration
     val wakeUpAnim = remember {
-        Animatable(
-            System.currentTimeMillis() + 10_000L,
-            LongToAnimationVector
-        )
+        Animatable(Instant.now(), InstantTwoWayConverter)
     }
     LaunchedEffect(wakeUpTarget) {
-        wakeUpAnim.animateTo( wakeUpTarget, chartBasedLongAnimation)
+        wakeUpAnim.animateTo(wakeUpTarget, chartBasedInstantAnimation)
     }
     val animatedWakeUp = wakeUpAnim.value
 
     val rotationAngle = remember(animatedWakeUp, now) {
-        val goal = (animatedWakeUp - now) / anglesInDay
+        val goal = ((animatedWakeUp - now) / anglesInDay).toFloat()
         // This might happen if you go to bed before midnight (so a really unlikely edgecase for me)
-        if (animatedWakeUp < nowAngle) goal + 360f else goal
+        if (goal < 0.0) goal + 360f else goal
     }
 
-    val calendar = remember { Calendar.getInstance() }
     val primaryFill = Theme.primary
     val secondaryFill = Theme.primaryContainer
     val clockDotColor = Theme.outlineVariant
@@ -85,7 +81,7 @@ fun com.myxoz.life.ui.AlarmUI.RenderClockVisual(alarmRepo: com.myxoz.life.ui.ala
     val messuredNowText = remember { textMeasurer.measure("Jetzt", TypoStyle(onPrimaryContainer, FontSize.SMALLM)) }
     val onPrimary = Theme.onPrimary
     val messuredWakeUpTimeText = remember(animatedWakeUp) {
-        textMeasurer.measure(animatedWakeUp.formatDayTime(calendar), TypoStyle(onPrimary, FontSize.MEDIUM, FontFamily.Display))
+        textMeasurer.measure(animatedWakeUp.formatDayTime(zone), TypoStyle(onPrimary, FontSize.MEDIUM, FontFamily.Display))
     }
     Box(
         Modifier
@@ -101,7 +97,7 @@ fun com.myxoz.life.ui.AlarmUI.RenderClockVisual(alarmRepo: com.myxoz.life.ui.ala
             val offset = (size.width - diameter) / 2
             drawArc(
                 secondaryFill,
-                rotationAngle + nowAngle,
+                (rotationAngle + nowAngle),
                 360f - rotationAngle,
                 false,
                 Offset(offset, offset),
@@ -134,7 +130,7 @@ fun com.myxoz.life.ui.AlarmUI.RenderClockVisual(alarmRepo: com.myxoz.life.ui.ala
             val largeClockTextStyle = TypoStyle(primaryFill, FontSize.MEDIUM).copy(fontWeight = FontWeight.Bold)
             val smallClockTextStyle = TypoStyle(secondaryText, FontSize.MEDIUM)
 
-            repeat(hoursInDay){ hour ->
+            repeat(hoursInDay) { hour ->
                 val angle = (hour / hoursInDay.toFloat() * 360f) - 90f
                 val radius = diameter / 2.5f
                 val center = Offset(

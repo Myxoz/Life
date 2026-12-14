@@ -1,4 +1,4 @@
-package com.myxoz.life.calendar.fullscreenevent
+package com.myxoz.life.lifeui.visualtransformation
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
@@ -8,7 +8,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
-internal class TimeBasedVisualTransformation: VisualTransformation {
+class TimeBasedVisualTransformation: VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val anotatedText = toTransformed(text.text)
         return TransformedText(
@@ -50,7 +50,7 @@ internal class TimeBasedVisualTransformation: VisualTransformation {
             if(text == "0") return "m"
             return if(text.length > 2) "${text.take(text.length-2)}h ${text.takeLast(2)}m" else "${text.takeLast(2)}m"
         }
-        fun displayMinutesToDuration(text: String) = (text.toIntOrNull()?:0).let { minutes -> (minutes/100).hours+(minutes%100).minutes }
+        fun displayMinutesToDuration(text: String) = (text.toIntOrNull()?:0).let { minutes -> (minutes/100).hours +(minutes%100).minutes }
 
         /**
          * TimedTagLikeDisplayable is h*mm so 1445 -> 14h 45m

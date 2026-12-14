@@ -18,7 +18,7 @@ class DayOverviewTransactionModel(
 ): ViewModel(), DateHolder {
     override val date: StateFlow<LocalDate> = when{
         initialDate != null -> MutableStateFlow(initialDate)
-        else -> updatingTodayFlow().subscribeToColdFlow(viewModelScope, LocalDate.now())
+        else -> updatingTodayFlow.subscribeToColdFlow(viewModelScope, LocalDate.now())
     }
     @OptIn(ExperimentalCoroutinesApi::class)
     internal val transactions = date.flatMapLatest { date ->

@@ -26,7 +26,7 @@ class SocialGraphRepo(
             snapshotFlow {
                 Triple(controlPanel.addMyself, controlPanel.chartScale, controlPanel.currentTimelineDate)
             },
-            updatingTodayFlow(),
+            updatingTodayFlow,
             calendarInterface.debouncedInteractedWithAnyPerson
         ) { (addMyself, scale, _), today, _ ->
             SocialGraphQuery(

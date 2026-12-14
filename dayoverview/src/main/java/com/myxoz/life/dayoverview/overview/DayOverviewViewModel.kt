@@ -50,7 +50,7 @@ class DayOverviewViewModel(
     internal val transactionDetailsPath = NavPath.FullDay.Transactions(initialDate)
     override val date = when{
         initialDate != null -> MutableStateFlow(initialDate)
-        else -> updatingTodayFlow().subscribeToColdFlow(viewModelScope, LocalDate.now())
+        else -> updatingTodayFlow.subscribeToColdFlow(viewModelScope, LocalDate.now())
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

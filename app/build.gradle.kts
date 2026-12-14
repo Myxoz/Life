@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":calendar"))
     implementation(project(":dayoverview"))
     implementation(project(":socialgraph"))
+    implementation(project(":alarm"))
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.maps.compose.ndk27)

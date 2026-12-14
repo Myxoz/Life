@@ -32,6 +32,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.toRoute
+import com.myxoz.life.alarm.screens.AlarmScreen
+import com.myxoz.life.alarm.screens.AlarmSoundSettings
 import com.myxoz.life.android.MainApplication
 import com.myxoz.life.background.notifications.createNotificationChannels
 import com.myxoz.life.background.permissions.ActualServiceController
@@ -59,10 +61,8 @@ import com.myxoz.life.ui.feed.commits.FullScreenCommitViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepo
 import com.myxoz.life.ui.feed.commits.FullScreenRepoViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepos
-import com.myxoz.life.ui.feed.dayoverview.TransactionList
 import com.myxoz.life.ui.feed.instantevents.InstantEventsScreen
 import com.myxoz.life.ui.feed.instantevents.InstantEventsViewModel
-import com.myxoz.life.ui.feed.summarizeday.SummarizeDay
 import com.myxoz.life.ui.map.MapBoxMap
 import com.myxoz.life.ui.options.AISettings
 import com.myxoz.life.ui.options.DebugScreen
@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
         this,
         ActualServiceController()
     ) }
-    private val activityScopedState by lazy { ActivityScopedState(dbInterface, this, settings, lifeApplication.syncEngine) }
+    private val activityScopedState by lazy { ActivityScopedState(dbInterface, this, settings, lifeApplication.syncEngine, lifeApplication.alarmScheduler) }
     private val screenScopedViewModelFactory by lazy {
         ScreenScopedViewModelFactory(lifeApplication.dbInterface, activityScopedState)
     }
@@ -126,7 +126,6 @@ class MainActivity : ComponentActivity() {
                 activityScopedState.contactsRepo.requestRefetchDeviceContacts()
             activityScopedState.largeDataCache.preloadAll(applicationContext)
         }
-        createNotificationChannels(applicationContext)
         handleIntent(intent)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         setContent {
@@ -207,6 +206,7 @@ class MainActivity : ComponentActivity() {
                         AdvancedSearch(activityScopedState.calendarSuper)
                     }
 
+
                     // DayOverview-Feature
                     composable<NavPath.FullDay.Overview> {
                         val route = it.toRoute<NavPath.FullDay.Overview>()
@@ -246,9 +246,13 @@ class MainActivity : ComponentActivity() {
                         }
                         TransactionList(dayOverviewTransactionModel)
                     }
-                    composable(NavPath.INSTANT_EVENT_SELECTION.asTemplate, NavPath.INSTANT_EVENT_SELECTION.asLongArg()) {
-                        val instantEventsViewModel = viewModel<InstantEventsViewModel>(factory = screenScopedViewModelFactory)
-                        InstantEventsScreen(instantEventsViewModel)
+
+                    // Alarm-Feature
+                    composable<NavPath.Menu.Alarm.AlarmClock> {
+                        AlarmScreen(activityScopedState.alarmRepo)
+                    }
+                    composable<NavPath.Menu.Alarm.SoundSettings> {
+                        AlarmSoundSettings(activityScopedState.alarmRepo)
                     }
 
                         //  ---------- Pick -> ExistingLocation ----------

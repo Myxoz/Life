@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.alarm.screens
+package com.myxoz.life.alarm.alarming
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -9,34 +9,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.Theme
-import com.myxoz.life.state.activityscoped.supermodule.CrossRepoSuper
-import com.myxoz.life.storage.interfaces.DatabaseInterface
-import com.myxoz.life.ui.AlarmUI
-import com.myxoz.life.ui.alarm.AlarmRepo
-import com.myxoz.life.ui.alarm.screens.composables.NextEventInformation
-import com.myxoz.life.ui.setMaxTabletWidth
+import com.myxoz.life.alarm.composables.NextEventInformation
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.windowPadding
 
 @Composable
-fun AlarmUI.AlarmingScreen(repos: DatabaseInterface, dimiss: ()->Unit, snooze: ()->Unit, crossRepoSuper: CrossRepoSuper){
-    val alarmRepo: AlarmRepo = remember { AlarmRepo(repos) }
-    LaunchedEffect(Unit) {
-        alarmRepo.refresh()
-    }
+fun AlarmingScreen(alarmingViewModel: AlarmingViewModel){
     Column(
         Modifier
             .fillMaxSize()
@@ -44,11 +34,11 @@ fun AlarmUI.AlarmingScreen(repos: DatabaseInterface, dimiss: ()->Unit, snooze: (
             .padding(windowPadding)
         ,
         horizontalAlignment = Alignment.CenterHorizontally
-    ){
+    ) {
         Spacer(Modifier.weight(1f))
         Text("Guten Morgen!", style = TypoStyle(Theme.onPrimary, FontSize.XLARGE, FontFamily.Display))
         Spacer(Modifier.weight(1f))
-        val nextRawEvent by alarmRepo.nextEvent.collectAsState()
+        val nextRawEvent by alarmingViewModel.nextEvent.collectAsState()
         val nextEvent = nextRawEvent
         if(nextEvent != null) {
             Box(
@@ -58,7 +48,7 @@ fun AlarmUI.AlarmingScreen(repos: DatabaseInterface, dimiss: ()->Unit, snooze: (
                     .padding(20.dp)
                 ,
             )  {
-                NextEventInformation(alarmRepo, nextEvent, null, crossRepoSuper)
+                NextEventInformation(nextEvent, alarmingViewModel)
             }
         }
         Spacer(Modifier.weight(3f))
@@ -67,7 +57,7 @@ fun AlarmUI.AlarmingScreen(repos: DatabaseInterface, dimiss: ()->Unit, snooze: (
                 .setMaxTabletWidth()
                 .background(Theme.primaryContainer, RoundedCornerShape(30.dp))
                 .clip(RoundedCornerShape(30.dp))
-                .rippleClick{ dimiss() }
+                .rippleClick(run = alarmingViewModel.dismiss)
                 .padding(vertical = 30.dp)
             ,
             contentAlignment = Alignment.Center
@@ -80,7 +70,7 @@ fun AlarmUI.AlarmingScreen(repos: DatabaseInterface, dimiss: ()->Unit, snooze: (
                 .setMaxTabletWidth()
                 .background(Theme.primaryContainer, RoundedCornerShape(30.dp))
                 .clip(RoundedCornerShape(30.dp))
-                .rippleClick{ snooze() }
+                .rippleClick(run = alarmingViewModel.snooze)
                 .padding(vertical = 60.dp)
             ,
             contentAlignment = Alignment.Center

@@ -5,9 +5,11 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.myxoz.life.SyncEngine
+import com.myxoz.life.alarm.AlarmApplicationState
 import com.myxoz.life.calendar.CalendarSuper
 import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
 import com.myxoz.life.feature.socialgraph.SocialGraphRepo
+import com.myxoz.life.lifecore.android.AlarmScheduler
 import com.myxoz.life.lifecore.android.ScreenTimeCollector
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.state.activityscoped.AISettingsRepo
@@ -18,7 +20,6 @@ import com.myxoz.life.state.activityscoped.ContactsRepo
 import com.myxoz.life.state.activityscoped.LargeDataCache
 import com.myxoz.life.state.activityscoped.StreakRepo
 import com.myxoz.life.storage.interfaces.DatabaseInterface
-import com.myxoz.life.ui.alarm.AlarmRepo
 import com.myxoz.life.ui.map.MapRepo
 import com.myxoz.life.ui.transactions.TransactionFeedRepo
 import com.myxoz.life.ui.wrapped.WrappedActivityViewModel
@@ -27,7 +28,8 @@ class ActivityScopedState(
     dbInterface: DatabaseInterface,
     val activity: ComponentActivity,
     settings: CompositionSettings,
-    syncEngine: SyncEngine
+    syncEngine: SyncEngine,
+    alarmScheduler: AlarmScheduler
 ) {
     val screenTimeCollector = ScreenTimeCollector(activity.applicationContext)
     private val factory = viewModelFactory {
@@ -57,12 +59,18 @@ class ActivityScopedState(
             calendarSuper.instantEventOpener,
             dbInterface.api
         ) }
+        initializer<AlarmApplicationState> { AlarmApplicationState(
+            dbInterface.aggregators.alarmAggregators,
+            alarmScheduler,
+            dbInterface.calendarInterface,
+            dbInterface.locationInterface,
+        ) }
     }
     val wrappedActivityViewModel: WrappedActivityViewModel by activity.viewModels { factory }
     val calendarSuper: CalendarSuper by activity.viewModels { factory }
     val calendarFeedApplicationState: CalendarFeedApplicationState by activity.viewModels { factory }
     val largeDataCache = LargeDataCache()
-    val alarmRepo = AlarmRepo(dbInterface.aggregators.alarmAggregators)
+    val alarmRepo: AlarmApplicationState by activity.viewModels { factory }
     val transactionFeedRepo = TransactionFeedRepo(dbInterface)
     val socialGraphRepo = SocialGraphRepo(dbInterface.peopleInterface, dbInterface.aggregators.peopleEventAggregator, dbInterface.calendarInterface)
     val birthdayQuizRepo = BirthdayQuizRepo(dbInterface)

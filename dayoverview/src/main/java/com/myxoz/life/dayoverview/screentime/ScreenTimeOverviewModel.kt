@@ -28,7 +28,7 @@ class ScreenTimeOverviewModel(
 ): ViewModel(), DateHolder {
     override val date: StateFlow<LocalDate> = when{
         initialDate != null -> MutableStateFlow(initialDate)
-        else -> updatingTodayFlow().subscribeToColdFlow(viewModelScope, LocalDate.now())
+        else -> updatingTodayFlow.subscribeToColdFlow(viewModelScope, LocalDate.now())
     }
 
     internal val showsMore = MutableStateFlow(initialDate == null || initialDate == LocalDate.now())
