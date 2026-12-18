@@ -7,11 +7,13 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myxoz.life.calendar.CalendarSuper
+import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingManualTransaction
+import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingTodo
 import com.myxoz.life.calendar.fullscreenevent.repeatingevent.RepeatingEventAggregator
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.flows.subscribeToColdFlow
+import com.myxoz.life.lifecore.fullscreenevent.EditDisplayable
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
-import com.myxoz.life.lifecore.time.updatingSecondFlow
 import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.lifeui.bars.PeopleProvider
 import com.myxoz.life.lifeui.providers.Theme
@@ -25,9 +27,11 @@ import com.myxoz.life.storage.interfaces.PeopleInterface
 import com.myxoz.life.storage.interfaces.TodoInterface
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 class InspectedEventViewModel(
     initial: NavPath.FullScreenSyncable,
@@ -67,7 +71,7 @@ class InspectedEventViewModel(
                 calendarInterface.eventById(fullScreenable.id).map {
                     FullDayRenderable.FullDayEvent(it?.value ?: return@map null)
                 }
-            FullScreenable.InitialEditing ->
+            is FullScreenable.InitialEditing ->
                 calendarSuper.state.map {
                     FullDayRenderable.Editing(it as? CalendarSuper.CalendarEventState.Editing ?: return@map null)
                 }
@@ -76,12 +80,11 @@ class InspectedEventViewModel(
     internal val fullScreenAggregator = FullScreenSaveAggregator(
         calendarInterface, bankingInterface, todoInterface, calendarSuper, displayContent, this::startEditing
     )
-    internal val secondFlow = updatingSecondFlow()
     internal fun updateEventUSSUSL(newUSS: Boolean?, newUSL: Boolean?) {
         calendarSuper.updateUSSUSL(newUSS, newUSL)
     }
     private fun startEditing() {
-        displayState.value = FullScreenable.InitialEditing
+        displayState.value = FullScreenable.InitialEditing()
     }
 
     @SuppressLint("ComposableNaming")
@@ -95,8 +98,8 @@ class InspectedEventViewModel(
                     when(state.edit) {
                         is CalendarSuper.CalendarEventState.Editing.EditingEvent -> state.edit.raw.formattable().bg
 
-                        is CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingManualTransaction,
-                        is CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingTodo ->
+                        is EditingManualTransaction,
+                        is EditingTodo ->
                             theme.primary
                     }
                 }
@@ -113,4 +116,23 @@ class InspectedEventViewModel(
 
     override val allPeopleFlow = peopleInterface.getAllPeople()
     override val allLocationsFlow = locationInterface.getAllLocations()
+    init {
+        val initial = (initial.fullScreenable as? FullScreenable.InitialEditing)?.displayable
+        if(initial != null) {
+            viewModelScope.launch {
+                calendarSuper.setCalendarEventState(
+                    when(initial) {
+                        is EditDisplayable.ManualTransactions -> {
+                            val manualTransaction = bankingInterface.getManualTransaction(initial.id).first()?.value ?: return@launch
+                            EditingManualTransaction.ExistingManualTransaction(manualTransaction)
+                        }
+                        is EditDisplayable.Todo -> {
+                            val todo = todoInterface.getTodo(initial.id).first()?.value ?: return@launch
+                            EditingTodo.ExistingTodo(todo)
+                        }
+                    }
+                )
+            }
+        }
+    }
 }

@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel
-import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
 import com.myxoz.life.state.activityscoped.AISettingsRepo
 import com.myxoz.life.state.activityscoped.BirthdayQuizRepo
 import com.myxoz.life.state.activityscoped.ContactsRepo
@@ -17,9 +16,7 @@ import com.myxoz.life.storage.interfaces.DatabaseInterface
 import com.myxoz.life.ui.feed.commits.FullScreenCommitViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepoViewModel
 import com.myxoz.life.ui.feed.dayoverview.DayOverviewTransactionModel
-import com.myxoz.life.ui.feed.dayoverview.DayOverviewViewModel
 import com.myxoz.life.ui.feed.dayoverview.ScreenTimeOverviewModel
-import com.myxoz.life.ui.feed.fullscreenevent.InspectedEventViewModel
 import com.myxoz.life.ui.feed.instantevents.InstantEventsViewModel
 import com.myxoz.life.ui.person.PersonalDebtViewModel
 import com.myxoz.life.ui.todo.TodoViewModel

@@ -1,6 +1,5 @@
 package com.myxoz.life.storage.api.helper
 
-import android.util.Log
 import com.myxoz.life.core.toInstant
 import com.myxoz.life.storage.api.syncables.BankingSyncable
 import com.myxoz.life.storage.api.syncables.ManualTransactionSyncable
@@ -9,9 +8,9 @@ import com.myxoz.life.storage.dbwrapper.banking.BankingSidecarEntity
 import com.myxoz.life.storage.dbwrapper.banking.ReadBankingDao
 
 class MixedBankingEntity private constructor(
-    private val entity: BankingSyncable?,
-    private val sidecar: BankingSidecarEntity?,
-    private val manual: ManualTransactionSyncable?,
+    internal val entity: BankingSyncable?,
+    internal val sidecar: BankingSidecarEntity?,
+    internal val manual: ManualTransactionSyncable?,
 ) {
     val amount = manual?.amountCents ?: entity?.amountCents
     ?: throw Error("Trying to construct banking display entity without entity and manual transaction entity: null sidecar: $sidecar manualTransaction: null")
@@ -32,8 +31,7 @@ class MixedBankingEntity private constructor(
     val key = manual?.id to entity?.id
     val displayTimestamp = manual?.timestamp ?: sidecar?.date?.toInstant() ?: entity?.purposeDate
     val timestamp = displayTimestamp ?: entity?.valueDate ?: throw Error("This cannot happen")
-    fun displayName(predicted: String?): String = when{
-        predicted != null -> predicted
+    val displayName = when{
         !entity?.fromName.isNullOrEmpty() -> "${entity.fromName}${if (sidecar != null) " (${sidecar.name})" else ""}"
         !digital && !cashless -> manual?.name ?: ""
         else -> "Unbekannt"
@@ -76,32 +74,6 @@ class MixedBankingEntity private constructor(
         }
         internal fun from(manualTransactionSyncable: ManualTransactionSyncable): MixedBankingEntity {
             return MixedBankingEntity(null, null, manualTransactionSyncable)
-        }
-        fun finalDailyBalance(transactions: List<MixedBankingEntity>?): Long? {
-            if (transactions.isNullOrEmpty()) {
-                Log.w("Transaction", "No transactions for the last day: $transactions")
-                return null
-            }
-            val entites = transactions.mapNotNull { it.entity }
-
-            // Try to find the "last" transaction recursively
-            fun findLast(current: BankingSyncable, remaining: List<BankingSyncable>): BankingSyncable {
-                // Look for a transaction that could come AFTER the current one
-                val next = remaining.find { it.saldoAfterCents - it.amountCents == current.saldoAfterCents }
-                return if (next == null) current else findLast(next, remaining - next)
-            }
-
-            // Try every transaction as a possible starting point
-            for (candidate in entites) {
-                val previous =
-                    entites.find { candidate.saldoAfterCents - candidate.amountCents == it.saldoAfterCents }
-                if (previous == null) {
-                    return findLast(candidate, entites - candidate).saldoAfterCents
-                }
-            }
-
-            Log.w("Transaction", "Could not determine transaction order $entites")
-            return null
         }
     }
 

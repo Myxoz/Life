@@ -35,23 +35,34 @@ import androidx.navigation.toRoute
 import com.myxoz.life.alarm.screens.AlarmScreen
 import com.myxoz.life.alarm.screens.AlarmSoundSettings
 import com.myxoz.life.android.MainApplication
-import com.myxoz.life.background.notifications.createNotificationChannels
 import com.myxoz.life.background.permissions.ActualServiceController
 import com.myxoz.life.calendar.feed.HomeComposable
 import com.myxoz.life.calendar.fullscreenevent.FullScreenEvent
 import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel
 import com.myxoz.life.calendar.search.AdvancedSearch
-import com.myxoz.life.dayoverview.transactions.DayOverviewTransactionModel
 import com.myxoz.life.dayoverview.overview.DayOverviewComposable
 import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
 import com.myxoz.life.dayoverview.screentime.ScreenTimeOverview
 import com.myxoz.life.dayoverview.screentime.ScreenTimeOverviewModel
+import com.myxoz.life.dayoverview.transactions.DayOverviewTransactionModel
 import com.myxoz.life.dayoverview.transactions.TransactionList
 import com.myxoz.life.feature.socialgraph.SocialGraph
 import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.android.image.ImagePicker
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.lifecore.settings.Feature
+import com.myxoz.life.lifecore.settings.LocalSettings
+import com.myxoz.life.lifeui.navresultregistry.NavResultRegistry
+import com.myxoz.life.lifeui.providers.LocalColors
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.state.ActivityScopedState
+import com.myxoz.life.state.ScreenScopedViewModelFactory
+import com.myxoz.life.state.screenscoped.ProfileInfoModel
+import com.myxoz.life.transactions.overview.TransactionOverview
+import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
+import com.myxoz.life.transactions.feed.TransactionFeed
+import com.myxoz.life.transactions.mycard.MyCard
 import com.myxoz.life.ui.AlarmUI
 import com.myxoz.life.ui.ModifyLocation
 import com.myxoz.life.ui.alarm.screens.AlarmScreen
@@ -61,8 +72,6 @@ import com.myxoz.life.ui.feed.commits.FullScreenCommitViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepo
 import com.myxoz.life.ui.feed.commits.FullScreenRepoViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepos
-import com.myxoz.life.ui.feed.instantevents.InstantEventsScreen
-import com.myxoz.life.ui.feed.instantevents.InstantEventsViewModel
 import com.myxoz.life.ui.map.MapBoxMap
 import com.myxoz.life.ui.options.AISettings
 import com.myxoz.life.ui.options.DebugScreen
@@ -75,11 +84,6 @@ import com.myxoz.life.ui.options.settings.SettingsPermissionComposable
 import com.myxoz.life.ui.person.Contacts
 import com.myxoz.life.ui.person.FullScreenDebt
 import com.myxoz.life.ui.person.PersonalDebtViewModel
-import com.myxoz.life.lifecore.android.image.ImagePicker
-import com.myxoz.life.lifecore.settings.LocalSettings
-import com.myxoz.life.lifeui.providers.LocalColors
-import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
 import com.myxoz.life.ui.pick.PickExistingLocation
 import com.myxoz.life.ui.quiz.BirthdayGuesser
@@ -88,15 +92,9 @@ import com.myxoz.life.ui.streaks.StreakFullScreen
 import com.myxoz.life.ui.streaks.StreaksScreen
 import com.myxoz.life.ui.todo.FullScreenTodo
 import com.myxoz.life.ui.todo.TodoViewModel
-import com.myxoz.life.ui.transactions.MyCard
-import com.myxoz.life.ui.transactions.TransactionFeed
-import com.myxoz.life.ui.transactions.TransactionOverview
-import com.myxoz.life.ui.transactions.TransactionOverviewViewModel
 import com.myxoz.life.ui.wrapped.LifeWrappedScreen
 import com.myxoz.life.utils.rememberTextSelectionColors
 import com.myxoz.life.utils.systemColorScheme
-import com.myxoz.life.state.ScreenScopedViewModelFactory
-import com.myxoz.life.state.screenscoped.ProfileInfoModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -124,21 +122,25 @@ class MainActivity : ComponentActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             if(settings.hasAssured(Feature.AddNewPerson))
                 activityScopedState.contactsRepo.requestRefetchDeviceContacts()
-            activityScopedState.largeDataCache.preloadAll(applicationContext)
+            // activityScopedState.largeDataCache.preloadAll(applicationContext) THIS HAS BEEN HERE FOR TOO LONG
         }
         handleIntent(intent)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         setContent {
             val navController = rememberNavController()
             controller = navController
+            val localNavImpl = remember {
+                LocalNavigationProviderImpl(
+                    navController,
+                    activityScopedState.calendarFeedApplicationState,
+                    NavResultRegistry()
+                )
+            }
             val colorScheme = systemColorScheme()
             val selectionColors = rememberTextSelectionColors(colorScheme)
             CompositionLocalProvider(
                 LocalSettings provides settings,
-                LocalNavigation provides LocalNavigationProviderImpl(
-                    navController,
-                    activityScopedState.calendarFeedApplicationState,
-                ),
+                LocalNavigation provides localNavImpl,
                 LocalColors provides colorScheme,
                 LocalTextSelectionColors provides selectionColors
             ) {
@@ -206,7 +208,6 @@ class MainActivity : ComponentActivity() {
                         AdvancedSearch(activityScopedState.calendarSuper)
                     }
 
-
                     // DayOverview-Feature
                     composable<NavPath.FullDay.Overview> {
                         val route = it.toRoute<NavPath.FullDay.Overview>()
@@ -255,6 +256,28 @@ class MainActivity : ComponentActivity() {
                         AlarmSoundSettings(activityScopedState.alarmRepo)
                     }
 
+                    // Transaction
+                    composable<NavPath.Transactions.Feed> {
+                        TransactionFeed(activityScopedState.transactionFeedApplicationState)
+                    }
+                    composable<NavPath.Transactions.Details> {
+                        val route = it.toRoute<NavPath.Transactions.Details>()
+                        val transactionOverviewViewModel = viewModel {
+                            TransactionOverviewViewModel(
+                                route.transaction,
+                                dbInterface.bankingInterface,
+                                activityScopedState.transactionFeedApplicationState,
+                                activityScopedState.largeDataCache,
+                                dbInterface.keyValueStore,
+                                dbInterface.peopleInterface
+                            )
+                        }
+                        TransactionOverview(transactionOverviewViewModel)
+                    }
+                    composable<NavPath.Transactions.Me> {
+                        MyCard(activityScopedState.largeDataCache, activityScopedState.myCardApplicationState)
+                    }
+
                         //  ---------- Pick -> ExistingLocation ----------
                         composable(NavPath.Pick.LOCATION) {
                             PickExistingLocation(activityScopedState.crossRepoSuper)
@@ -263,18 +286,6 @@ class MainActivity : ComponentActivity() {
                         //  ---------- FEED -> Location ----------
                         composable(NavPath.MODIFY_LOCATION) {
                             ModifyLocation(locationEditingViewModel)
-                        }
-
-                        //  ---------- FEED -> Transaction ----------
-                        composable(NavPath.Menu.TRANSACTION_FEED) {
-                            TransactionFeed(activityScopedState.transactionFeedRepo)
-                        }
-                        composable(NavPath.Transaction.DETAILS.asTemplate, NavPath.Transaction.DETAILS.asStringArg()) {
-                            val transactionOverviewViewModel  = viewModel<TransactionOverviewViewModel>(factory = screenScopedViewModelFactory)
-                            TransactionOverview(transactionOverviewViewModel)
-                        }
-                        composable(NavPath.Transaction.ME) {
-                            MyCard(activityScopedState.largeDataCache, activityScopedState.transactionFeedRepo)
                         }
 
                         //  ---------- FEED -> DAY_OVERVIEW ----------

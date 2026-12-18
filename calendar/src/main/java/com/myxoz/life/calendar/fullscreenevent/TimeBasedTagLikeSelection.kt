@@ -35,7 +35,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.lifeui.visualtransformation.TimeBasedVisualTransformation.Companion.formatDurationToTimedTagLikeDisplayable
+import com.myxoz.life.lifeui.visualtransformation.TimeBasedVisualTransformation.formatDurationToTimedTagLikeDisplayable
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.reusedcompose.toDp
@@ -124,7 +124,7 @@ internal fun <T: TagLike> TimeBasedTagLikeSelection(allSelectables: List<T>, def
                             .offset(y = if(layoutComplete) iconHeight/8 else 0.dp)
                             .width(if(textWidth < 1.dp) 1.dp else textWidth),
                         cursorBrush = SolidColor(Theme.onPrimaryContainer),
-                        visualTransformation = TimeBasedVisualTransformation(),
+                        visualTransformation = TimeBasedVisualTransformation,
                         onTextLayout = { layoutComplete = true }
                     )
                 }

@@ -13,8 +13,6 @@ import com.myxoz.life.storage.dbwrapper.people.PersonEntity
 import com.myxoz.life.storage.dbwrapper.people.ReadPeopleDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -26,19 +24,19 @@ class PeopleInterface internal constructor(
     private val syncHelper: SyncHelper,
 ) {
     private var requestedAllPeople = false
-    private val _meFlow = MutableStateFlow<PersonSyncable?>(null)
-    val meFlow: StateFlow<PersonSyncable?> = _meFlow
     private val _cachedPeople = PerformantCache<Long, PersonSyncable>(
         appScope,
         { id ->
             readPeopleDao.getPersonById(id)
                 .let { entity ->
-                    if(entity == null && id != ME_ID) throw Error("Tried to get PersonSyncable for an id, not present in db. This behaviour is unsupported, please review getId-Code. Tried to fetch: $id")
+                    if(entity == null && id != ME_ID)
+                        throw Error("Tried to get PersonSyncable for an id, not present in db. This behaviour is unsupported, please review getId-Code. Tried to fetch: $id")
                     entity ?: PersonEntity(ME_ID, "Ich", null, null, null, null, null)
                 }
                 .fromEntity(readPeopleDao)
         },
     )
+    val meFlow = _cachedPeople.flowByKey(ME_ID)
     fun getPerson(personId: Long) = _cachedPeople.flowByKey(personId)
     fun getPeople(personIds: Set<Long>) = _cachedPeople.flowsByKey(personIds)
     private val _pps = PerformantCache<Long, ProfilePictureSyncable>(appScope) { id ->
@@ -59,12 +57,6 @@ class PeopleInterface internal constructor(
     suspend fun updateAndStageSync(person: PersonSyncable) {
         person.saveAndRequestSync(syncHelper)
         updateCache(person)
-    }
-    fun getPeopleWithIbanLike(iban: String): Flow<List<PersonSyncable>> {
-        requireAllPeople()
-        return _cachedPeople.allValuesFlow.map { people ->
-            people.filter { it.iban == iban }
-        }
     }
     fun getAllPeople(): Flow<List<PersonSyncable>> {
         requireAllPeople()

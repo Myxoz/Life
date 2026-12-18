@@ -12,6 +12,7 @@ import com.myxoz.life.storage.api.helper.MixedBankingEntity
 import com.myxoz.life.storage.api.helper.SyncHelper
 import com.myxoz.life.storage.api.helper.SyncHelper.Companion.deleteAndSync
 import com.myxoz.life.storage.api.helper.SyncHelper.Companion.saveAndRequestSync
+import com.myxoz.life.storage.api.syncables.BankingSyncable
 import com.myxoz.life.storage.api.syncables.ManualTransactionSyncable
 import com.myxoz.life.storage.api.syncables.TransactionSplitSyncable
 import com.myxoz.life.storage.api.syncables.additionals.TransactionSplitPart
@@ -24,11 +25,13 @@ import com.myxoz.life.storage.interfaces.utils.Cached
 import com.myxoz.life.storage.interfaces.utils.Cached.Companion.cached
 import com.myxoz.life.storage.toLocalDate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -83,6 +86,13 @@ class BankingInterface internal constructor(
             checkForFutureTransaction(new)
         }
     }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val balance = lastTransactionDay.flatMapLatest { date ->
+        // Surely banks will be able to process payments in a wekk of time
+        getBankTransactionsBetweenAt(date.minusDays(7), date)
+    }.map { transactions ->
+        finalDailyBalance(transactions)
+    }
     suspend fun prepareBeween(from: LocalDate, to: LocalDate): Int {
         val range = from.rangableTo(to)
         return _transactions.fetchRange(range).size + _manualTransactions.fetchRange(range).size
@@ -121,7 +131,6 @@ class BankingInterface internal constructor(
         },
     )
     suspend fun prepareGetBankTransactionsAt(date: LocalDate) = _transactions.fetchOrGetInterlocked(date)
-    fun getBankTransactionsAt(date: LocalDate) = _transactions.getInterlockedFlowFor(date)
     fun getBankTransactionsBetweenAt(start: LocalDate, end: LocalDate) = _transactions.flowByRange(start.rangableTo(end))
     fun getSortedTransactionsAt(date: LocalDate): Flow<List<MixedBankingEntity>> {
         return combine(
@@ -244,9 +253,32 @@ class BankingInterface internal constructor(
     )
     fun getSplitFlow(key: BankingDisplayEntityKey) = _transactionSplitCache.flowFor(key)
 
-    internal suspend fun saveAndSyncSplit(syncable: TransactionSplitSyncable) {
-        _transactionSplitCache.overwrite(syncable.key, syncable)
-        syncable.saveAndRequestSync(syncHelper)
+    suspend fun updateSplit(
+        splits: List<TransactionSplitPart>,
+        backingSplitSyncable: TransactionSplitSyncable?,
+        transaction: MixedBankingEntity?
+    ) {
+        val key = backingSplitSyncable?.key ?: transaction?.key ?: return// We cannot safe something without knowing a backing
+        // transaction nor an actual transaction
+        val transaction = when {
+            backingSplitSyncable != null ->
+                backingSplitSyncable.copy(
+                    id = backingSplitSyncable.id,
+                    syncableId = key.first,
+                    remoteId = key.second,
+                    parts = splits
+                )
+            true ->
+                TransactionSplitSyncable(
+                    API.generateId(),
+                    key.first,
+                    key.second,
+                    splits
+                )
+            else -> return
+        }
+        _transactionSplitCache.overwrite(key, transaction)
+        transaction.saveAndRequestSync(syncHelper)
     }
     suspend fun deleteSplit(old: TransactionSplitSyncable) {
         old.deleteAndSync(syncHelper)
@@ -277,6 +309,33 @@ class BankingInterface internal constructor(
                 MixedBankingEntity.from(a)
             }
         return flow
+    }
+
+    private fun finalDailyBalance(transactions: List<MixedBankingEntity>?): Long? {
+        if (transactions.isNullOrEmpty()) {
+            Log.w("Transaction", "No transactions for the last day: $transactions")
+            return null
+        }
+        val entites = transactions.mapNotNull { it.entity }
+
+        // Try to find the "last" transaction recursively
+        tailrec fun findLast(current: BankingSyncable, remaining: List<BankingSyncable>): BankingSyncable {
+            // Look for a transaction that could come AFTER the current one
+            val next = remaining.find { it.saldoAfterCents - it.amountCents == current.saldoAfterCents }
+            return if (next == null) current else findLast(next, remaining - next)
+        }
+
+        // Try every transaction as a possible starting point
+        for (candidate in entites) {
+            val previous =
+                entites.find { candidate.saldoAfterCents - candidate.amountCents == it.saldoAfterCents }
+            if (previous == null) {
+                return findLast(candidate, entites - candidate).saldoAfterCents
+            }
+        }
+
+        Log.w("Transaction", "Could not determine transaction order $entites")
+        return null
     }
 
     init {

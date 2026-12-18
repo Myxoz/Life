@@ -104,7 +104,7 @@ class LocalScreensProvider(
     fun fullScreenTodo(todo: TodoSyncable) {
         nav.navigate(NavPath.Menu.Todo.DETAILS.with(todo.id))
     }
-    fun getPerson(onResolve: (Long?)->Unit){
+    fun getPerson(onResolve: (Long?)->Unit) {
         activityScopedState.contactsRepo.selectMode.value = true
         nav.navigateForResult(
             NavPath.Menu.CONTACTS,

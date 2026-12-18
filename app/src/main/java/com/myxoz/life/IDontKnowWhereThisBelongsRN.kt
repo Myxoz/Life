@@ -16,8 +16,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.core.atEndAsMillis
-import com.myxoz.life.core.atStartAsMillis
 import com.myxoz.life.core.nullIfEmpty
 import com.myxoz.life.storage.AutoDetectLocalEvent
 import com.myxoz.life.storage.api.extensions.StreakExtendable.DayTargetType
@@ -48,18 +46,14 @@ import com.myxoz.life.lifeui.theme.EventColors
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.presentation.LocationFormatting.coordsToDMS
 import com.myxoz.life.ui.transactions.TransactionFeedRepo
-import com.myxoz.life.lifeui.diagrams.PieChart
 import com.myxoz.life.utils.formatMinutesToVisual
 import com.myxoz.life.utils.formatMsToDuration
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import org.json.JSONObject
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.TemporalQueries.zone
 import kotlin.collections.filter
-import kotlin.collections.forEach
 import kotlin.div
 import kotlin.text.toLong
 
@@ -112,16 +106,6 @@ fun AutoDetectLocalEvent.Render(oneHour: Dp, startOfDay: Long, endOfDay: Long, r
     }
 }
 
-@Composable
-fun getResolvedName(transaction: MixedBankingEntity, transactionFeedRepo: TransactionFeedRepo): State<String?> {
-    return if(!transaction.isCashlessPayment) {
-        flowOf(null).collectAsState(null)
-    } else {
-        produceState(null) {
-            value = transactionFeedRepo.predictTransaction(transaction)
-        }
-    }
-}
 val icon: Int = when{
     digital && cashless -> R.drawable.bank_transfer
     digital && !cashless -> R.drawable.pay_with_card

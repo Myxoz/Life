@@ -153,7 +153,7 @@ fun AlarmScreen(alarmApplicationState: AlarmApplicationState) {
                     .height(FontSize.MEDIUM.size.toDp())
                     .width(if(textWidth < 1.dp) 1.dp else textWidth),
                 cursorBrush = SolidColor(Theme.onSecondary),
-                visualTransformation = TimeBasedVisualTransformation(),
+                visualTransformation = TimeBasedVisualTransformation,
             )
         }
         Spacer(Modifier.height(10.dp))

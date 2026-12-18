@@ -26,9 +26,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingManualTransaction
 import com.myxoz.life.core.nullIfEmpty
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.components.InputField
 import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
@@ -72,7 +72,7 @@ internal fun ModifyManualTransaction(editingManualTransaction: EditingManualTran
             Modifier.weight(1f),
             singleLine = true,
             textStyle = TypoStyle(color, FontSize.XLARGE, FontFamily.Display).copy(textAlign = TextAlign.End),
-            visualTransformation = MoneyBasedVisualTransformation(),
+            visualTransformation = MoneyBasedVisualTransformation,
             cursorBrush = SolidColor(color)
         )
     }

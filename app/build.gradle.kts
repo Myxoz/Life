@@ -64,6 +64,7 @@ dependencies {
     implementation(project(":dayoverview"))
     implementation(project(":socialgraph"))
     implementation(project(":alarm"))
+    implementation(project(":transactions"))
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.maps.compose.ndk27)

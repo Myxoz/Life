@@ -10,6 +10,8 @@ interface LocalNavigationProvider {
 
     fun openCalendarAt(date: LocalDate)
 
+    fun <T> navigateForResult(route: NavPath, callback: (T)->Unit)
+
     fun back()
 
     fun <T : NavPath> fullyNavigatedTo(destination: KClass<T>): Flow<Boolean>

@@ -1,6 +1,6 @@
 package com.myxoz.life.utils
 
-import com.myxoz.life.state.activityscoped.LargeDataCache
+import com.myxoz.life.lifecore.ldc.LargeDataCache
 
 class PhoneNumberParser(val largeDataCache: LargeDataCache) {
     fun parse(number: String) = formatPhoneNumber(number, largeDataCache.vorwahlMap, largeDataCache.mobileCountryCodes, largeDataCache.carrierMap)

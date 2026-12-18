@@ -1,21 +1,15 @@
-package com.myxoz.life.ui.transactions
+package com.myxoz.life.transactions.feed
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,35 +23,29 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.LocalScreens
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.storage.dbwrapper.banking.formatCents
-import com.myxoz.life.ui.feed.dayoverview.edgeToEdgeGradient
-import com.myxoz.life.ui.setMaxTabletWidth
-import com.myxoz.life.lifeui.theme.FontSize
-import com.myxoz.life.lifeui.theme.OldColors
-import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.boxShadow
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.windowPadding
+import com.myxoz.life.lifeui.components.BankingEntryComposable
+import com.myxoz.life.lifeui.modifiers.boxShadow
+import com.myxoz.life.lifeui.modifiers.edgeToEdgeGradient
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
+import com.myxoz.life.transactions.R
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 @Composable
 fun TransactionFeed(
-    transactionFeedRepo: TransactionFeedRepo
+    transactionFeedApplicationState: TransactionFeedApplicationState
 ) {
-    val visibleTransactions by transactionFeedRepo.orderedAllTransactionFlow.collectAsState()
-    val listState = transactionFeedRepo.lazyListState
+    val visibleTransactions by transactionFeedApplicationState.orderedAllTransactionFlow.collectAsState()
+    val listState = transactionFeedApplicationState.lazyListState
 
     var isAtBottom by remember { mutableStateOf(false) }
     var scrollOffset by remember { mutableFloatStateOf(0.0f) }
@@ -73,13 +61,13 @@ fun TransactionFeed(
     } }
 
     LaunchedEffect(Unit) {
-        transactionFeedRepo.onLastVisibleIndexChanged(0)
+        transactionFeedApplicationState.onLastVisibleIndexChanged(0)
         launch {
             snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
                 .distinctUntilChanged()
                 .collect { lastVisible ->
                     if(lastVisible == null) return@collect
-                    transactionFeedRepo.onLastVisibleIndexChanged(lastVisible)
+                    transactionFeedApplicationState.onLastVisibleIndexChanged(lastVisible)
                 }
         }
         launch {
@@ -99,7 +87,8 @@ fun TransactionFeed(
         Modifier.fillMaxSize()
     ) {
         LazyColumn(
-            modifier = background(Theme.background)
+            modifier = Modifier
+                .background(Theme.background)
                 .edgeToEdgeGradient(Theme.background, innerPadding)
                 .fillMaxSize()
                 .nestedScroll(nestedScrollConnection)
@@ -180,38 +169,5 @@ fun TransactionFeed(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun BankingDaySummary(sum: Int, date: LocalDate){
-    Row(
-        Modifier
-            .padding(top = 5.dp, bottom = 20.dp)
-            .border(2.dp, Theme.outlineVariant, CircleShape)
-            // .background(Theme.surfaceContainer, RoundedCornerShape(20.dp))
-            .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 5.dp)
-        ,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        val screens = LocalScreens.current
-        Text(
-            text = "${date.dayOfMonth.toString().padStart(2, '0')}.${
-                date.monthValue.toString().padStart(2, '0')
-            }.${date.year}",
-            style = TypoStyle(Theme.secondary, FontSize.MEDIUM),
-            modifier = Modifier
-                .clip(CircleShape)
-                .rippleClick{
-                    screens.openCalendarAt(date)
-                }
-        )
-        Text(
-            text = sum.formatCents(true),
-            fontSize = FontSize.MEDIUM.size,
-            color = if (sum < 0) OldColors.Transactions.MINUS else OldColors.Transactions.PLUS
-        )
     }
 }

@@ -11,17 +11,18 @@ import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
 import com.myxoz.life.feature.socialgraph.SocialGraphRepo
 import com.myxoz.life.lifecore.android.AlarmScheduler
 import com.myxoz.life.lifecore.android.ScreenTimeCollector
+import com.myxoz.life.lifecore.ldc.LargeDataCache
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.state.activityscoped.AISettingsRepo
 import com.myxoz.life.state.activityscoped.BirthdayQuizRepo
 import com.myxoz.life.state.activityscoped.CalendarFeedApplicationStateImpl
 import com.myxoz.life.state.activityscoped.CalendarSuperImpl
 import com.myxoz.life.state.activityscoped.ContactsRepo
-import com.myxoz.life.state.activityscoped.LargeDataCache
 import com.myxoz.life.state.activityscoped.StreakRepo
 import com.myxoz.life.storage.interfaces.DatabaseInterface
+import com.myxoz.life.transactions.feed.TransactionFeedApplicationState
+import com.myxoz.life.transactions.mycard.MyCardApplicationState
 import com.myxoz.life.ui.map.MapRepo
-import com.myxoz.life.ui.transactions.TransactionFeedRepo
 import com.myxoz.life.ui.wrapped.WrappedActivityViewModel
 
 class ActivityScopedState(
@@ -65,13 +66,27 @@ class ActivityScopedState(
             dbInterface.calendarInterface,
             dbInterface.locationInterface,
         ) }
+        initializer<TransactionFeedApplicationState> {
+            TransactionFeedApplicationState(
+                dbInterface.bankingInterface,
+                dbInterface.peopleInterface
+            )
+        }
+        initializer<MyCardApplicationState> {
+            MyCardApplicationState(
+                dbInterface.peopleInterface,
+                dbInterface.bankingInterface,
+                settings
+            )
+        }
     }
+    val largeDataCache = LargeDataCache()
     val wrappedActivityViewModel: WrappedActivityViewModel by activity.viewModels { factory }
     val calendarSuper: CalendarSuper by activity.viewModels { factory }
     val calendarFeedApplicationState: CalendarFeedApplicationState by activity.viewModels { factory }
-    val largeDataCache = LargeDataCache()
     val alarmRepo: AlarmApplicationState by activity.viewModels { factory }
-    val transactionFeedRepo = TransactionFeedRepo(dbInterface)
+    val transactionFeedApplicationState: TransactionFeedApplicationState by activity.viewModels { factory }
+    val myCardApplicationState: MyCardApplicationState by activity.viewModels { factory }
     val socialGraphRepo = SocialGraphRepo(dbInterface.peopleInterface, dbInterface.aggregators.peopleEventAggregator, dbInterface.calendarInterface)
     val birthdayQuizRepo = BirthdayQuizRepo(dbInterface)
     val contactsRepo = ContactsRepo(dbInterface)

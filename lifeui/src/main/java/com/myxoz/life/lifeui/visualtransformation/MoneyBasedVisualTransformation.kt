@@ -5,7 +5,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
-class MoneyBasedVisualTransformation: VisualTransformation {
+object MoneyBasedVisualTransformation: VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val anotatedText = toTransformed(text.text)
         return TransformedText(
@@ -41,15 +41,13 @@ class MoneyBasedVisualTransformation: VisualTransformation {
             return res
         }
     }
-    companion object {
-        fun toTransformed(text: String): String{
-            return if(text.length > 2) "${text.take(text.length-2)},${text.takeLast(2)} €" else "0,${text.takeLast(2).padStart(2,'0')} €"
-        }
-        fun MoneyBasedOffsetMapping.testTransformed(res: Int, offset: Int){
-            println("${transformed.take(offset)}|${transformed.substring(offset)} -> ${original.take(res)}|${original.substring(res)}")
-        }
-        fun MoneyBasedOffsetMapping.testOriginal(res: Int, offset: Int){
-            println("${original.take(offset)}|${original.substring(offset)} -> ${transformed.take(res)}|${transformed.substring(res)}")
-        }
+    fun toTransformed(text: String): String{
+        return if(text.length > 2) "${text.take(text.length-2)},${text.takeLast(2)} €" else "0,${text.takeLast(2).padStart(2,'0')} €"
+    }
+    fun MoneyBasedOffsetMapping.testTransformed(res: Int, offset: Int){
+        println("${transformed.take(offset)}|${transformed.substring(offset)} -> ${original.take(res)}|${original.substring(res)}")
+    }
+    fun MoneyBasedOffsetMapping.testOriginal(res: Int, offset: Int){
+        println("${original.take(offset)}|${original.substring(offset)} -> ${transformed.take(res)}|${transformed.substring(res)}")
     }
 }

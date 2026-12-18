@@ -64,6 +64,7 @@ class AlarmActivity: ComponentActivity() {
                 startActivity(intent)
             }
             override fun openCalendarAt(date: LocalDate) = navigate(NavPath.Home)
+            override fun <T> navigateForResult(route: NavPath, callback: (T) -> Unit) = navigate(route) // Not supported
             override fun back() = finishAffinity()
             override fun <T : NavPath> fullyNavigatedTo(destination: KClass<T>): Flow<Boolean> = flowOf(true)
         }

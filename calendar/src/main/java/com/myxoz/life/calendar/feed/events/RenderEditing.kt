@@ -41,8 +41,8 @@ import com.myxoz.life.core.minus
 import com.myxoz.life.core.plus
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
-import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.modifiers.boxShadow
+import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
@@ -179,7 +179,7 @@ private fun BoxScope.RenderEventEditing(
             .fillMaxWidth()
             .padding(top = segment.getTopPadding(oneHourDp, startOfDay))
             .clickable(null, null) {
-                nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing))
+                nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing()))
             }
             .pointerInput("move_newday") {
                 dragEvent(true, end = true)
@@ -230,7 +230,7 @@ private fun BoxScope.RenderEventEditing(
                     startOfDay
                 ).run { if (this == 1.dp) (-2).dp else this })
             .clickable(null, null) {
-                nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing))
+                nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing()))
             }
             .pointerInput("top_bar") {
                 dragEvent(true, end = false)
@@ -259,7 +259,7 @@ private fun BoxScope.RenderEventEditing(
                         segment.getHeightDp(oneHourDp, startOfDay, endOfDay) - 1.dp
             )
             .clickable(null, null) {
-                nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing))
+                nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing()))
             }
             .pointerInput("top_bar") {
                 dragEvent(false, end = true)

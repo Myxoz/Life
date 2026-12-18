@@ -12,5 +12,5 @@ sealed interface FullScreenable {
     @Serializable
     class Event(val id: Long): FullScreenable
     @Serializable
-    object InitialEditing: FullScreenable
+    class InitialEditing(val displayable: EditDisplayable? = null): FullScreenable
 }

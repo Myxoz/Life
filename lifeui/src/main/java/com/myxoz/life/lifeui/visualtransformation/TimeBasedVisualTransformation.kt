@@ -8,7 +8,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
-class TimeBasedVisualTransformation: VisualTransformation {
+object TimeBasedVisualTransformation: VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val anotatedText = toTransformed(text.text)
         return TransformedText(
@@ -45,18 +45,16 @@ class TimeBasedVisualTransformation: VisualTransformation {
             }
         }
     }
-    companion object {
-        fun toTransformed(text: String): String{
-            if(text == "0") return "m"
-            return if(text.length > 2) "${text.take(text.length-2)}h ${text.takeLast(2)}m" else "${text.takeLast(2)}m"
-        }
-        fun displayMinutesToDuration(text: String) = (text.toIntOrNull()?:0).let { minutes -> (minutes/100).hours +(minutes%100).minutes }
-
-        /**
-         * TimedTagLikeDisplayable is h*mm so 1445 -> 14h 45m
-         * */
-        fun Duration.formatDurationToTimedTagLikeDisplayable() =
-            if(this == Duration.ZERO) "" else "${if(inWholeHours >= 1) inWholeHours else ""}${(inWholeMinutes%60).toString().padStart(2,'0')}"
-
+    fun toTransformed(text: String): String{
+        if(text == "0") return "m"
+        return if(text.length > 2) "${text.take(text.length-2)}h ${text.takeLast(2)}m" else "${text.takeLast(2)}m"
     }
+    fun displayMinutesToDuration(text: String) = (text.toIntOrNull()?:0).let { minutes -> (minutes/100).hours +(minutes%100).minutes }
+
+    /**
+     * TimedTagLikeDisplayable is h*mm so 1445 -> 14h 45m
+     * */
+    fun Duration.formatDurationToTimedTagLikeDisplayable() =
+        if(this == Duration.ZERO) "" else "${if(inWholeHours >= 1) inWholeHours else ""}${(inWholeMinutes%60).toString().padStart(2,'0')}"
+
 }

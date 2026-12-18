@@ -58,6 +58,7 @@ import com.myxoz.life.Theme
 import com.myxoz.life.android.integration.MapBoxAPI
 import com.myxoz.life.api.syncables.LocationSyncable
 import com.myxoz.life.core.filteredWith
+import com.myxoz.life.lifeui.components.EditToTickAndDiscard
 import com.myxoz.life.ui.EditToTickAndDiscard
 import com.myxoz.life.ui.NavPath
 import com.myxoz.life.ui.ThreeStateBottomSheetState
