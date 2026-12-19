@@ -22,15 +22,19 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
+    implementation(project(":storage"))
+    implementation(project(":presentation"))
+    implementation(project(":lifeui"))
+    implementation(project(":lifecore"))
+
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.graphics.shapes)
+
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
-    implementation(libs.androidx.compose.material3)
-    // implementation(project(":lifecore"))
-    // implementation(project(":core"))
-    implementation(project(":storage"))
-    implementation(project(":lifecore"))
-    implementation(project(":lifeui"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

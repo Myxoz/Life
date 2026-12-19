@@ -2,41 +2,21 @@ package com.myxoz.life.ui
 
 import android.annotation.SuppressLint
 import androidx.activity.BackEventCompat
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -50,44 +30,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
-import androidx.graphics.shapes.Morph
-import androidx.graphics.shapes.toPath
-import androidx.graphics.shapes.transformed
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.lifeui.clipboard.copy
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.ui.feed.fullscreenevent.InputField
-import com.myxoz.life.lifeui.theme.FontSize
-import com.myxoz.life.lifeui.shapes.MaterialShapes
-import com.myxoz.life.utils.combinedRippleClick
-import com.myxoz.life.utils.copy
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.toDp
-import com.myxoz.life.lifeui.shapes.toShape
-import com.myxoz.life.lifeui.shapes.transformed
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -281,72 +236,6 @@ fun MeasuredSheetContent(
 }
 
 
-val BOTTOMSEARCHBARHEIGHT = 56.dp + 5.dp * 2 + 15.dp
-@Composable
-fun BottomSearchBar(bg: Color, bottomPadding: Dp, onChange: (String)->Unit, icon: Painter? = null, onHold: (() -> Unit)? = null, defaltValue: String? = null, onClick: (() -> Unit)? = null) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(15.dp)
-                .background(Brush.verticalGradient(
-                    listOf(Color.Transparent, bg.copy(alpha = .5f)),
-                ))
-        )
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .background(bg.copy(alpha = .5f))
-                .padding(vertical = 5.dp)
-            ,
-            Alignment.BottomCenter
-        ) {
-            Row(
-                Modifier
-                    .fillMaxWidth(.95f)
-                    .padding(bottom = bottomPadding)
-                ,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .border(1.dp, Theme.primary, CircleShape)
-                        .background(Theme.surfaceContainerHighest, CircleShape)
-                ) {
-                    InputField(
-                        defaltValue,
-                        "Suchen",
-                        background = Color.Transparent,
-                        onChange = onChange
-                    )
-                }
-                icon?.let { icon ->
-                    val lineHeight = FontSize.LARGE.size.toDp() + 16.dp  * 2 /* TextFieldPadding * 2 */
-                    val shape = MaterialShapes.Cookie12Sided.toShape()
-                    Box(
-                        Modifier
-                            .size(lineHeight)
-                            .clip(shape)
-                            .background(Theme.primary)
-                            .combinedRippleClick(
-                                onHold,
-                                onClick != null && onHold != null
-                            ) {
-                                onClick?.invoke()
-                            }
-                    ) {
-                        Icon(icon, "New", Modifier.fillMaxSize(), Theme.onPrimary)
-                    }
-                }
-            }
-        }
-    }
-}
 object ToggleButton {
     val ICONSIZE = 30.dp
     val BUTTONPADDING = 10.dp
@@ -373,9 +262,7 @@ object ToggleButton {
             Modifier
                 .clip(RoundedCornerShape((progress * (50 - NONSELECTEDROUNDINGPERCENTAGE) + NONSELECTEDROUNDINGPERCENTAGE).roundToInt()))
                 .background(colors)
-                .rippleClick{
-                    toggle(!active)
-                }
+                .rippleClick{ toggle(!active) }
                 .padding(BUTTONPADDING)
         ) {
             content()

@@ -65,6 +65,7 @@ dependencies {
     implementation(project(":socialgraph"))
     implementation(project(":alarm"))
     implementation(project(":transactions"))
+    implementation(project(":vsc"))
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.maps.compose.ndk27)

@@ -67,10 +67,7 @@ import com.myxoz.life.ui.AlarmUI
 import com.myxoz.life.ui.ModifyLocation
 import com.myxoz.life.ui.alarm.screens.AlarmScreen
 import com.myxoz.life.ui.alarm.screens.AlarmSoundSettings
-import com.myxoz.life.ui.feed.commits.FullScreenCommit
 import com.myxoz.life.ui.feed.commits.FullScreenCommitViewModel
-import com.myxoz.life.ui.feed.commits.FullScreenRepo
-import com.myxoz.life.ui.feed.commits.FullScreenRepoViewModel
 import com.myxoz.life.ui.feed.commits.FullScreenRepos
 import com.myxoz.life.ui.map.MapBoxMap
 import com.myxoz.life.ui.options.AISettings
@@ -95,11 +92,17 @@ import com.myxoz.life.ui.todo.TodoViewModel
 import com.myxoz.life.ui.wrapped.LifeWrappedScreen
 import com.myxoz.life.utils.rememberTextSelectionColors
 import com.myxoz.life.utils.systemColorScheme
+import com.myxoz.life.vsc.commits.CommitViewModel
+import com.myxoz.life.vsc.commits.FullScreenCommit
+import com.myxoz.life.vsc.repos.FullScreenRepos
+import com.myxoz.life.vsc.singlerepo.FullScreenRepo
+import com.myxoz.life.vsc.singlerepo.RepoViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
     private val lifeApplication by lazy { application as MainApplication }
@@ -256,7 +259,7 @@ class MainActivity : ComponentActivity() {
                         AlarmSoundSettings(activityScopedState.alarmRepo)
                     }
 
-                    // Transaction
+                    // Transaction-Feature
                     composable<NavPath.Transactions.Feed> {
                         TransactionFeed(activityScopedState.transactionFeedApplicationState)
                     }
@@ -278,32 +281,32 @@ class MainActivity : ComponentActivity() {
                         MyCard(activityScopedState.largeDataCache, activityScopedState.myCardApplicationState)
                     }
 
-                        //  ---------- Pick -> ExistingLocation ----------
-                        composable(NavPath.Pick.LOCATION) {
-                            PickExistingLocation(activityScopedState.crossRepoSuper)
+                    // VSC-Feature (Version Control, Git, GitHub)
+                    composable<NavPath.Menu.Repos.AllRepos> {
+                        FullScreenRepos(activityScopedState.allReposApplicationState)
+                    }
+                    composable<NavPath.Menu.Repos.Repo> {
+                        val route = it.toRoute<NavPath.Menu.Repos.Repo>()
+                        val repoViewModel = viewModel {
+                            RepoViewModel(dbInterface.commitsInterface, route.name)
                         }
+                        FullScreenRepo(repoViewModel)
+                    }
+                    composable<NavPath.Menu.Repos.Commit> {
+                        val route = it.toRoute<NavPath.Menu.Repos.Commit>()
+                        val commitViewModel = viewModel {
+                            CommitViewModel(dbInterface.commitsInterface, route.sha)
+                        }
+                        FullScreenCommit(commitViewModel)
+                    }
 
-                        //  ---------- FEED -> Location ----------
-                        composable(NavPath.MODIFY_LOCATION) {
-                            ModifyLocation(locationEditingViewModel)
-                        }
 
-                        //  ---------- FEED -> DAY_OVERVIEW ----------
-                        composable(NavPath.DAY_OVERVIEW.asTemplate, NavPath.DAY_OVERVIEW.asLongArg()) {
-                            val overviewModel: DayOverviewViewModel = viewModel(factory = screenScopedViewModelFactory)
-                            DayOverviewComposable(overviewModel)
-                        }
-                        composable(NavPath.DayOverview.TRANSACTIONS.asTemplate, NavPath.DayOverview.TRANSACTIONS.asLongArg()) {
-                            val overviewTransactitonModel: DayOverviewTransactionModel = viewModel(factory = screenScopedViewModelFactory)
-                            TransactionList(overviewTransactitonModel)
-                        }
-
+                    composable(NavPath.Menu.SOCIAL_GRAPH) {
+                        SocialGraph(activityScopedState.socialGraphRepo)
+                    }
                     //  ---------- Menu ----------
                     composable(NavPath.MENU) {
                         MenuComposable()
-                    }
-                    composable(NavPath.Menu.SOCIAL_GRAPH) {
-                        SocialGraph(activityScopedState.socialGraphRepo)
                     }
                     composable(NavPath.Menu.BIRTHDAY_QUIZ) {
                         BirthdayGuesser(activityScopedState.birthdayQuizRepo)
@@ -334,25 +337,6 @@ class MainActivity : ComponentActivity() {
                             FullScreenTodo(todoViewModel)
                         }
 
-                        //  ---------- Menu -> REPOS ----------
-                        composable(NavPath.Menu.REPOS) {
-                            FullScreenRepos(dbInterface.commitsInterface)
-                        }
-                        composable(
-                            NavPath.Menu.Repos.COMMIT.asTemplate,
-                            NavPath.Menu.Repos.COMMIT.asStringArg()
-                        ) {
-                            val viewModel: FullScreenCommitViewModel = viewModel(factory = screenScopedViewModelFactory)
-                            FullScreenCommit(viewModel)
-                        }
-                        composable(
-                            NavPath.Menu.Repos.REPO.asTemplate,
-                            arguments = NavPath.Menu.Repos.REPO.asStringArg()
-                        ) {
-                            val viewModel: FullScreenRepoViewModel = viewModel(factory = screenScopedViewModelFactory)
-                            FullScreenRepo(viewModel)
-                        }
-
                         //  ---------- Menu -> Contacts ----------
                         composable(NavPath.Menu.CONTACTS) {
                             Contacts(activityScopedState.contactsRepo)
@@ -367,14 +351,6 @@ class MainActivity : ComponentActivity() {
                         composable(NavPath.Menu.Contacts.DEBT_DISPLAY.asTemplate, NavPath.Menu.Contacts.DEBT_DISPLAY.asLongArg()) {
                             val personalDebtViewModel = viewModel<PersonalDebtViewModel>(factory = screenScopedViewModelFactory)
                             FullScreenDebt(personalDebtViewModel)
-                        }
-
-                        //  ---------- Menu -> Alarm ----------
-                        composable(NavPath.Menu.ALARM) {
-                            AlarmUI.AlarmScreen(activityScopedState.alarmRepo)
-                        }
-                        composable(NavPath.Menu.Alarm.ALARM_SOUND_SETTINGS) {
-                            AlarmUI.AlarmSoundSettings(activityScopedState.alarmRepo)
                         }
 
                         //  ---------- Menu -> Streak ----------
@@ -426,7 +402,7 @@ class MainActivity : ComponentActivity() {
                         stashedRoute?.let {
                             navController.navigate(it)
                             stashedRoute = null
-                            delay(250)
+                            delay(250.milliseconds)
                             showHome = true
                         }
                     }

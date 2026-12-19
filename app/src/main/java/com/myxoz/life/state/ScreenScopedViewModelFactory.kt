@@ -9,7 +9,6 @@ import com.myxoz.life.state.activityscoped.AISettingsRepo
 import com.myxoz.life.state.activityscoped.BirthdayQuizRepo
 import com.myxoz.life.state.activityscoped.ContactsRepo
 import com.myxoz.life.state.activityscoped.StreakRepo
-import com.myxoz.life.state.screenscoped.CommitsViewModel
 import com.myxoz.life.state.screenscoped.LocationEditingViewModel
 import com.myxoz.life.state.screenscoped.ProfileInfoModel
 import com.myxoz.life.storage.interfaces.DatabaseInterface
@@ -79,8 +78,8 @@ class ScreenScopedViewModelFactory(
             modelClass.isAssignableFrom(TransactionOverviewViewModel::class.java) ->
                 TransactionOverviewViewModel(handle, dbInterfaces) as T
 
-            modelClass.isAssignableFrom(CommitsViewModel::class.java) ->
-                CommitsViewModel(dbInterfaces) as T
+            modelClass.isAssignableFrom(CommitViewModel::class.java) ->
+                CommitViewModel(dbInterfaces) as T
 
             else -> error("Unknown ViewModel: $modelClass")
         }

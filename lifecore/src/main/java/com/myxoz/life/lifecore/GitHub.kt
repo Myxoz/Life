@@ -1,4 +1,4 @@
-package com.myxoz.life
+package com.myxoz.life.lifecore
 
 import com.myxoz.life.storage.api.helper.CommitModification
 import com.myxoz.life.storage.api.syncables.CommitSyncable

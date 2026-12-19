@@ -14,6 +14,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+// TODO Needs reworking
 class CommitsInterface internal constructor(
     private val readCommitsDao: ReadCommitsDao,
     appScope: CoroutineScope
@@ -41,8 +42,6 @@ class CommitsInterface internal constructor(
                 .map { entity -> entity.fromEntity() }
         }
     ) { _, new ->
-        // We do not expect a GitHub sha to double, else they would have
-        // a big problem and the app would just need to be restarted
         if (!_repos.hasCached(new.toRepoKey())) { // We got a commit for a brand-new repo
             _repos.overwrite(new.toRepoKey(), new) // Make this commit represent the repo
         } else {
@@ -59,9 +58,6 @@ class CommitsInterface internal constructor(
     internal fun updateCommit(commitSyncable: CommitSyncable) {
         _commits.overwrite(commitSyncable.commitSha, commitSyncable)
     }
-
-    // val entity = db.getBySha(sha) ?: throw Error("Tried to get unknown commit. This is usupported. Check where you have the sha from.")
-    // return from(entity)
 
     fun getCommit(sha: String) = _commits.flowFor(sha)
     init {

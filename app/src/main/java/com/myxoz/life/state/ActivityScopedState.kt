@@ -24,6 +24,7 @@ import com.myxoz.life.transactions.feed.TransactionFeedApplicationState
 import com.myxoz.life.transactions.mycard.MyCardApplicationState
 import com.myxoz.life.ui.map.MapRepo
 import com.myxoz.life.ui.wrapped.WrappedActivityViewModel
+import com.myxoz.life.vsc.repos.AllReposApplicationState
 
 class ActivityScopedState(
     dbInterface: DatabaseInterface,
@@ -79,6 +80,9 @@ class ActivityScopedState(
                 settings
             )
         }
+        initializer<AllReposApplicationState> {
+            AllReposApplicationState(dbInterface.commitsInterface)
+        }
     }
     val largeDataCache = LargeDataCache()
     val wrappedActivityViewModel: WrappedActivityViewModel by activity.viewModels { factory }
@@ -87,6 +91,7 @@ class ActivityScopedState(
     val alarmRepo: AlarmApplicationState by activity.viewModels { factory }
     val transactionFeedApplicationState: TransactionFeedApplicationState by activity.viewModels { factory }
     val myCardApplicationState: MyCardApplicationState by activity.viewModels { factory }
+    val allReposApplicationState: AllReposApplicationState by activity.viewModels { factory }
     val socialGraphRepo = SocialGraphRepo(dbInterface.peopleInterface, dbInterface.aggregators.peopleEventAggregator, dbInterface.calendarInterface)
     val birthdayQuizRepo = BirthdayQuizRepo(dbInterface)
     val contactsRepo = ContactsRepo(dbInterface)

@@ -21,11 +21,6 @@ sealed interface NavPath {
     @Serializable
     data object AdvancedSearch: NavPath
 
-    object Pick {
-        @Serializable
-        data object Location: NavPath
-    }
-
     @Serializable
     sealed interface FullDay: NavPath {
         val dateElseToday: LocalDate?
