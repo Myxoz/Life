@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.quiz
+package com.myxoz.life.quiz
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,38 +42,37 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.ui.setMaxTabletWidth
+import com.myxoz.life.lifeui.modifiers.matchInstrinsicHeight
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.toDp
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.matchInstrinsicHeight
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.toDp
-import com.myxoz.life.utils.windowPadding
-import com.myxoz.life.state.activityscoped.BirthdayQuizRepo
+import com.myxoz.life.presentation.R
 import kotlinx.coroutines.flow.drop
 
-const val animationSpeed = 700
+private const val animationSpeed = 700
 @Composable
-fun BirthdayGuesser(birthdayQuizRepo: BirthdayQuizRepo) {
+fun BirthdayGuesser(birthdayQuizApplicationState: BirthdayQuizApplicationState) {
     Box(
         Modifier
             .fillMaxSize()
             .padding(windowPadding),
         contentAlignment = Alignment.Center
     ){
-        var questionOne: BirthdayQuiz? by remember { mutableStateOf(birthdayQuizRepo.cachedValue) }
+        var questionOne: BirthdayQuiz? by remember { mutableStateOf(birthdayQuizApplicationState.cachedValue) }
         var questionTwo: BirthdayQuiz? by remember { mutableStateOf(null) }
         var useOne by remember { mutableStateOf(true) }
         LaunchedEffect(Unit) {
-            if(birthdayQuizRepo.cachedValue != null) {
-                birthdayQuizRepo.questionFlow.drop(1)
+            if(birthdayQuizApplicationState.cachedValue != null) {
+                birthdayQuizApplicationState.questionFlow.drop(1)
             } else {
-                birthdayQuizRepo.questionFlow
+                birthdayQuizApplicationState.questionFlow
             }.collect {
                 useOne = !useOne
-                birthdayQuizRepo.cachedValue = it
+                birthdayQuizApplicationState.cachedValue = it
                 if(useOne)
                     questionOne = it
                 else
@@ -97,7 +96,7 @@ fun BirthdayGuesser(birthdayQuizRepo: BirthdayQuizRepo) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ){
-                    val streak by birthdayQuizRepo.currentStreak.collectAsState()
+                    val streak by birthdayQuizApplicationState.currentStreak.collectAsState()
                     Text(streak.toString(), style = TypoStyle(Theme.primary, FontSize.MEDIUM))
                     Image(
                         painterResource(R.drawable.streak_flame),
@@ -117,7 +116,7 @@ fun BirthdayGuesser(birthdayQuizRepo: BirthdayQuizRepo) {
                     exit = slideOutHorizontally { -it } + fadeOut()
                 ) {
                     ReponseBlock(questionOne?:return@AnimatedVisibility) {
-                        birthdayQuizRepo.answered(it)
+                        birthdayQuizApplicationState.answered(it)
                     }
                 }
                 androidx.compose.animation.AnimatedVisibility(
@@ -127,7 +126,7 @@ fun BirthdayGuesser(birthdayQuizRepo: BirthdayQuizRepo) {
                     exit = slideOutHorizontally { -it } + fadeOut()
                 ) {
                     ReponseBlock(questionTwo?:return@AnimatedVisibility) {
-                        birthdayQuizRepo.answered(it)
+                        birthdayQuizApplicationState.answered(it)
                     }
                 }
             }

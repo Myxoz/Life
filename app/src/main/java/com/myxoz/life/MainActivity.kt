@@ -56,6 +56,7 @@ import com.myxoz.life.lifeui.navresultregistry.NavResultRegistry
 import com.myxoz.life.lifeui.providers.LocalColors
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.quiz.BirthdayGuesser
 import com.myxoz.life.state.ActivityScopedState
 import com.myxoz.life.state.ScreenScopedViewModelFactory
 import com.myxoz.life.state.screenscoped.ProfileInfoModel
@@ -76,7 +77,6 @@ import com.myxoz.life.ui.person.Contacts
 import com.myxoz.life.ui.person.FullScreenDebt
 import com.myxoz.life.ui.person.PersonalDebtViewModel
 import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
-import com.myxoz.life.ui.quiz.BirthdayGuesser
 import com.myxoz.life.ui.streaks.EditStreaksScreen
 import com.myxoz.life.ui.streaks.StreakFullScreen
 import com.myxoz.life.ui.streaks.StreaksScreen
@@ -293,16 +293,18 @@ class MainActivity : ComponentActivity() {
                         FullScreenCommit(commitViewModel)
                     }
 
-
+                    // SocialGraph-Feature
                     composable<NavPath.Menu.SocialGraph> {
                         SocialGraph(activityScopedState.socialGraphApplicationState)
                     }
+
+                    composable<NavPath.Menu.BirthdayQuiz>{
+                        BirthdayGuesser(activityScopedState.birthdayQuizApplicationState)
+                    }
+
                     //  ---------- Menu ----------
                     composable(NavPath.MENU) {
                         MenuComposable()
-                    }
-                    composable(NavPath.Menu.BIRTHDAY_QUIZ) {
-                        BirthdayGuesser(activityScopedState.birthdayQuizRepo)
                     }
                     composable(NavPath.Menu.LIFE_WRAPPED) {
                         LifeWrappedScreen(activityScopedState.wrappedActivityViewModel)

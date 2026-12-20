@@ -1,15 +1,15 @@
-package com.myxoz.life.ui.quiz
+package com.myxoz.life.quiz
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import com.myxoz.life.api.syncables.PersonSyncable
-import com.myxoz.life.utils.getAge
+import com.myxoz.life.storage.api.syncables.PersonSyncable
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
-sealed class BirthdayQuiz {
+internal sealed class BirthdayQuiz {
     abstract fun getQuestion(): AnnotatedString
     abstract fun answerList(): List<Boolean>
     abstract fun answerStrings(): List<String>
@@ -23,7 +23,7 @@ sealed class BirthdayQuiz {
         }
 
         override fun answerList(): List<Boolean> = answers.map { answer ->
-            val date = LocalDate.ofEpochDay(question.birthday  ?: return@map false  /* This should never happen */)
+            val date = question.birthday  ?: return@map false  /* This should never happen */
             date.monthValue == answer.month && date.dayOfMonth == answer.date
         }
 
@@ -38,7 +38,7 @@ sealed class BirthdayQuiz {
             append(" Geburtstag?")
         }
         override fun answerList(): List<Boolean> = answers.map { answer ->
-            val date = LocalDate.ofEpochDay(question.birthday ?: return@map false /* This should never happen */)
+            val date = question.birthday ?: return@map false /* This should never happen */
             date.monthValue == answer.month
         }
         override fun answerStrings(): List<String> = answers.map { it.toDisplay() }
@@ -52,8 +52,8 @@ sealed class BirthdayQuiz {
             append("?")
         }
         override fun answerList(): List<Boolean> = answers.map { answer ->
-            val birth = LocalDate.ofEpochDay(question.birthday ?: return@map false /* This should never happen */)
-            answer.age == LocalDate.now().getAge(birth)
+            val birth = question.birthday ?: return@map false /* This should never happen */
+            answer.age == (ChronoUnit.YEARS.between(birth, LocalDate.now())).toInt()
         }
         override fun answerStrings(): List<String> = answers.map { it.toDisplay() }
     }
@@ -67,7 +67,7 @@ sealed class BirthdayQuiz {
             append(" Geburtstag?")
         }
         override fun answerList(): List<Boolean> = answers.map { answer ->
-            val date = LocalDate.ofEpochDay(answer.birthday ?: return@map false /* This should never happen */)
+            val date = answer.birthday ?: return@map false /* This should never happen */
             date.monthValue == question.month && date.dayOfMonth == question.date
         }
         override fun answerStrings(): List<String> = answers.map { it.name }
@@ -89,7 +89,7 @@ sealed class BirthdayQuiz {
     }
     companion object {
         val months: Array<String> = arrayOf("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
-        private fun AnnotatedString.Builder.marked(){
+        private fun AnnotatedString.Builder.marked() {
             pushStyle(SpanStyle(fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline))
         }
     }
