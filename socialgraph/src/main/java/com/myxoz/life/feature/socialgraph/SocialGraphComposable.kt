@@ -4,28 +4,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import com.myxoz.life.LocalScreens
-import com.myxoz.life.feature.socialgraph.SocialGraphButtons
-import kotlinx.coroutines.launch
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import kotlin.time.Duration.Companion.days
 
 @Composable
-fun SocialGraph(socialGraphRepo: SocialGraphRepo){
+fun SocialGraph(socialGraphApplicationState: SocialGraphApplicationState){
     LaunchedEffect(Unit) {
-        socialGraphRepo.keepNodesUpdated()
+        socialGraphApplicationState.keepNodesUpdated()
     }
-    val screens = LocalScreens.current
-    val coroutineScope = rememberCoroutineScope()
+    val nav = LocalNavigation.current
     Box(Modifier.fillMaxSize()) {
-        SocialGraphGraph(socialGraphRepo.socialGraph, {
-            socialGraphRepo.allPeopleForIds(it)
-        }) { personId ->
-            coroutineScope.launch {
-                screens.setProfileInfoChartScale(socialGraphRepo.controlPanel.chartScale)
-                screens.openPersonDetails(personId)
-            }
+        SocialGraphGraph(
+            socialGraphApplicationState.socialGraph,
+            { socialGraphApplicationState.allPeopleForIds(it) }
+        ) { personId ->
+            nav.navigate(NavPath.Menu.Contacts.SpecificPerson.FullScreen(
+                personId,
+                socialGraphApplicationState.controlPanel.chartScale.days?.days)
+            )
         }
-        SocialGraphButtons(socialGraphRepo)
+        SocialGraphButtons(socialGraphApplicationState)
     }
 }

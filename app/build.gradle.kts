@@ -66,6 +66,7 @@ dependencies {
     implementation(project(":alarm"))
     implementation(project(":transactions"))
     implementation(project(":vsc"))
+    implementation(project(":quiz"))
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.maps.compose.ndk27)

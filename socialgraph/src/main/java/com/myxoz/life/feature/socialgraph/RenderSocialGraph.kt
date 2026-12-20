@@ -31,7 +31,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun SocialGraphGraph(socialGraph: RenderableSocialGraph, requestPeopleNames: (List<Long>) -> Flow<List<PersonSyncable>>, openPerson: (Long) -> Unit) {
+internal fun SocialGraphGraph(
+    socialGraph: RenderableSocialGraph,
+    requestPeopleNames: (Set<Long>) -> Flow<List<PersonSyncable>>,
+    openPerson: (Long) -> Unit
+) {
     LaunchedEffect(1) {
         while (true) {
             // Wait for the next frame (vsync)
@@ -41,7 +45,7 @@ internal fun SocialGraphGraph(socialGraph: RenderableSocialGraph, requestPeopleN
         }
     }
     val peopleMap: Map<Long, String> by produceState(emptyMap(), socialGraph.allPeople) {
-        requestPeopleNames(socialGraph.allPeople.toList()).collect { personList ->
+        requestPeopleNames(socialGraph.allPeople).collect { personList ->
             value = personList
                 .associateBy { it.id }
                 .mapValues { (_, value) -> value.name }

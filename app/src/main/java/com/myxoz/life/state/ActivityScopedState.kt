@@ -8,7 +8,7 @@ import com.myxoz.life.SyncEngine
 import com.myxoz.life.alarm.AlarmApplicationState
 import com.myxoz.life.calendar.CalendarSuper
 import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
-import com.myxoz.life.feature.socialgraph.SocialGraphRepo
+import com.myxoz.life.feature.socialgraph.SocialGraphApplicationState
 import com.myxoz.life.lifecore.android.AlarmScheduler
 import com.myxoz.life.lifecore.android.ScreenTimeCollector
 import com.myxoz.life.lifecore.ldc.LargeDataCache
@@ -83,6 +83,13 @@ class ActivityScopedState(
         initializer<AllReposApplicationState> {
             AllReposApplicationState(dbInterface.commitsInterface)
         }
+        initializer<SocialGraphApplicationState> {
+            SocialGraphApplicationState(
+                dbInterface.peopleInterface,
+                dbInterface.calendarInterface,
+                dbInterface.aggregators.socialGraphAggregator
+            )
+        }
     }
     val largeDataCache = LargeDataCache()
     val wrappedActivityViewModel: WrappedActivityViewModel by activity.viewModels { factory }
@@ -92,7 +99,7 @@ class ActivityScopedState(
     val transactionFeedApplicationState: TransactionFeedApplicationState by activity.viewModels { factory }
     val myCardApplicationState: MyCardApplicationState by activity.viewModels { factory }
     val allReposApplicationState: AllReposApplicationState by activity.viewModels { factory }
-    val socialGraphRepo = SocialGraphRepo(dbInterface.peopleInterface, dbInterface.aggregators.peopleEventAggregator, dbInterface.calendarInterface)
+    val socialGraphApplicationState: SocialGraphApplicationState by activity.viewModels { factory }
     val birthdayQuizRepo = BirthdayQuizRepo(dbInterface)
     val contactsRepo = ContactsRepo(dbInterface)
     val aiSettingsRepo = AISettingsRepo(dbInterface)

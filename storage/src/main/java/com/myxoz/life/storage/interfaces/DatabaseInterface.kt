@@ -13,6 +13,7 @@ import com.myxoz.life.storage.interfaces.aggregator.Aggregators
 import com.myxoz.life.storage.interfaces.aggregator.AlarmAggregator
 import com.myxoz.life.storage.interfaces.aggregator.LifeReschedulingAggregator
 import com.myxoz.life.storage.interfaces.aggregator.PeopleEventAggregator
+import com.myxoz.life.storage.interfaces.aggregator.SocialGraphAggregator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -144,11 +145,13 @@ class DatabaseInterface internal constructor(
                 locationInterface,
                 peopleInterface
             )
-            val alarmScheduler = AlarmAggregator(keyValueStore)
+            val alarmAggregator = AlarmAggregator(keyValueStore)
+            val socialGraphAggregator = SocialGraphAggregator(readSyncableDaos.eventDetailsDao)
             val aggregators = Aggregators(
                 peopleEventAggregator,
                 lifeReschedulingAggregator,
-                alarmScheduler
+                alarmAggregator,
+                socialGraphAggregator
             )
             val api = API(
                 hooks,

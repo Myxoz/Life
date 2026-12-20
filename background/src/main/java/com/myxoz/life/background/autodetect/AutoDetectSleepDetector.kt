@@ -4,9 +4,9 @@ import android.Manifest
 import androidx.annotation.RequiresPermission
 import com.myxoz.life.core.roundToNearest15Min
 import com.myxoz.life.core.toInstant
-import com.myxoz.life.lifecore.android.ScreenTimeCollector
 import com.myxoz.life.storage.events.SleepEvent
 import com.myxoz.life.storage.events.additionals.EventTime
+import java.time.Instant
 import java.time.ZoneId
 
 internal object AutoDetectSleepDetector {
@@ -14,7 +14,7 @@ internal object AutoDetectSleepDetector {
     @RequiresPermission(Manifest.permission.PACKAGE_USAGE_STATS)
     fun getSessions(helper: AutoDetect.AutoDetectHelper): List<SleepEvent> {
         val after = helper.getLastTimestamp(SPK)
-        val sessions = ScreenTimeCollector.getRawSessions(helper.context, after?.toEpochMilli() ?: 0L, System.currentTimeMillis())
+        val sessions = helper.screenTimeCollector.getRawSessions(after ?: Instant.EPOCH, Instant.now())
         if(sessions.isEmpty()) return listOf()
         var lastTimestamp = sessions.first().end
         val resultList = mutableListOf<SleepEvent>()

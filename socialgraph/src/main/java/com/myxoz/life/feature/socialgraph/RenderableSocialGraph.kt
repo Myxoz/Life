@@ -46,7 +46,7 @@ class RenderableSocialGraph {
     val totalWeight by derivedStateOf { graph.totalWeight() }
     private val allNodes = mutableStateMapOf<Long, NodeState>()
     val renderedNodes by derivedStateOf {
-        allNodes.filterKeys(Set::contains)
+        allNodes.filterKeys(allPeople::contains)
     }
     val edges by derivedStateOf {
         graph.edges
@@ -109,7 +109,7 @@ class RenderableSocialGraph {
 
             if (dist > 0) {
                 // Hooke's Law: Force proportional to displacement from resting length
-                val weightRatio = weight.toFloat() / totalWeight
+                val weightRatio = (weight / totalWeight).toFloat()
                 val displacement = dist - SPRING_LENGTH
                 val force = displacement * SPRING_STIFFNESS * weightRatio
                 val fx = (dx / dist) * force

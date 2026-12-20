@@ -2,6 +2,7 @@ package com.myxoz.life.background.autodetect
 
 import android.annotation.SuppressLint
 import android.content.Context
+import com.myxoz.life.lifecore.android.ScreenTimeCollector
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.lifecore.settings.Feature
 import com.myxoz.life.storage.AutoDetectLocalEvent
@@ -41,6 +42,7 @@ object AutoDetect {
         val context: Context,
         val allPeople: List<PersonSyncable>,
     ) {
+        val screenTimeCollector = ScreenTimeCollector(context)
         fun getLastTimestamp(detectable: AutoDetectables) =
             prefs.get(detectable.stored.key)
         fun putLastTimestamp(detectable: AutoDetectables, ts: Instant) =

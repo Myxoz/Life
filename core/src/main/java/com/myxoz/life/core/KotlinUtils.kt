@@ -1,4 +1,4 @@
-package com.myxoz.life.utils
+package com.myxoz.life.core
 
 inline fun <reified T: Enum<T>> T.nextOrFirst(): T {
     val values = enumValues<T>()

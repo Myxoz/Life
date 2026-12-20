@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.IntOffset
 import com.myxoz.life.lifeui.time.updatingToday
 import java.time.LocalDate
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
 
 
 class SocialGraphPanel {
@@ -45,19 +44,17 @@ class SocialGraphPanel {
     }
 
     var addMyself by mutableStateOf(false)
-    enum class SocialGraphScale(val displayName: String, val duration: Duration) {
-        ALL("All", Duration.INFINITE),
-        YEAR("365d", 365.days),
-        QUATER("90d",90.days),
-        MONTH("30d",30.days),
-        WEEK("1w",7.days);
-        fun days(): Long? = if(this.duration != Duration.INFINITE) duration.inWholeDays else null
-        fun millis(): Long? = if(this.duration != Duration.INFINITE) duration.inWholeMilliseconds else null
+    enum class SocialGraphScale(val displayName: String, val days: Long?) {
+        ALL("All", null),
+        YEAR("365d", 365),
+        QUATER("90d", 90),
+        MONTH("30d", 303),
+        WEEK("1w", 7);
         companion object {
-            private val ascendingEntries = entries.sortedBy(SocialGraphScale::duration)
+            private val ascendingEntries = entries.sortedBy{ it.days ?: Long.MAX_VALUE }
             fun minIncluding(duration: Duration): SocialGraphScale =
                 ascendingEntries
-                    .firstOrNull { it.duration >= duration }
+                    .firstOrNull { it.days == null || it.days >= duration.inWholeDays }
                     ?: ALL
         }
     }

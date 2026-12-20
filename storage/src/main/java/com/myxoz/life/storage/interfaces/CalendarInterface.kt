@@ -47,8 +47,8 @@ class CalendarInterface internal constructor(
 ) {
     val firstEventTimestamp = MutableStateFlow<Instant?>(null)
     val firstEventTimesampHook = object : CalendarHook {
-        override fun eventUpdated(old: SyncedEvent?, new: SyncedEvent) {
-            if(old != null && old.raw.eventTime.start == firstEventTimestamp.value) {
+        override fun eventUpdated(old: SyncedEvent, new: SyncedEvent) {
+            if(old.raw.eventTime.start == firstEventTimestamp.value) {
                 updateFirstEventTS()
             }
         }
@@ -201,8 +201,9 @@ class CalendarInterface internal constructor(
         )
 
     fun eventsForWeek(week: UnixWeek) = _cachedEvents.flowByRange(week.toRange())
+
     interface CalendarHook{
-        fun eventUpdated(old: SyncedEvent?, new: SyncedEvent)
+        fun eventUpdated(old: SyncedEvent, new: SyncedEvent)
         fun eventRemoved(old: SyncedEvent)
         fun eventAdded(new: SyncedEvent)
     }

@@ -3,9 +3,7 @@ package com.myxoz.life.ui
 import android.annotation.SuppressLint
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -16,9 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -32,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -42,12 +37,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import com.myxoz.life.lifeui.modifiers.rippleClick
-import com.myxoz.life.lifeui.providers.Theme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.pow
-import kotlin.math.roundToInt
 
 class ThreeStateBottomSheetState(
     val initialState: SheetValue,
@@ -236,36 +229,3 @@ fun MeasuredSheetContent(
 }
 
 
-object ToggleButton {
-    val ICONSIZE = 30.dp
-    val BUTTONPADDING = 10.dp
-    val ICONBUTTONSIZE = BUTTONPADDING * 2 + ICONSIZE
-    const val NONSELECTEDROUNDINGPERCENTAGE = 30
-    @Composable
-    fun WithIcon(active: Boolean, icon: Painter, onClick: (Boolean) -> Unit){
-        WithContent(active, onClick) {
-            Icon(
-                icon,
-                null,
-                Modifier
-                    .size(ICONSIZE)
-                ,
-                tint = Theme.onPrimaryContainer
-            )
-        }
-    }
-    @Composable
-    fun WithContent(active: Boolean, toggle: (Boolean) -> Unit, content: @Composable ()->Unit){
-        val progress by animateFloatAsState(if(active) 1f else 0f) // , tween(easing = LinearEasing)
-        val colors by animateColorAsState(if(active) Theme.primaryContainer else Theme.surfaceContainerHighest)
-        Box(
-            Modifier
-                .clip(RoundedCornerShape((progress * (50 - NONSELECTEDROUNDINGPERCENTAGE) + NONSELECTEDROUNDINGPERCENTAGE).roundToInt()))
-                .background(colors)
-                .rippleClick{ toggle(!active) }
-                .padding(BUTTONPADDING)
-        ) {
-            content()
-        }
-    }
-}

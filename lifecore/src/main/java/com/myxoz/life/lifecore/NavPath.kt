@@ -7,6 +7,7 @@ import com.myxoz.life.storage.interfaces.BankingDisplayEntityKey
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.time.LocalDate
+import kotlin.time.Duration
 
 @Serializable
 sealed interface NavPath {
@@ -61,7 +62,7 @@ sealed interface NavPath {
             sealed interface SpecificPerson: NavPath {
                 val personId: Long
                 @Serializable
-                class FullScreen(override val personId: Long): SpecificPerson
+                class FullScreen(override val personId: Long, val initialChartCoverage: Duration? = null): SpecificPerson
                 @Serializable
                 class DebtFeed(override val personId: Long): SpecificPerson
             }

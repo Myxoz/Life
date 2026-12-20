@@ -1,6 +1,7 @@
 package com.myxoz.life.feature.socialgraph
 
-import android.widget.ToggleButton
+import android.annotation.SuppressLint
+import android.graphics.Matrix
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -46,35 +46,32 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.toPath
-import com.myxoz.life.Theme
+import androidx.graphics.shapes.transformed
+import com.myxoz.life.core.minus
+import com.myxoz.life.core.nextOrFirst
+import com.myxoz.life.core.previousOrLast
+import com.myxoz.life.lifeui.components.ToggleButton
+import com.myxoz.life.lifeui.modifiers.combinedRippleClick
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
-import com.myxoz.life.ui.theme.FontSize
-import com.myxoz.life.ui.theme.TypoStyle
-import com.myxoz.life.utils.MaterialShapes
-import com.myxoz.life.utils.atEndAsMillis
-import com.myxoz.life.utils.atStartAsMillis
-import com.myxoz.life.utils.combinedRippleClick
-import com.myxoz.life.utils.def
-import com.myxoz.life.utils.formatToDate
-import com.myxoz.life.utils.nextOrFirst
-import com.myxoz.life.utils.previousOrLast
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.toDp
-import com.myxoz.life.utils.toLocalDate
-import com.myxoz.life.utils.toShape
-import com.myxoz.life.utils.transformed
-import com.myxoz.life.utils.updatingToday
+import com.myxoz.life.lifeui.shapes.MaterialShapes
+import com.myxoz.life.lifeui.shapes.toShape
+import com.myxoz.life.lifeui.theme.FontSize
+import com.myxoz.life.lifeui.theme.TypoStyle
+import com.myxoz.life.lifeui.time.updatingToday
+import com.myxoz.life.presentation.time.formatToDate
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.pow
-import kotlin.ranges.coerceAtMost
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
+internal fun BoxScope.SocialGraphButtons(socialGraphApplicationState: SocialGraphApplicationState) {
     Box(
         Modifier
             .align(Alignment.BottomCenter)
@@ -82,7 +79,7 @@ internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
             .padding(bottom = windowPadding.calculateBottomPadding())
         ,
     ) {
-        val panel = socialGraphRepo.controlPanel
+        val panel = socialGraphApplicationState.controlPanel
         val endDate by panel.endDate()
         val panelVisibilityProgress by animateFloatAsState(if(panel.isVisible) 1f else 0f, SocialGraphPanel.animation)
         LaunchedEffect(panel.isPlaying) {
@@ -104,7 +101,7 @@ internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
                     .border(panelVisibilityProgress.dp, Theme.outlineVariant, boxShape)
                     .padding(10.dp)
             ) {
-                val startDate: Long? by socialGraphRepo.earliestEventFlow.collectAsState()
+                val startDate by socialGraphApplicationState.earliestEventFlow.collectAsState()
                 val today by updatingToday()
                 val zone = ZoneId.systemDefault()
                 Box(
@@ -113,31 +110,25 @@ internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
                         .pointerInput(today, startDate) {
                             var startProgress = 0.0
                             var totalDrag = 0f
-                            val startMs = startDate?.toLocalDate(zone).def(today).atStartAsMillis(zone)
-                            val endMs = today.atEndAsMillis(zone)
-                            val range = endMs - startMs
+                            val start = startDate
+                            val end = today
+                            val range = end - start
                             if (range <= 0L) return@pointerInput
 
                             detectHorizontalDragGestures({
-                                val currentMs = panel.endDate(today).atEndAsMillis(zone)
-                                startProgress = (currentMs - startMs).toDouble() / range
+                                val currentDate = panel.endDate(today)
+                                startProgress = (currentDate - start).toDouble() / range
                                 totalDrag = 0f
                             }) { _, dragAmount ->
                                 totalDrag += dragAmount
                                 val progress = (startProgress + totalDrag / size.width.toDouble()).coerceIn(0.0, 1.0)
-                                val newMs = startMs + (progress * range).toLong()
-                                panel.setEndDate(newMs.toLocalDate(zone))
+                                val newDate = start.plusDays((progress * range).toLong())
+                                panel.setEndDate(newDate)
                             }
                         },
                     contentAlignment = Alignment.CenterStart
                 ) {
-                    val startDateBup = startDate
-                    val todayMs = today.atEndAsMillis(zone)
-                    val currentMs = panel.endDate(today).atEndAsMillis(zone)
-                    val dayProgress = if(startDateBup != null) {
-                        val startMs = startDateBup.toLocalDate(zone).atStartAsMillis(zone)
-                        (currentMs - startMs).toFloat() / (todayMs - startMs)
-                    } else 0f
+                    val dayProgress = (endDate - startDate).toFloat() / (today - startDate)
                     Row(
                         Modifier
                             .height(3.dp)
@@ -147,13 +138,12 @@ internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
                         verticalAlignment = Alignment.CenterVertically
                     ){
                         val durationWidthPercentage by animateFloatAsState(
-                            if(startDateBup != null) {
-                                val durationMs = panel.chartScale.millis()
-                                if(durationMs != null) {
-                                    val startMs = startDateBup.toLocalDate(zone).atStartAsMillis(zone)
-                                    durationMs.toFloat() / (todayMs - startMs)
+                            run {
+                                val durationDays = panel.chartScale.days
+                                if(durationDays != null) {
+                                    durationDays.toFloat() / (today - startDate)
                                 } else 1f
-                            } else 1f,
+                            },
                             SocialGraphPanel.animation
                         )
                         val firstBlockWidth = (dayProgress - durationWidthPercentage).coerceAtLeast(0f)
@@ -195,17 +185,16 @@ internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
                     verticalAlignment = Alignment.Top
                 ) {
                     val zone = ZoneId.systemDefault()
-                    val days = panel.chartScale.days()
-                    val startDate = (startDate?.toLocalDate(zone) ?: endDate).atStartAsMillis(zone)
-                    val timelineInMillis = (endDate.atStartAsMillis(zone) - startDate)
+                    val days = panel.chartScale.days
+                    val timelineInDays = today - startDate
                     val displayedStartDate by animateFloatAsState(
                         if(days == null) 0f else {
-                            val millis = (endDate.minusDays(days)).atStartAsMillis(zone).coerceAtLeast(startDate) - startDate
-                            millis.toFloat() / timelineInMillis
+                            val millis = endDate.minusDays(days).coerceAtLeast(startDate) - startDate
+                            millis.toFloat() / timelineInDays
                         },
                         SocialGraphPanel.animation
                     )
-                    val timelineStartDate = (startDate + (displayedStartDate * timelineInMillis)).toLong().toLocalDate(zone)
+                    val timelineStartDate = startDate.plusDays((displayedStartDate * timelineInDays).toLong())
                     Text(
                         timelineStartDate.formatToDate(),
                         Modifier.weight(1f),
@@ -213,7 +202,7 @@ internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
                     )
                     val animationProgress by animateFloatAsState(if(panel.isPlaying) 1f else 0f)
                     val morph = remember {
-                        val rotationMatrix = Matrix().apply { rotateZ(90f) }
+                        val rotationMatrix = Matrix().apply { setRotate(90f) }
                         Morph(
                             MaterialShapes.Triangle.transformed(rotationMatrix),
                             MaterialShapes.Bun.transformed(rotationMatrix),
@@ -307,13 +296,14 @@ internal fun BoxScope.SocialGraphButtons(socialGraphRepo: SocialGraphRepo) {
             ) {
                 val fontSize = FontSize.MEDIUM.size.toDp()
                 SocialGraphPanel.SocialGraphScale.entries.forEach { scale ->
-                    val multiplier = when(socialGraphRepo.controlPanel.chartScale) {
+                    val multiplier = when(socialGraphApplicationState.controlPanel.chartScale) {
                         scale -> 1f
                         scale.nextOrFirst(), scale.previousOrLast() -> 0.5f
                         else -> 0f
                     }
                     val alpha by animateFloatAsState(multiplier)
                     val offsetMult by animateFloatAsState((scale.ordinal - panel.chartScale.ordinal).toFloat())
+                    @SuppressLint("UseOfNonLambdaOffsetOverload")
                     Text(
                         scale.displayName,
                         Modifier

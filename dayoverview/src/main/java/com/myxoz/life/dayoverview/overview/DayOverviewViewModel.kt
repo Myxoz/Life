@@ -64,7 +64,7 @@ class DayOverviewViewModel(
     }.subscribeToColdFlow(viewModelScope, null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    internal val steps = combine(date, updatingTodayFlow()) { date, today ->
+    internal val steps = combine(date, updatingTodayFlow) { date, today ->
         date to today
     }.flatMapLatest { (date, today) ->
         when {
@@ -83,7 +83,7 @@ class DayOverviewViewModel(
 
     @SuppressLint("MissingPermission")
     @OptIn(ExperimentalCoroutinesApi::class)
-    internal val screenTime = combine(date, updatingTodayFlow()) { date, today ->
+    internal val screenTime = combine(date, updatingTodayFlow) { date, today ->
         date to today
     }.flatMapLatest { (date, today) ->
         when {

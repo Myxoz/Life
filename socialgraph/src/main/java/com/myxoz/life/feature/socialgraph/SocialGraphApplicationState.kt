@@ -2,23 +2,34 @@ package com.myxoz.life.feature.socialgraph
 
 import android.util.Log
 import androidx.compose.runtime.snapshotFlow
-import com.myxoz.life.core.atEndAsMillis
-import com.myxoz.life.lifeui.time.updatingTodayFlow
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.myxoz.life.core.atEndAsInstant
+import com.myxoz.life.core.toLocalDate
+import com.myxoz.life.lifecore.flows.subscribeToColdFlow
+import com.myxoz.life.lifecore.time.updatingTodayFlow
 import com.myxoz.life.storage.api.syncables.PersonSyncable
 import com.myxoz.life.storage.interfaces.CalendarInterface
 import com.myxoz.life.storage.interfaces.PeopleInterface
-import com.myxoz.life.storage.interfaces.aggregator.PeopleEventAggregator
+import com.myxoz.life.storage.interfaces.aggregator.SocialGraphAggregator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
-class SocialGraphRepo(
+class SocialGraphApplicationState(
     private val peopleInterface: PeopleInterface,
-    private val peopleEventAggregator: PeopleEventAggregator,
-    private val calendarInterface: CalendarInterface
-) {
+    calendarInterface: CalendarInterface,
+    socialGraphAggregator: SocialGraphAggregator
+): ViewModel() {
+    private val nodeGenerator = NodeGenerator(socialGraphAggregator)
+    val zone: ZoneId = ZoneId.systemDefault()
     val earliestEventFlow = calendarInterface.firstEventTimestamp
+        .map { it?.toLocalDate(zone) ?: LocalDate.now() }
+        .subscribeToColdFlow<LocalDate>(viewModelScope, LocalDate.now())
     val controlPanel = SocialGraphPanel()
     val socialGraph = RenderableSocialGraph()
     val socialGraphQueryFlow: Flow<SocialGraphQuery> =
@@ -32,7 +43,7 @@ class SocialGraphRepo(
             SocialGraphQuery(
                 addMyself,
                 scale,
-                controlPanel.endDate(today).atEndAsMillis(ZoneId.systemDefault())
+                controlPanel.endDate(today).atEndAsInstant(zone)
             )
         }
     fun updateSocialGraph(newSocialGraph: SocialGraph) {
@@ -40,11 +51,8 @@ class SocialGraphRepo(
     }
     suspend fun keepNodesUpdated(){
         socialGraphQueryFlow.collectLatest { query ->
-            Log.d(
-                "SocialGraph",
-                "Generating: scale=${query.chartScale}, endsAt=${query.endsAt}, addMyself=${query.addMyself}"
-            )
-            updateSocialGraph(repos.aggregators.peopleAggregator.generateNodes(query))
+            Log.d("SocialGraph", "Generating: $query")
+            updateSocialGraph(nodeGenerator.generateNodes(query))
         }
     }
 
@@ -53,6 +61,6 @@ class SocialGraphRepo(
     data class SocialGraphQuery(
         val addMyself: Boolean,
         val chartScale: SocialGraphPanel.SocialGraphScale,
-        val endsAt: Long
+        val endsAt: Instant
     )
 }

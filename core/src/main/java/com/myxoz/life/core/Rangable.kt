@@ -12,6 +12,6 @@ data class Rangable<T>(val from: T, val to: T, val between: Set<T>) {
                 .toSet()
         )
         fun UnixWeek.toRange() = start.rangableTo(end)
-        fun Rangable<LocalDate>.startAndEndInMs(zone: ZoneId) = from.atStartAsMillis(zone) to to.atEndAsMillis(zone)
+        fun Rangable<LocalDate>.startAndEndInMs(zone: ZoneId) = from.atStartAsInstant(zone).toEpochMilli() to from.atEndAsInstant(zone).toEpochMilli()
     }
 }

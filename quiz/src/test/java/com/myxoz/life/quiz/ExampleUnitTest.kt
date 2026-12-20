@@ -1,4 +1,4 @@
-package com.myxoz.life.core
+package com.myxoz.life.quiz
 
 import org.junit.Test
 

@@ -45,12 +45,12 @@ class LocalScreensProvider(
         }
     }
     fun openSocialGraphWithNodeSelected(personId: Long?, adjustDateRangeToInclude: Long?) {
-        activityScopedState.socialGraphRepo.socialGraph.setNodeSelection(personId)
+        activityScopedState.socialGraphApplicationState.socialGraph.setNodeSelection(personId)
         if(adjustDateRangeToInclude != null) {
-            val currentScale = activityScopedState.socialGraphRepo.controlPanel.chartScale
+            val currentScale = activityScopedState.socialGraphApplicationState.controlPanel.chartScale
             val minToInclude = SocialGraphPanel.SocialGraphScale.minIncluding((System.currentTimeMillis() - adjustDateRangeToInclude).milliseconds)
             val chosen = if(minToInclude.duration > currentScale.duration) minToInclude else currentScale
-            activityScopedState.socialGraphRepo.controlPanel.chartScale = chosen
+            activityScopedState.socialGraphApplicationState.controlPanel.chartScale = chosen
         }
         nav.navigate(NavPath.Menu.SOCIAL_GRAPH)
     }

@@ -1,7 +1,6 @@
 package com.myxoz.life.calendar.fullscreenevent
 
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -41,10 +40,10 @@ import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingS
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingTodo
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
-import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.components.ActionBar
 import com.myxoz.life.lifeui.components.LifeProgressIndicator
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontColor
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
@@ -142,7 +141,7 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min)
             ) { // We need this to keep the size up
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     displayContent is InspectedEventViewModel.FullDayRenderable.Editing,
                     Modifier.fillMaxSize(),
                     enter = fadeIn() + slideInHorizontally { it / 2 },
@@ -178,7 +177,7 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                         }
                     }
                 }
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     displayContent !is InspectedEventViewModel.FullDayRenderable.Editing,
                     Modifier.fillMaxSize(),
                     enter = fadeIn() + slideInHorizontally { it / 2 },

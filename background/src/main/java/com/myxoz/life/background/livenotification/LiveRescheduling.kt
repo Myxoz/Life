@@ -366,13 +366,13 @@ class LiveRescheduling(
     }
 
     override fun eventUpdated(
-        old: SyncedEvent?,
+        old: SyncedEvent,
         new: SyncedEvent
     ) {
         val cp = lifeReschedulingAggregator.observedEventIds.value
         val nextScheduledTs = lifeReschedulingAggregator.nextScheduledTimestamp.value.value ?: return
         if(
-            old?.id?.toString() in cp ||
+            old.id.toString() in cp ||
             new.id.toString() in cp ||
             new.raw.eventTime.start < nextScheduledTs
         ) launchRefresh()

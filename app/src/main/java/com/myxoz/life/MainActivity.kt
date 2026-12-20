@@ -63,12 +63,6 @@ import com.myxoz.life.transactions.overview.TransactionOverview
 import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
 import com.myxoz.life.transactions.feed.TransactionFeed
 import com.myxoz.life.transactions.mycard.MyCard
-import com.myxoz.life.ui.AlarmUI
-import com.myxoz.life.ui.ModifyLocation
-import com.myxoz.life.ui.alarm.screens.AlarmScreen
-import com.myxoz.life.ui.alarm.screens.AlarmSoundSettings
-import com.myxoz.life.ui.feed.commits.FullScreenCommitViewModel
-import com.myxoz.life.ui.feed.commits.FullScreenRepos
 import com.myxoz.life.ui.map.MapBoxMap
 import com.myxoz.life.ui.options.AISettings
 import com.myxoz.life.ui.options.DebugScreen
@@ -82,7 +76,6 @@ import com.myxoz.life.ui.person.Contacts
 import com.myxoz.life.ui.person.FullScreenDebt
 import com.myxoz.life.ui.person.PersonalDebtViewModel
 import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
-import com.myxoz.life.ui.pick.PickExistingLocation
 import com.myxoz.life.ui.quiz.BirthdayGuesser
 import com.myxoz.life.ui.streaks.EditStreaksScreen
 import com.myxoz.life.ui.streaks.StreakFullScreen
@@ -301,8 +294,8 @@ class MainActivity : ComponentActivity() {
                     }
 
 
-                    composable(NavPath.Menu.SOCIAL_GRAPH) {
-                        SocialGraph(activityScopedState.socialGraphRepo)
+                    composable<NavPath.Menu.SocialGraph> {
+                        SocialGraph(activityScopedState.socialGraphApplicationState)
                     }
                     //  ---------- Menu ----------
                     composable(NavPath.MENU) {
