@@ -129,7 +129,7 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                             }
                     }
                     is InspectedEventViewModel.FullDayRenderable.FullDayEvent -> {
-                        nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(stateContent.syncedEvent.id)), true)
+                        nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(stateContent.syncedEvent.id)))
                         fullScreenAggregator.edit(stateContent)
                     }
                     null -> { /* no-op, not yet loaded */ }

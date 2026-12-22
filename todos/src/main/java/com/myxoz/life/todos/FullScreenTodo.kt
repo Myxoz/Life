@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.todo
+package com.myxoz.life.todos
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -13,12 +13,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.LocalScreens
-import com.myxoz.life.Theme
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.fullscreenevent.EditDisplayable
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.windowPadding
 
 @Composable
 fun FullScreenTodo(todoViewModel: TodoViewModel){
@@ -32,13 +35,19 @@ fun FullScreenTodo(todoViewModel: TodoViewModel){
         val todo = rawTodo?.value ?: return@Column
         Text(todo.short, style = TypoStyle(Theme.primary, FontSize.MEDIUM))
         Text(todo.details.orEmpty(), style = TypoStyle(Theme.primary, FontSize.MEDIUM))
-        val screens = LocalScreens.current
+        val nav = LocalNavigation.current
         Box(
             Modifier
                 .background(Theme.primary, CircleShape)
                 .clip(CircleShape)
                 .rippleClick{
-                    screens.editSyncable(todo)
+                    nav.navigate(
+                        NavPath.FullScreenSyncable(
+                            FullScreenable.InitialEditing(
+                                EditDisplayable.Todo(todo.id)
+                            )
+                        )
+                    )
                 }
                 .padding(horizontal = 15.dp, vertical = 10.dp)
         ) {

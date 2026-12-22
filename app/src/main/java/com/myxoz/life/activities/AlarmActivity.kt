@@ -26,9 +26,9 @@ import com.myxoz.life.lifecore.navigation.LocalNavigationProvider
 import com.myxoz.life.lifecore.navigation.addNavigateToRouteExtra
 import com.myxoz.life.lifeui.providers.LocalColors
 import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.reusedcompose.systemColorScheme
 import com.myxoz.life.storage.DatabaseInterfacable
 import com.myxoz.life.storage.stored.AlarmSound
-import com.myxoz.life.utils.systemColorScheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import java.time.Instant
@@ -54,10 +54,7 @@ class AlarmActivity: ComponentActivity() {
 
         startAlarmSound(aggregator?.sound?.value?.value)
         val alarmNavigation = object: LocalNavigationProvider {
-            override fun navigate(
-                route: NavPath,
-                popUpToHome: Boolean
-            ) {
+            override fun navigate(route: NavPath) {
                 val intent = Intent(applicationContext, MainActivity::class.java)
                 intent.addNavigateToRouteExtra(route)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

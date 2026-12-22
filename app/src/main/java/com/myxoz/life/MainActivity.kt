@@ -56,14 +56,18 @@ import com.myxoz.life.lifeui.navresultregistry.NavResultRegistry
 import com.myxoz.life.lifeui.providers.LocalColors
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.rememberTextSelectionColors
+import com.myxoz.life.lifeui.reusedcompose.systemColorScheme
 import com.myxoz.life.quiz.BirthdayGuesser
 import com.myxoz.life.state.ActivityScopedState
 import com.myxoz.life.state.ScreenScopedViewModelFactory
 import com.myxoz.life.state.screenscoped.ProfileInfoModel
-import com.myxoz.life.transactions.overview.TransactionOverview
-import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
+import com.myxoz.life.todos.FullScreenTodo
+import com.myxoz.life.todos.TodoViewModel
 import com.myxoz.life.transactions.feed.TransactionFeed
 import com.myxoz.life.transactions.mycard.MyCard
+import com.myxoz.life.transactions.overview.TransactionOverview
+import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
 import com.myxoz.life.ui.map.MapBoxMap
 import com.myxoz.life.ui.options.AISettings
 import com.myxoz.life.ui.options.DebugScreen
@@ -83,8 +87,6 @@ import com.myxoz.life.ui.streaks.StreaksScreen
 import com.myxoz.life.ui.todo.FullScreenTodo
 import com.myxoz.life.ui.todo.TodoViewModel
 import com.myxoz.life.ui.wrapped.LifeWrappedScreen
-import com.myxoz.life.utils.rememberTextSelectionColors
-import com.myxoz.life.utils.systemColorScheme
 import com.myxoz.life.vsc.commits.CommitViewModel
 import com.myxoz.life.vsc.commits.FullScreenCommit
 import com.myxoz.life.vsc.repos.FullScreenRepos
@@ -300,6 +302,15 @@ class MainActivity : ComponentActivity() {
 
                     composable<NavPath.Menu.BirthdayQuiz>{
                         BirthdayGuesser(activityScopedState.birthdayQuizApplicationState)
+                    }
+
+                    // T0DO Feature
+                    composable<NavPath.Menu.Todo.SpecificTodo> {
+                        val route = it.toRoute<NavPath.Menu.Todo.SpecificTodo>()
+                        val todoViewModel = viewModel {
+                            TodoViewModel(dbInterface.todoInterface, route.id)
+                        }
+                        FullScreenTodo(todoViewModel)
                     }
 
                     //  ---------- Menu ----------
