@@ -19,7 +19,7 @@ import com.myxoz.life.lifeui.components.Chip
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.presentation.asFormattable
+import com.myxoz.life.presentation.calendar.asFormattable
 import com.myxoz.life.presentation.time.formatDuration
 import com.myxoz.life.storage.events.additionals.TagLike
 import com.myxoz.life.storage.events.additionals.TimedTagLikeContainer

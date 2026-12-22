@@ -10,10 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
-import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.components.UnmodalBottomSheet
-import com.myxoz.life.lifeui.reusedcompose.rememberLastValidNonNull
 import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.reusedcompose.rememberLastValidNonNull
+import com.myxoz.life.presentation.calendar.InstantEventFormatting.Companion.formattable
 
 
 @Composable
@@ -27,10 +28,11 @@ internal fun InstantEventSelectionPopup(calendarFeedApplicationState: CalendarFe
         val lastValid = rememberLastValidNonNull(instantEvents) ?: return@UnmodalBottomSheet
         Column {
             lastValid.forEach {
+                val formattable = it.formattable()
                 Row {
-                    Icon(painterResource(it.icon), it.subText)
+                    Icon(painterResource(formattable.icon), formattable.subText)
                     Column {
-                        Text(it.subText)
+                        Text(formattable.subText)
                         Text("Open", Modifier.rippleClick { it.openInstantEvent(calendarFeedApplicationState.instantEventOpener, nav) })
                     }
                 }

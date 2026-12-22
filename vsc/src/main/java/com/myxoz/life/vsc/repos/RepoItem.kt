@@ -29,7 +29,7 @@ import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.vsc.R
+import com.myxoz.life.presentation.R
 
 @Composable
 internal fun RepoItem(

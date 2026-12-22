@@ -26,7 +26,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(project(":storage"))
     implementation(project(":core"))
-    implementation(project(":presentation"))
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.navigation.compose)
     testImplementation(libs.junit)

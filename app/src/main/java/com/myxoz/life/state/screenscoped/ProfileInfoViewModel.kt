@@ -9,7 +9,7 @@ import com.myxoz.life.core.minus
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.android.image.ImagePostProcessor.PostProcessingOption.*
 import com.myxoz.life.lifecore.android.image.ImagePostProcessor.process
-import com.myxoz.life.presentation.SocialEventPlatformFormatting
+import com.myxoz.life.presentation.calendar.SocialEventPlatformFormatting
 import com.myxoz.life.presentation.events.FormattableEvent
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.state.activityscoped.DeviceContactRepo

@@ -68,6 +68,7 @@ dependencies {
     implementation(project(":vsc"))
     implementation(project(":quiz"))
     implementation(project(":todos"))
+    implementation(project(":menu"))
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.maps.compose.ndk27)

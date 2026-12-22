@@ -49,6 +49,7 @@ import com.myxoz.life.dayoverview.transactions.TransactionList
 import com.myxoz.life.feature.socialgraph.SocialGraph
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.android.image.ImagePicker
+import com.myxoz.life.lifecore.navigation.NavigationIntentProvider
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.lifecore.settings.Feature
 import com.myxoz.life.lifecore.settings.LocalSettings
@@ -58,6 +59,14 @@ import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rememberTextSelectionColors
 import com.myxoz.life.lifeui.reusedcompose.systemColorScheme
+import com.myxoz.life.menu.DebugScreen
+import com.myxoz.life.menu.InformationComposable
+import com.myxoz.life.menu.MoreMenuComposable
+import com.myxoz.life.menu.menulist.MenuListComposable
+import com.myxoz.life.menu.settings.PermissionComposable
+import com.myxoz.life.menu.settings.PreferenceComposable
+import com.myxoz.life.menu.settings.SettingsComposable
+import com.myxoz.life.menu.settings.SettingsPermissionComposable
 import com.myxoz.life.quiz.BirthdayGuesser
 import com.myxoz.life.state.ActivityScopedState
 import com.myxoz.life.state.ScreenScopedViewModelFactory
@@ -69,13 +78,7 @@ import com.myxoz.life.transactions.mycard.MyCard
 import com.myxoz.life.transactions.overview.TransactionOverview
 import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
 import com.myxoz.life.ui.map.MapBoxMap
-import com.myxoz.life.ui.options.AISettings
-import com.myxoz.life.ui.options.DebugScreen
-import com.myxoz.life.ui.options.InformationComposable
-import com.myxoz.life.ui.options.MenuComposable
-import com.myxoz.life.ui.options.MoreComposable
 import com.myxoz.life.ui.options.settings.PreferenceComposable
-import com.myxoz.life.ui.options.settings.SettingsComposable
 import com.myxoz.life.ui.options.settings.SettingsPermissionComposable
 import com.myxoz.life.ui.person.Contacts
 import com.myxoz.life.ui.person.FullScreenDebt
@@ -84,8 +87,6 @@ import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
 import com.myxoz.life.ui.streaks.EditStreaksScreen
 import com.myxoz.life.ui.streaks.StreakFullScreen
 import com.myxoz.life.ui.streaks.StreaksScreen
-import com.myxoz.life.ui.todo.FullScreenTodo
-import com.myxoz.life.ui.todo.TodoViewModel
 import com.myxoz.life.ui.wrapped.LifeWrappedScreen
 import com.myxoz.life.vsc.commits.CommitViewModel
 import com.myxoz.life.vsc.commits.FullScreenCommit
@@ -113,6 +114,7 @@ class MainActivity : ComponentActivity() {
         ScreenScopedViewModelFactory(lifeApplication.dbInterface, activityScopedState)
     }
     private val imagePicker = ImagePicker(this)
+    private val navigationIntentProvider = NavigationIntentProvider(Intent(applicationContext, MainActivity::class.java))
     private var stashedRoute: String? = null
     private var controller: NavController? = null
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -313,10 +315,38 @@ class MainActivity : ComponentActivity() {
                         FullScreenTodo(todoViewModel)
                     }
 
-                    //  ---------- Menu ----------
-                    composable(NavPath.MENU) {
-                        MenuComposable()
+                    // More-Menu
+                    composable<NavPath.Menu.MenuItems>{
+                        MenuListComposable(navigationIntentProvider)
                     }
+                    composable<NavPath.Menu.More.MoreList> {
+                        MoreMenuComposable(navigationIntentProvider)
+                    }
+                        composable<NavPath.Menu.More.Settings.MainSettings> {
+                            SettingsComposable()
+                        }
+                            composable<NavPath.Menu.More.Settings.Preferences> {
+                                PreferenceComposable()
+                            }
+                            composable<NavPath.Menu.More.Settings.Permissions> {
+                                SettingsPermissionComposable(
+                                    dbInterface.api::testSign,
+                                    activityScopedState.calendarFeedApplicationState::getBase64Public,
+                                )
+                            }
+                    composable<NavPath.Menu.More.Debug> {
+                        DebugScreen(
+                            dbInterface.debugInterface,
+                            dbInterface.stepInterface,
+                            lifeApplication.alarmScheduler,
+                        )
+                    }
+                    composable<NavPath.Menu.More.Information> {
+                        InformationComposable()
+                    }
+
+
+                    //  ---------- Menu ----------
                     composable(NavPath.Menu.LIFE_WRAPPED) {
                         LifeWrappedScreen(activityScopedState.wrappedActivityViewModel)
                     }
@@ -333,15 +363,6 @@ class MainActivity : ComponentActivity() {
                     {
                         MapBoxMap(activityScopedState.mapRepo)
                     }
-
-                        //  ---------- Menu -> TODOS ----------
-                        composable(NavPath.Menu.Todo.MAIN) {
-                            // TODO
-                        }
-                        composable(NavPath.Menu.Todo.DETAILS.asTemplate, NavPath.Menu.Todo.DETAILS.asLongArg()) {
-                            val todoViewModel = viewModel<TodoViewModel>(factory = screenScopedViewModelFactory)
-                            FullScreenTodo(todoViewModel)
-                        }
 
                         //  ---------- Menu -> Contacts ----------
                         composable(NavPath.Menu.CONTACTS) {
@@ -372,36 +393,6 @@ class MainActivity : ComponentActivity() {
                         composable(NavPath.Menu.Streak.EDIT_SCREEN_STREAK) {
                             EditStreaksScreen(activityScopedState.streakRepo)
                         }
-
-                        //  ---------- Menu -> More ----------
-                        composable(NavPath.Menu.MORE) {
-                            MoreComposable()
-                        }
-                        composable(NavPath.Menu.More.INFORMATION) {
-                            InformationComposable()
-                        }
-                        composable(NavPath.Menu.More.AI) {
-                            AISettings(activityScopedState.aiSettingsRepo)
-                        }
-                        composable(NavPath.Menu.More.DEBUG) {
-                            DebugScreen(
-                                dbInterface.debugInterface,
-                                dbInterface.api,
-                                dbInterface,
-                                activityScopedState
-                            )
-                        }
-
-                            //  ---------- Menu -> More -> Settings ----------
-                            composable(NavPath.Menu.More.SETTINGS) {
-                                SettingsComposable()
-                            }
-                            composable(NavPath.Menu.More.Settings.PERMISSIONS) {
-                                SettingsPermissionComposable()
-                            }
-                            composable(NavPath.Menu.More.Settings.PREFERENCES) {
-                                PreferenceComposable()
-                            }
                 }
                 LaunchedEffect(Unit) {
                     if(stashedRoute!=null) {

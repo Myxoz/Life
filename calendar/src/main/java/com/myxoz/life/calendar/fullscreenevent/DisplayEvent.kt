@@ -49,7 +49,7 @@ import com.myxoz.life.lifeui.reusedcompose.toPx
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.presentation.EventTagFormatting.Companion.formattable
+import com.myxoz.life.presentation.calendar.EventTagFormatting.Companion.formattable
 import com.myxoz.life.presentation.R
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.events.DetailsEvent

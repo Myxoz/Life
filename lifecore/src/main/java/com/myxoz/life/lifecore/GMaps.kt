@@ -4,13 +4,18 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
-import com.myxoz.life.presentation.LocationFormatting
 import com.myxoz.life.storage.api.syncables.LocationSyncable
 
 object GMaps {
+    fun formatGoogleMapsAdress(location: LocationSyncable) = buildString {
+        if (location.street != null) append(location.street)
+        if (location.number != null) append(" ${location.number}")
+        if (location.city != null) append(", ${location.city}")
+        append(", ${location.country}")
+    }
     fun openInGoogleMaps(context: Context, location: LocationSyncable) = openInGoogleMaps(
         context,
-        LocationFormatting.formatAddress(location),
+        formatGoogleMapsAdress(location),
         location.lat,
         location.longitude,
         location.name

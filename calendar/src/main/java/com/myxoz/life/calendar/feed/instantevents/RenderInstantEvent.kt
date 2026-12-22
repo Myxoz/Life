@@ -28,12 +28,13 @@ import androidx.compose.ui.unit.times
 import com.myxoz.life.core.minus
 import com.myxoz.life.lifecore.instantevents.InstantEvent
 import com.myxoz.life.lifecore.instantevents.InstantEventOpener
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.lifeui.theme.TypoStyle
+import com.myxoz.life.presentation.calendar.InstantEventFormatting.Companion.formattable
 import java.time.Instant
 
 @Composable
@@ -49,6 +50,7 @@ internal fun RenderInstantEvents(
     for(instantEventGroup in instantEvents) {
         if(instantEventGroup.instantEvents.size == 1) {
             val ie = instantEventGroup.instantEvents[0]
+            val formattable = ie.formattable()
             Box(
                 Modifier
                     .offset(y = ((ie.timestamp - startOfDay).inWholeMilliseconds / 3_600_000f) * oneHourDp - instantEventDisplaySize / 2)
@@ -56,7 +58,7 @@ internal fun RenderInstantEvents(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                RenderInstantEventContent(oneHourDp, ie.icon, ie.subText) {
+                RenderInstantEventContent(oneHourDp, formattable.icon, formattable.subText) {
                     ie.openInstantEvent(instantEventOpener, nav)
                 }
             }
@@ -79,6 +81,7 @@ internal fun RenderInstantEvents(
                         },
                 )
                 instantEventGroup.instantEvents.forEach { ev ->
+                    val formattable = ev.formattable()
                     Box(
                         Modifier
                             .offset(y = ((ev.timestamp - instantEventGroup.start).inWholeMilliseconds / 3_600_000f) * oneHourDp)
@@ -91,7 +94,7 @@ internal fun RenderInstantEvents(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                painterResource(ev.icon),
+                                painterResource(formattable.icon),
                                 "Card",
                                 Modifier
                                     .padding(start = .15f * instantEventDisplaySize)
@@ -100,7 +103,7 @@ internal fun RenderInstantEvents(
                             )
                             Spacer(Modifier.width(2.dp))
                             Text(
-                                ev.subText,
+                                formattable.subText,
                                 style = TypoStyle(Theme.primary, FontSize.XSMALL),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis

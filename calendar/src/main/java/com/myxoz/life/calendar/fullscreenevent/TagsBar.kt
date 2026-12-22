@@ -34,7 +34,7 @@ import com.myxoz.life.lifeui.components.RowChip
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.presentation.EventTagFormatting.Companion.formattable
+import com.myxoz.life.presentation.calendar.EventTagFormatting.Companion.formattable
 import com.myxoz.life.storage.events.additionals.EventTag
 
 @Composable

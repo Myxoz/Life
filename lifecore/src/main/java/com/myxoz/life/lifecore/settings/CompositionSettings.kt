@@ -4,9 +4,9 @@ import android.app.Activity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.update
 import kotlin.time.Duration.Companion.milliseconds
 
 class CompositionSettings(
@@ -15,7 +15,6 @@ class CompositionSettings(
     serviceController: ServiceController
 ) {
     val localSettings = settingsChecker.store
-    private val features = mutableMapOf<Feature, MutableStateFlow<Boolean>>()
     private val changeContext = Permission.SettingsChanger(
         settingsChecker.store,
         settingsChecker.context,
@@ -23,38 +22,54 @@ class CompositionSettings(
         activity,
         serviceController
     )
-    private val permissions = mutableMapOf<Permission, MutableStateFlow<Boolean>>()
-
-    private val dependencies: Map<Permission, Set<Feature>> = Feature.entries
-        .flatMap { feature -> feature.reliesOn.map { it to feature } }
-        .groupingBy { it.first }
-        .fold(emptySet()) { acc, (_, feature) -> acc + feature }
-
-    fun has(feature: Feature): MutableStateFlow<Boolean> {
-        val cachedFeature = features[feature]
-        if(cachedFeature != null) return cachedFeature
-        val stored = settingsChecker.store.get(feature.storedSetting.key, false)
-        return features.getOrPut(feature) { MutableStateFlow(stored) }
+    private val permissionFlows: Map<Permission, MutableStateFlow<Boolean>> = Permission.entries.associateWith {
+        MutableStateFlow(it.check(settingsChecker))
     }
 
-    fun has(permission: Permission): MutableStateFlow<Boolean> {
-        val cachedPermission = permissions[permission]
-        if(cachedPermission != null) return cachedPermission
-        return permissions.getOrPut(permission) {
-            MutableStateFlow(permission.check(settingsChecker))
-        }
+    private val featureFlows: Map<Feature, MutableStateFlow<Boolean>> = Feature.entries.associateWith {
+        settingsChecker.store.getAsWritableMutableState(it.storedSetting.key, false)
     }
+
+    private val permissionUnnecessaryFlows: Map<Permission, Flow<Boolean>> = Permission.entries.associateWith { permission ->
+        val deps = Feature.entries.filter { permission in it.reliesOn }
+        if(deps.isEmpty())
+            flowOf(true)
+        else
+            combine(deps.map { has(it) }) { featuresEnabled ->
+                featuresEnabled.none { it }
+            }
+    }
+
+    private val featureEnableableFlows: Map<Feature, Flow<Boolean>> = Feature.entries.associateWith { feature ->
+        val deps = feature.reliesOn
+        if(deps.isEmpty())
+            flowOf(true)
+        else
+            combine(deps.map { has(it) }) { permissionsEnabled ->
+                permissionsEnabled.all { it }
+            }
+    }
+
+    fun has(feature: Feature): StateFlow<Boolean> =
+        featureFlows[feature] ?: error("Every feature should have a flow at initialization")
 
     fun hasAssured(feature: Feature) =
         has(feature).value && feature.enabledAssured(settingsChecker)
 
-    fun hasAssured(permission: Permission) = permission.check(settingsChecker)
-
     fun set(feature: Feature, newVal: Boolean) {
-        has(feature).update { newVal }
-        settingsChecker.store.put(feature.storedSetting.key, newVal)
+        featureFlows[feature]?.value = newVal
         if(newVal) feature.onEnable?.invoke(changeContext) else feature.onDisable?.invoke(changeContext)
     }
+
+    fun isEnableable(feature: Feature) =
+        featureEnableableFlows[feature] ?: error("Every feature should hava an enablable initializiation")
+
+
+    fun has(permission: Permission): StateFlow<Boolean> =
+        permissionFlows[permission] ?: error("Every permission should have a flow at initialization")
+
+    fun hasAssured(permission: Permission) =
+        permission.check(settingsChecker)
 
     suspend fun set(permission: Permission, newVal: Boolean) {
         if(newVal) {
@@ -66,20 +81,13 @@ class CompositionSettings(
             }
         }
         awaitForValue(permission, newVal) {
-            has(permission).value = newVal
+            permissionFlows[permission]?.value = newVal
             permission.onEnabled?.invoke(changeContext)
         }
     }
 
-    private fun getDependencies(permission: Permission) = dependencies[permission]
-
-    fun permissionUnnecessary(permission: Permission): Flow<Boolean> {
-        val deps = getDependencies(permission)
-        if(deps.isNullOrEmpty()) return flowOf(true)
-        return combine(deps.map { has(it) }) { featuresEnabled ->
-            featuresEnabled.none { it }
-        }
-    }
+    fun isUnnecessary(feature: Permission) =
+        permissionUnnecessaryFlows[feature] ?: error("Every permission should hava an unnecessary initializiation")
 
     private suspend fun awaitForValue(permission: Permission, expect: Boolean, onSuccess: ()-> Unit){
         while (true) {

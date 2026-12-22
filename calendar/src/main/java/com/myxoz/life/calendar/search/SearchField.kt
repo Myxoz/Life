@@ -7,10 +7,10 @@ import androidx.compose.runtime.setValue
 import com.myxoz.life.calendar.feed.events.prerendered.PrerenderedEvent
 import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.lifeui.bars.PeopleProvider
-import com.myxoz.life.presentation.DigSocPlatformFormatting
-import com.myxoz.life.presentation.EventTagFormatting
-import com.myxoz.life.presentation.TimewastePlatformFormatting
-import com.myxoz.life.presentation.VehicleFormatting
+import com.myxoz.life.presentation.calendar.DigSocPlatformFormatting
+import com.myxoz.life.presentation.calendar.EventTagFormatting
+import com.myxoz.life.presentation.calendar.TimewastePlatformFormatting
+import com.myxoz.life.presentation.calendar.VehicleFormatting
 import com.myxoz.life.presentation.events.FormattableEvent
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.api.syncables.LocationSyncable

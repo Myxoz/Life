@@ -21,14 +21,14 @@ import androidx.core.app.NotificationCompat
 import com.myxoz.life.core.minus
 import com.myxoz.life.core.plus
 import com.myxoz.life.lifecore.NavPath
-import com.myxoz.life.lifecore.R
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
 import com.myxoz.life.lifecore.navigation.addNavigateToRouteExtra
-import com.myxoz.life.presentation.DigSocPlatformFormatting.Companion.formattable
-import com.myxoz.life.presentation.EventTagFormatting.Companion.formattable
-import com.myxoz.life.presentation.TimewastePlatformFormatting.Companion.formattable
-import com.myxoz.life.presentation.VehicleFormatting.Companion.formattable
-import com.myxoz.life.presentation.asFormattable
+import com.myxoz.life.presentation.R
+import com.myxoz.life.presentation.calendar.DigSocPlatformFormatting.Companion.formattable
+import com.myxoz.life.presentation.calendar.EventTagFormatting.Companion.formattable
+import com.myxoz.life.presentation.calendar.TimewastePlatformFormatting.Companion.formattable
+import com.myxoz.life.presentation.calendar.VehicleFormatting.Companion.formattable
+import com.myxoz.life.presentation.calendar.asFormattable
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.peopleFormattable
 import com.myxoz.life.presentation.time.formatDayTime
@@ -194,7 +194,7 @@ class LiveRescheduling(
             is DigSocEvent -> mostUsedIcon(mainEvent.digSocEntries)?.formattable()?.drawable
             is EmptyEvent -> null
             is WorkEvent, is SpontEvent, is SocialEvent, is LearnEvent, is HobbyEvent -> mainEvent.eventTags.firstOrNull()?.formattable()?.drawable
-            is SleepEvent -> com.myxoz.life.presentation.R.drawable.sleep
+            is SleepEvent -> R.drawable.sleep
             is TimewasteEvent -> mostUsedIcon(mainEvent.timewastePlatforms)?.formattable()?.drawable
             is TravelEvent -> mostUsedIcon(mainEvent.vehicles)?.formattable()?.drawable
         }

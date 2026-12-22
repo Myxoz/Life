@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import com.myxoz.life.core.inDoubleHours
 import com.myxoz.life.lifeui.reusedcompose.toSp
-import com.myxoz.life.presentation.asFormattable
+import com.myxoz.life.presentation.calendar.asFormattable
 import com.myxoz.life.presentation.events.FormattableEvent
 import com.myxoz.life.storage.events.additionals.EventTag
 import com.myxoz.life.storage.events.additionals.TagLike

@@ -12,13 +12,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.calendar.R
 import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.shapes.MaterialShapes
 import com.myxoz.life.lifeui.shapes.toShape
+import com.myxoz.life.presentation.R.drawable.menu
 
 @Composable
 internal fun MoreMenuButton(rowHeight: Dp) {
@@ -33,6 +33,6 @@ internal fun MoreMenuButton(rowHeight: Dp) {
                 nav.navigate(NavPath.Menu.MenuItems)
             }
     ) {
-        Icon(painterResource(R.drawable.menu), "Life", Modifier.fillMaxSize(), Theme.onPrimary)
+        Icon(painterResource(menu), "Life", Modifier.fillMaxSize(), Theme.onPrimary)
     }
 }

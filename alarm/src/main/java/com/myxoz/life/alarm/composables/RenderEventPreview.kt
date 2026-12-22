@@ -35,7 +35,7 @@ import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.reusedcompose.toPx
 import com.myxoz.life.lifeui.reusedcompose.toSp
-import com.myxoz.life.presentation.asFormattable
+import com.myxoz.life.presentation.calendar.asFormattable
 import com.myxoz.life.presentation.events.FormattableEvent
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.api.syncables.SyncedEvent

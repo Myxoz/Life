@@ -38,7 +38,7 @@ import com.myxoz.life.lifeui.modifiers.ArrowDirection
 import com.myxoz.life.lifeui.modifiers.drawArrowBehind
 import com.myxoz.life.lifeui.reusedcompose.toPx
 import com.myxoz.life.lifeui.reusedcompose.toSp
-import com.myxoz.life.presentation.VehicleFormatting.Companion.formattable
+import com.myxoz.life.presentation.calendar.VehicleFormatting.Companion.formattable
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.events.TravelEvent
 import com.myxoz.life.storage.events.additionals.Vehicle

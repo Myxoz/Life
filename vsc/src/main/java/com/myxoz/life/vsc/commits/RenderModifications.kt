@@ -28,9 +28,9 @@ import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.lifeui.theme.TypoStyle
+import com.myxoz.life.presentation.R
 import com.myxoz.life.storage.api.helper.CommitModification
 import com.myxoz.life.storage.api.syncables.CommitSyncable
-import com.myxoz.life.vsc.R
 
 @Composable
 internal fun RenderModifications(modification: CommitModification, commit: CommitSyncable) {

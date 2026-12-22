@@ -27,6 +27,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(project(":storage"))
     implementation(project(":core"))
+    implementation(project(":lifecore"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

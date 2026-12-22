@@ -47,7 +47,7 @@ import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.R
-import com.myxoz.life.presentation.asFormattable
+import com.myxoz.life.presentation.calendar.asFormattable
 import com.myxoz.life.storage.events.additionals.TagLike
 
 @Composable
