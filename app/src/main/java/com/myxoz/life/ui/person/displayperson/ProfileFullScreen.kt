@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -411,53 +412,6 @@ private fun FlowRowScope.DebtDisplay(viewModel: ProfileInfoModel) {
             total.formatCents(showSign = false)
         ) {
             nav.navigate(NavPath.Menu.Contacts.DEBT_DISPLAY.with(viewModel.inspectedPersonId))
-        }
-    }
-}
-
-@Composable
-fun ButtonGroup(list: List<String>, width: Dp, selectedItem: MutableStateFlow<Int>, onClick: (Int) -> Unit) {
-    Box(
-        Modifier
-            .width(width)
-            .background(Theme.secondaryContainer, CircleShape)
-    ) {
-        Row {
-            list.forEachIndexed { i, v ->
-                Box(
-                    Modifier
-                        .clip(CircleShape)
-                        .rippleClick {
-                            selectedItem.value = i
-                            onClick(i)
-                        }
-                        .width(width / list.size)
-                        .padding(vertical = 5.dp)
-                ) {
-                    Text(
-                        v,
-                        Modifier.fillMaxWidth(),
-                        style = TypoStyle(Theme.secondary, FontSize.MEDIUM),
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-        }
-        val selectedIndex by selectedItem.collectAsState()
-        val offsetLeft by animateDpAsState(selectedIndex * width / list.size)
-        Box(
-            Modifier
-                .offset(x = offsetLeft)
-                .width(width / list.size)
-                .border(1.dp, Theme.outline, CircleShape)
-                .padding(5.dp)
-        ) {
-            Text(
-                "",
-                Modifier.fillMaxWidth(),
-                style = TypoStyle(Theme.onSecondaryContainer, FontSize.MEDIUM),
-                textAlign = TextAlign.Center
-            )
         }
     }
 }

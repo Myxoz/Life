@@ -88,7 +88,6 @@ internal sealed class BirthdayQuiz {
         fun toDisplay(): String
     }
     companion object {
-        val months: Array<String> = arrayOf("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
         private fun AnnotatedString.Builder.marked() {
             pushStyle(SpanStyle(fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline))
         }

@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.streaks
+package com.myxoz.life.streak
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -47,9 +47,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.myxoz.life.LocalScreens
-import com.myxoz.life.R
 import com.myxoz.life.Theme
 import com.myxoz.life.api.extensions.StreakExtendable
+import com.myxoz.life.core.UnixWeek
+import com.myxoz.life.core.def
+import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifecore.time.updatingTodayFlow
+import com.myxoz.life.lifeui.modifiers.edgeToEdgeGradient
+import com.myxoz.life.lifeui.modifiers.matchInstrinsicHeight
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.toDp
+import com.myxoz.life.lifeui.reusedcompose.toSp
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.storage.interfaces.utils.Cached
 import com.myxoz.life.ui.feed.dayoverview.edgeToEdgeGradient
 import com.myxoz.life.ui.setMaxTabletWidth
@@ -58,44 +70,43 @@ import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.lifeui.theme.makeContrasty
-import com.myxoz.life.utils.LayeredCircularProgressIndicator
 import com.myxoz.life.lifeui.shapes.MaterialShapes
-import com.myxoz.life.utils.UnixWeek
-import com.myxoz.life.utils.collectAsMutableState
-import com.myxoz.life.utils.def
-import com.myxoz.life.utils.matchInstrinsicHeight
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.toDp
 import com.myxoz.life.lifeui.shapes.toShape
-import com.myxoz.life.utils.toSp
-import com.myxoz.life.utils.windowPadding
-import com.myxoz.life.state.activityscoped.StreakRepo
+import com.myxoz.life.lifeui.time.updatingToday
+import com.myxoz.life.presentation.calendar.DisplayMonths
+import com.myxoz.life.presentation.time.WeekDays
+import com.myxoz.life.storage.api.extensions.StreakExtendable
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlin.collections.plus
 import kotlin.math.abs
+import kotlin.ranges.reversed
+import kotlin.text.toFloat
+import com.myxoz.life.presentation.R
 
 @Composable
-fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
-    val streakRaw by streakRepo.getStreak(id).collectAsState()
+fun StreakFullScreen(streakApplicationState: StreakApplicationState, id: Long) {
+    val streakRaw by streakApplicationState.getStreak(id).collectAsState()
     val streakR = streakRaw
     if(streakR == Cached.Null) {
         Text("No Streak with this ID")
         return
     }
-    if(streakR == null || streakR.value == null) {
+    if(streakR?.value == null) {
         return
     }
-    val streak = streakR.value
-    var days by streakRepo.days.collectAsMutableState()
-    val today by streakRepo.dayFlow.collectAsState(LocalDate.now())
+    val streak = streakR.value ?: return
+    val days = streakApplicationState.days
+    val today by updatingToday()
     LaunchedEffect(Unit) {
         launch {
-            streakRepo.dayFlow.collect {
+            updatingTodayFlow.collect {
                 val now = streak.timespan.now()
-                if(now !in days) days = listOf(now) + days
+                days.clear()
+                if(now !in days) days.addAll(listOf(now) + days)
             }
         }
-        snapshotFlow { streakRepo.scrollStateSubScreen.layoutInfo }
+        snapshotFlow { streakApplicationState.scrollStateSubScreen.layoutInfo }
             .collect { layoutInfo ->
                 val totalItems = layoutInfo.totalItemsCount
                 val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: return@collect
@@ -108,8 +119,7 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
     }
     val dayHeight = getDaySize()
     Box(
-        Modifier
-            .background(Theme.background)
+        Modifier.background(Theme.background)
         ,
         contentAlignment = Alignment.BottomCenter
     ) {
@@ -118,7 +128,7 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                 .fillMaxSize()
                 .edgeToEdgeGradient(Theme.background, windowPadding)
             ,
-            state = streakRepo.scrollStateSubScreen,
+            state = streakApplicationState.scrollStateSubScreen,
             horizontalAlignment = Alignment.CenterHorizontally,
             reverseLayout = true
         ) {
@@ -140,8 +150,8 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             SingleDayComposable(LocalDate.ofEpochDay(timestamp), today)
-                            val value by streakRepo.getCurrentStreakValue(streak, timestamp).collectAsState()
-                            val maxWidth by streakRepo.getMaxValueFor(streak).collectAsState()
+                            val value by streakApplicationState.getCurrentStreakValue(streak, timestamp).collectAsState()
+                            val maxWidth by streakApplicationState.getMaxValueFor(streak).collectAsState()
                             Box(
                                 Modifier
                                     .weight(1f)
@@ -186,7 +196,7 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                                 ,
                                 contentAlignment = Alignment.CenterEnd
                             ) {
-                                val currentStreak by streakRepo.getCurrentStreak(streak, timestamp).collectAsState()
+                                val currentStreak by streakApplicationState.getCurrentStreak(streak, timestamp).collectAsState()
                                 Row(
                                     Modifier
                                         .padding(vertical = 5.dp)
@@ -196,10 +206,10 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    val currentValueR by streakRepo.getCurrentStreakValue(streak, timestamp).collectAsState()
+                                    val currentValueR by streakApplicationState.getCurrentStreakValue(streak, timestamp).collectAsState()
                                     val currentValue = currentValueR.def(0)
                                     val displayVal = abs(streak.threshold - currentValue)
-                                    val goalAchieved = streak.target.continuesStreak(currentValue, streak.threshold, streak.atLeast)
+                                    val goalAchieved = continuesStreak(currentValue, streak.threshold, streak.atLeast)
                                     val displayText = when {
                                         goalAchieved && streak.atLeast -> "Erreicht"
                                         !goalAchieved && streak.atLeast -> "Noch ${streak.target.format(displayVal)} nötig"
@@ -218,8 +228,7 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                                         fontFamily = if(goalAchieved) FontFamily.Display.family else null,
                                     )
                                     Box(
-                                        Modifier
-                                            .size(dayHeight)
+                                        Modifier.size(dayHeight)
                                     )
                                 }
                                 Box(
@@ -230,12 +239,11 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                                         .background(Theme.outlineVariant)
                                 )
                                 Box(
-                                    Modifier
-                                        .size(dayHeight),
+                                    Modifier.size(dayHeight),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     if(currentStreak.def(0) > 0){
-                                        StreakExtendable.StreakItem.StreakFlameActive(dayHeight / 5)
+                                        StreakFlameActive(dayHeight / 5)
                                         Text(
                                             currentStreak.toString(),
                                             Modifier
@@ -266,19 +274,18 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                         ) {
                             val week = UnixWeek(timestamp).containedDays()
                             val values = week.map {
-                                streakRepo.getCurrentStreakValue(streak, it.toEpochDay(), StreakExtendable.Timespan.Day).collectAsState()
+                                streakApplicationState.getCurrentStreakValue(streak, it.toEpochDay(), StreakExtendable.Timespan.Day).collectAsState()
                             }
                             Column {
                                 week.forEach {
                                     SingleDayComposable(it, today)
                                 }
                             }
-                            val maxValue by streakRepo.getMaxValueFor(streak, StreakExtendable.Timespan.Day).collectAsState()
+                            val maxValue by streakApplicationState.getMaxValueFor(streak, StreakExtendable.Timespan.Day).collectAsState()
                             val textMeasurer = rememberTextMeasurer(7)
                             Spacer(Modifier.width(5.dp))
                             Canvas(
-                                Modifier
-                                    .height(dayHeight*7)
+                                height(dayHeight*7)
                                     .weight(1f)
                             ) {
                                 val width = size.width
@@ -359,8 +366,8 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                                     ,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    val currentStreak by streakRepo.getCurrentStreak(streak, timestamp).collectAsState()
-                                    val currentValue by streakRepo.getCurrentStreakValue(streak, timestamp).collectAsState()
+                                    val currentStreak by streakApplicationState.getCurrentStreak(streak, timestamp).collectAsState()
+                                    val currentValue by streakApplicationState.getCurrentStreakValue(streak, timestamp).collectAsState()
                                     Box(
                                         Modifier
                                             .size(100.dp)
@@ -405,7 +412,7 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if(currentStreak.def(0) > 0){
-                                            StreakExtendable.StreakItem.StreakFlameActive(10.dp)
+                                            StreakFlameActive(10.dp)
                                             Text(
                                                 currentStreak.toString(),
                                                 Modifier
@@ -477,25 +484,6 @@ fun StreakFullScreen(streakRepo: StreakRepo, id: Long) {
                     )
                 }
                 Text(streak.title, Modifier.weight(1f), style = TypoStyle(Theme.primary, FontSize.MEDIUM))
-                val screens = LocalScreens.current
-                Box(
-                    Modifier
-                        .size(FontSize.XLARGE.size.toDp() + 10.dp)
-                        .clip(MaterialShapes.Cookie12Sided.toShape())
-                        .background(Theme.primaryContainer)
-                        .rippleClick{
-                            screens.openStreakEditing(streak)
-                        }
-                        .padding(10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painterResource(R.drawable.edit),
-                        null,
-                        Modifier.fillMaxSize(),
-                        Theme.onPrimaryContainer
-                    )
-                }
             }
             Box(
                 Modifier
@@ -515,7 +503,7 @@ fun getDaySize() = (FontSize.MLARGE.size.value + FontSize.SMALLM.size.value).sp.
 private fun SingleDayComposable(date: LocalDate, today: LocalDate) {
     val textColor = if(date == today) Theme.onPrimary else Theme.secondary
     val background = if(date == today) Theme.primary else Color.Transparent
-    val screens = LocalScreens.current
+    val nav = LocalNavigation.current
     val shape = MaterialShapes.Slanted.toShape()
     Column(
         Modifier
@@ -523,7 +511,7 @@ private fun SingleDayComposable(date: LocalDate, today: LocalDate) {
             .background(background, shape)
             .clip(shape)
             .rippleClick {
-                screens.openCalendarAt(date, false)
+                nav.openCalendarAt(date)
             }
         ,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -538,10 +526,8 @@ private fun SingleDayComposable(date: LocalDate, today: LocalDate) {
             )
         )
         Text(
-            "${_root_ide_package_.com.myxoz.life.ui.feed.dayoverview.getWeekDayByInt(date.dayOfWeek.value - 1)}${if(date.dayOfMonth == 1) " / ${
-                _root_ide_package_.com.myxoz.life.ui.feed.dayoverview.getMonthByCalendarMonth(
-                    date.monthValue - 1
-                )
+            "${WeekDays.getWeekDayByInt(date.dayOfWeek.value - 1)}${if(date.dayOfMonth == 1) " / ${
+                DisplayMonths.months[date.monthValue - 1]
             }" else ""}",
             style = TypoStyle(textColor, FontSize.SMALLM)
         )

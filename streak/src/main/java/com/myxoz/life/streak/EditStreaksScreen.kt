@@ -1,63 +1,17 @@
-package com.myxoz.life.ui.streaks
+package com.myxoz.life.streak
 
-import android.widget.Toast
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
-import com.myxoz.life.LocalNavController
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.api.extensions.StreakExtendable
-import com.myxoz.life.storage.events.additionals.EventType
-import com.myxoz.life.state.activityscoped.StreakRepo
-import com.myxoz.life.ui.NavPath
-import com.myxoz.life.ui.getMaxTabletScreenWidth
-import com.myxoz.life.ui.person.displayperson.ButtonGroup
-import com.myxoz.life.ui.setMaxTabletWidth
-import com.myxoz.life.lifeui.theme.FontFamily
-import com.myxoz.life.lifeui.theme.FontSize
-import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.utils.collectAsMutableState
-import com.myxoz.life.utils.nullIfEmpty
-import com.myxoz.life.utils.rippleClick
-import com.myxoz.life.utils.windowPadding
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 
 @Composable
-fun EditStreaksScreen(streakRepo: StreakRepo){
-    var rawStreak by streakRepo.editingStreak.collectAsMutableState()
+fun EditStreaksScreen(streakApplicationState: StreakApplicationState) {
+    Text("Add in the future")
+    /*
+    val rawStreak by streakApplicationState.editingStreak.collectAsState()
     val streak = rawStreak ?: return
-    val nav = LocalNavController.current
+    val nav = LocalNavigation.current
     Box(
-        Modifier
-            .background(Theme.background)
+        Modifier.background(Theme.background)
         ,
         contentAlignment = Alignment.BottomCenter
     ) {
@@ -75,24 +29,24 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Spacer(Modifier.height(windowPadding.calculateTopPadding()))
-                com.myxoz.life.ui.feed.fullscreenevent.InputField(
+                InputField(
                     streak.title.nullIfEmpty(),
                     "Titel"
                 ) {
-                    rawStreak = rawStreak?.copy(title = it) ?: return@InputField
+                    streakApplicationState.editingStreak.value = rawStreak?.copy(title = it) ?: return@InputField
                 }
-                com.myxoz.life.ui.feed.fullscreenevent.InputField(
+                InputField(
                     streak.smallTitle?.nullIfEmpty(),
                     "Kurzer Titel (Widgets)"
                 ) {
-                    rawStreak = streak.copy(smallTitle = it.nullIfEmpty())
+                    streakApplicationState.editingStreak.value = streak.copy(smallTitle = it.nullIfEmpty())
                 }
                 ButtonGroup(
                     StreakExtendable.Timespan.entries.map { it.displayName },
                     getMaxTabletScreenWidth(),
                     remember { MutableStateFlow(streak.timespan.ordinal) }
                 ) { newTimespan ->
-                    rawStreak =
+                    streakApplicationState.editingStreak.value =
                         rawStreak?.copy(timespan = StreakExtendable.Timespan.entries.first { it.ordinal == newTimespan })
                 }
                 ButtonGroup(
@@ -100,27 +54,27 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                     getMaxTabletScreenWidth(),
                     remember { MutableStateFlow(if (streak.atLeast) 0 else 1) }
                 ) {
-                    rawStreak = rawStreak?.copy(atLeast = it == 0)
+                    streakApplicationState.editingStreak.value = rawStreak?.copy(atLeast = it == 0)
                 }
-                com.myxoz.life.ui.feed.fullscreenevent.InputField(
+                InputField(
                     streak.target.thresholdToString(streak.threshold),
                     "Grenze",
                     visualTransformation = streak.target.visualTransformation.value,
                     keyboardType = KeyboardType.Number
                 ) {
-                    rawStreak = rawStreak?.copy(threshold = streak.target.stringToThreshold(it))
+                    streakApplicationState.editingStreak.value = rawStreak?.copy(threshold = streak.target.stringToThreshold(it))
                 }
                 ButtonGroup(
                     listOf("Event", "Tageszusammenfassung"),
                     getMaxTabletScreenWidth(),
                     remember { MutableStateFlow(if (streak.target is StreakExtendable.StreakTarget.EventTarget) 0 else 1) }
                 ) {
-                    rawStreak = rawStreak?.copy(
+                    streakApplicationState.editingStreak.value = rawStreak?.copy(
                         target =
                             if (it == 0)
                                 StreakExtendable.StreakTarget.EventTarget(
                                     false,
-                                    _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.Empty,
+                                    EventType.Empty,
                                     listOf(),
                                     listOf(),
                                     null
@@ -138,7 +92,7 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                             getMaxTabletScreenWidth(),
                             remember { MutableStateFlow(StreakExtendable.DayTargetType.Steps.ordinal) }
                         ) { target ->
-                            rawStreak = rawStreak?.copy(
+                            streakApplicationState.editingStreak.value = rawStreak?.copy(
                                 target = StreakExtendable.StreakTarget.DayTarget(StreakExtendable.DayTargetType.entries.first { it.ordinal == target })
                             )
                         }
@@ -149,14 +103,14 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                             getMaxTabletScreenWidth(),
                             remember { MutableStateFlow(if (streak.target.searchEventAmount) 1 else 0) }
                         ) {
-                            rawStreak =
+                            streakApplicationState.editingStreak.value =
                                 rawStreak?.copy(target = streak.target.copy(searchEventAmount = it == 1))
                         }
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            for (type in _root_ide_package_.com.myxoz.life.storage.events.additionals.EventType.order) {
-                                com.myxoz.life.ui.feed.fullscreenevent.CalendarChip(
+                            for (type in FormattableEvent.entries) {
+                                CalendarChip(
                                     type,
                                     streak.target.type == type
                                 ) {
@@ -165,14 +119,14 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                                 }
                             }
                         }
-                        com.myxoz.life.ui.feed.fullscreenevent.TagsBar(streak.target.tags) {
+                        TagsBar(streak.target.tags) {
                             rawStreak = rawStreak?.copy(target = streak.target.copy(tags = it))
                         }
-                        com.myxoz.life.ui.feed.fullscreenevent.PersonBar(
+                        PersonBar(
                             streak.target.people,
                             false,
                             false,
-                            { nav.navigate(NavPath.Menu.CONTACTS) }
+                            { nav.navigate(NavPath.Menu.Contacts.List) }
                         ) { people, _ ->
                             rawStreak =
                                 rawStreak?.copy(target = streak.target.copy(people = people))
@@ -221,7 +175,7 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                                 return@rippleClick
                             }
                             coroutineScope.launch {
-                                streakRepo.saveAndSyncStreak(rawStreak ?: return@launch)
+                                streakApplicationState.saveAndSyncStreak(rawStreak ?: return@launch)
                             }
                             nav.popBackStack()
                         }
@@ -232,7 +186,7 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                     Text("Speichern", style = TypoStyle(Theme.onPrimary, FontSize.LARGE, FontFamily.Display))
                 }
             }
-            Spacer(Modifier.height(windowPadding.calculateBottomPadding()))
+            Spacer(height(windowPadding.calculateBottomPadding()))
         }
         val coroutineScope = rememberCoroutineScope()
         Box(
@@ -245,7 +199,7 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
                 .clip(CircleShape)
                 .rippleClick {
                     coroutineScope.launch {
-                        streakRepo.saveAndSyncStreak(streak, true)
+                        streakApplicationState.saveAndSyncStreak(streak, true)
                         nav.popBackStack(NavPath.Menu.STREAK, false)
                     }
                 }
@@ -259,4 +213,5 @@ fun EditStreaksScreen(streakRepo: StreakRepo){
             )
         }
     }
+     */
 }

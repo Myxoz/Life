@@ -4,6 +4,8 @@ import com.myxoz.life.core.UnixWeek
 import com.myxoz.life.storage.api.LifeJSONArray
 import com.myxoz.life.storage.api.LifeJSONObject
 import com.myxoz.life.storage.api.syncables.ExtensionSyncable
+import com.myxoz.life.storage.api.syncables.SyncableIds.getEventCalendarId
+import com.myxoz.life.storage.events.RawEvent
 import com.myxoz.life.storage.events.additionals.EventTag
 import java.time.LocalDate
 
@@ -50,6 +52,7 @@ class StreakExtendable(
                 .put("people", LifeJSONArray.fromLongs(people))
                 .put("title", title)
 
+            fun typeMatches(raw: RawEvent) = raw.getEventCalendarId() == type
         }
         class DayTarget(
             val type: DayTargetType,

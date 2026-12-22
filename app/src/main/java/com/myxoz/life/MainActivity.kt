@@ -17,6 +17,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,7 +64,6 @@ import com.myxoz.life.menu.DebugScreen
 import com.myxoz.life.menu.InformationComposable
 import com.myxoz.life.menu.MoreMenuComposable
 import com.myxoz.life.menu.menulist.MenuListComposable
-import com.myxoz.life.menu.settings.PermissionComposable
 import com.myxoz.life.menu.settings.PreferenceComposable
 import com.myxoz.life.menu.settings.SettingsComposable
 import com.myxoz.life.menu.settings.SettingsPermissionComposable
@@ -78,8 +78,6 @@ import com.myxoz.life.transactions.mycard.MyCard
 import com.myxoz.life.transactions.overview.TransactionOverview
 import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
 import com.myxoz.life.ui.map.MapBoxMap
-import com.myxoz.life.ui.options.settings.PreferenceComposable
-import com.myxoz.life.ui.options.settings.SettingsPermissionComposable
 import com.myxoz.life.ui.person.Contacts
 import com.myxoz.life.ui.person.FullScreenDebt
 import com.myxoz.life.ui.person.PersonalDebtViewModel
@@ -345,6 +343,13 @@ class MainActivity : ComponentActivity() {
                         InformationComposable()
                     }
 
+                    // Streak
+                    composable<NavPath.Menu.Streak.AllStreaks> {
+                        Text("All Streaks TODO")
+                    }
+                    composable<NavPath.Menu.Streak.SpecificStreak> {
+                        Text("Specific Streak TODO")
+                    }
 
                     //  ---------- Menu ----------
                     composable(NavPath.Menu.LIFE_WRAPPED) {

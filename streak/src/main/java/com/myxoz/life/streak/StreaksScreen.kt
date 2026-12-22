@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.streaks
+package com.myxoz.life.streak
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -37,13 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.min
 import com.myxoz.life.LocalScreens
-import com.myxoz.life.R
-import com.myxoz.life.Theme
 import com.myxoz.life.api.extensions.StreakExtendable
 import com.myxoz.life.storage.events.additionals.EventType
-import com.myxoz.life.state.activityscoped.StreakRepo
-import com.myxoz.life.ui.getMaxTabletScreenWidth
-import com.myxoz.life.ui.setMaxTabletWidth
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.OldColors
@@ -52,17 +47,20 @@ import com.myxoz.life.lifeui.theme.makeContrasty
 import com.myxoz.life.lifeui.shapes.MaterialShapes
 import com.myxoz.life.utils.asUnixWeek
 import com.myxoz.life.lifeui.diagrams.chartBasedAnimation
+import com.myxoz.life.lifeui.modifiers.getMaxTabletScreenWidth
+import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.utils.plural
 import com.myxoz.life.utils.rippleClick
 import com.myxoz.life.lifeui.shapes.toShape
-import com.myxoz.life.utils.windowPadding
 import kotlinx.coroutines.flow.map
+import com.myxoz.life.presentation.R
 
 @Composable
-fun StreaksScreen(streakRepo: StreakRepo) {
+fun StreaksScreen(streakApplicationState: StreakApplicationState) {
     Box(
-        Modifier
-            .background(Theme.background)
+        Modifier.background(Theme.background)
         ,
         contentAlignment = Alignment.TopCenter
     ) {
@@ -72,21 +70,20 @@ fun StreaksScreen(streakRepo: StreakRepo) {
         val smallTopPadding = 5.dp
         val smallPictureSize = 60.dp
         val scrollHeight = extendedHeight - smallTopPadding - smallPictureSize
-        val scrollLength = with(LocalDensity.current){ streakRepo.scrollState.value.toDp() }
+        val scrollLength = with(LocalDensity.current){ streakApplicationState.scrollState.value.toDp() }
         val progress = 1 - min(scrollLength, scrollHeight) / scrollHeight
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(streakRepo.scrollState)
+                .verticalScroll(streakApplicationState.scrollState)
             ,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Spacer(Modifier.height(windowPadding.calculateTopPadding()))
-            Spacer(Modifier.height(extendedHeight))
-            val allStreaks by streakRepo.allStreaks.collectAsState()
+            Spacer(Modifier.height(extendedHeight + windowPadding.calculateTopPadding()))
+            val allStreaks by streakApplicationState.allStreaks.collectAsState()
             allStreaks.forEach { (_, cached) ->
-                StreakItemComposable(streakRepo, cached.value ?: return@forEach)
+                StreakItemComposable(streakApplicationState, cached.value ?: return@forEach)
             }
             val screens = LocalScreens.current
             Box(
@@ -172,7 +169,7 @@ fun StreaksScreen(streakRepo: StreakRepo) {
 }
 
 @Composable
-private fun StreakItemComposable(streakRepo: StreakRepo, streak: StreakExtendable.StreakItem) {
+private fun StreakItemComposable(streakApplicationState: StreakApplicationState, streak: StreakExtendable.StreakItem) {
     val screens = LocalScreens.current
     Column(
         Modifier
@@ -210,13 +207,13 @@ private fun StreakItemComposable(streakRepo: StreakRepo, streak: StreakExtendabl
             Text(streak.title, style = TypoStyle(Theme.primary, FontSize.MEDIUM), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val timestampraw by remember(streak) {
-            streakRepo.dayFlow.map {
+            streakApplicationState.dayFlow.map {
                 if(streak.timespan == StreakExtendable.Timespan.Day) it.toEpochDay() else it.asUnixWeek().week
             }
         }.collectAsState(null)
         val timestamp = timestampraw
         val current = if(timestamp != null) {
-            val currentRaw by streakRepo.getCurrentStreakValue(streak, timestamp)
+            val currentRaw by streakApplicationState.getCurrentStreakValue(streak, timestamp)
                 .collectAsState()
             currentRaw
         } else null
@@ -230,8 +227,8 @@ private fun StreakItemComposable(streakRepo: StreakRepo, streak: StreakExtendabl
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 if(timestamp != null) {
-                    val currentStreak by streakRepo.getCurrentStreak(streak, timestamp).collectAsState()
-                    val previousRaw by streakRepo.getCurrentStreak(streak, timestamp - 1).collectAsState()
+                    val currentStreak by streakApplicationState.getCurrentStreak(streak, timestamp).collectAsState()
+                    val previousRaw by streakApplicationState.getCurrentStreak(streak, timestamp - 1).collectAsState()
                     val previous = previousRaw ?: 0
                     val current = currentStreak ?: 0
                     val color = if(current == 0 && previous != 0)

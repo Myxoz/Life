@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.def
-import com.myxoz.life.core.sumOf
+import com.myxoz.life.core.sumOfDuration
 import com.myxoz.life.dayoverview.overview.DateText
 import com.myxoz.life.lifecore.android.ScreenTimeCollector.AccUsageDataSession
 import com.myxoz.life.lifeui.modifiers.edgeToEdgeGradient
@@ -117,7 +117,7 @@ fun ScreenTimeOverview(screenTimeOverviewModel: ScreenTimeOverviewModel) {
                     val fullScreenSyncable = associatedDaySummary
                     val otherScreenTime =
                         if(fullScreenSyncable != null)
-                            (fullScreenSyncable.screenTime - displayedEntries?.sumOf { it.duration }.def(Duration.ZERO)).formatDuration(false)
+                            (fullScreenSyncable.screenTime - displayedEntries?.sumOfDuration { it.duration }.def(Duration.ZERO)).formatDuration(false)
                         else
                             "???"
                     Text(
