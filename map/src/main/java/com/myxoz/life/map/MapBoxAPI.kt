@@ -1,10 +1,9 @@
-package com.myxoz.life
+package com.myxoz.life.map
 
 import android.content.Context
 import android.util.Log
 import androidx.annotation.StringRes
 import com.myxoz.life.storage.api.LifeJSONObject
-import com.myxoz.life.ui.map.MapDisplayState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -12,7 +11,7 @@ import java.net.URL
 import java.net.URLEncoder
 import java.net.UnknownHostException
 
-object MapBoxAPI {
+internal object MapBoxAPI {
     suspend fun getWithMapboxToken(
         context: Context,
         baseUrl: String,

@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.map
+package com.myxoz.life.map
 
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -6,22 +6,16 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.myxoz.life.api.API
-import com.myxoz.life.api.syncables.LocationSyncable
 import com.myxoz.life.core.def
-import com.myxoz.life.core.nullIfEmpty
+import com.myxoz.life.presentation.LocationFormatting
 import com.myxoz.life.storage.api.syncables.LocationSyncable
 import com.myxoz.life.storage.interfaces.LocationInterface
-import com.myxoz.life.ui.map.MapDisplayState.DisplayedLifeLocation
-import com.myxoz.life.ui.map.MapDisplayState.EditingLocation
-import com.myxoz.life.utils.def
-import com.myxoz.life.utils.nullIfEmpty
 
-sealed interface MapLocation {
+internal sealed interface MapLocation {
     val displayName: String
     val subTitle: String
 }
-sealed interface MapDisplayState {
+internal sealed interface MapDisplayState {
     class SearchPage(initialQuery: String?): MapDisplayState {
         var onlineSearchResults by mutableStateOf<List<ResolvedLocation>?>(null)
         var inputQuery by mutableStateOf(initialQuery ?: "")
@@ -31,7 +25,7 @@ sealed interface MapDisplayState {
         override val displayName: String = "Markierung"
         override val subTitle = "Lädt..."
         override fun toEditing(): EditingLocation = EditingLocation(
-            basedOnId = null,
+            basedOn = null,
             initialName = null,
             initialLatitute = lat,
             initialLongitude = longitude,
@@ -87,7 +81,7 @@ sealed interface MapDisplayState {
     }
 
     class EditingLocation(
-        val basedOnId: Long?,
+        val basedOn: LocationSyncable?,
         initialName: String?,
         initialLatitute: Double?,
         initialLongitude: Double?,
@@ -119,26 +113,6 @@ sealed interface MapDisplayState {
         var cityCountryInput by mutableStateOf(initialPlace?.let { "$it, " }.def("") + (initialCountry ?: "Germany"))
         var selectingCoordsOnMap by mutableStateOf(false)
         var ssid by mutableStateOf(initialSSID?:"")
-        fun convertToLocationSyncable(): Pair<LocationSyncable?, String?>{
-            val cityCountryMix = cityCountryInput.split(",")
-            if(cityCountryMix.size !in 1..2) return null to "Stadt, Land sollte genau ein Komma enthalten"
-            val (coords, returnString) = coordsToTuple(coordsField)
-            if(coords == null) return null to returnString
-            val (lat, longitude) = coords
-            return LocationSyncable(
-                displayName.nullIfEmpty() ?: return null to "Gib einen Name ein",
-                longitude,
-                lat,
-                radiusMField.toIntOrNull()?.takeIf { it != 0 } ?: return null to "Gib ein Zahl > 0 als Radius ein z.B. 10",
-                ssid.nullIfEmpty(),
-                streetField.nullIfEmpty(),
-                numberField.nullIfEmpty(),
-                if(cityCountryMix.size == 2) cityCountryMix[0].trim() else null,
-                cityCountryMix[if(cityCountryMix.size == 1) 0 else 1].trim(),
-                basedOnId ?: API.generateId()
-            ) to null
-        }
-
         fun setCoords(content: String) {
             val coordsJoined = coordsToTuple(content)
             lat = coordsJoined.first?.first
@@ -173,10 +147,10 @@ sealed interface MapDisplayState {
         }
     }
 }
-sealed interface LocationDisplayable: Adressable, PinPointable, Editable {
+internal sealed interface LocationDisplayable: Adressable, PinPointable, Editable {
     val displayName: String
-    override fun toEditing() = EditingLocation(
-        (this as? DisplayedLifeLocation)?.id,
+    override fun toEditing() = MapDisplayState.EditingLocation(
+        (this as? MapDisplayState.DisplayedLifeLocation)?.location,
         this.displayName,
         this.lat,
         this.longitude,
@@ -185,7 +159,7 @@ sealed interface LocationDisplayable: Adressable, PinPointable, Editable {
         this.number,
         this.city,
         this.country,
-        (this as? DisplayedLifeLocation)?.ssid,
+        (this as? MapDisplayState.DisplayedLifeLocation)?.ssid,
     )
 
     fun toCoords(): String {
@@ -193,13 +167,13 @@ sealed interface LocationDisplayable: Adressable, PinPointable, Editable {
     }
 
     fun toDMS(): String? {
-        return LocationSyncable.coordsToDMS(lat ?: return null, longitude ?: return null)
+        return LocationFormatting.coordsToDMS(lat ?: return null, longitude ?: return null)
     }
 }
-sealed interface Editable {
-    fun toEditing(): EditingLocation
+internal sealed interface Editable {
+    fun toEditing(): MapDisplayState.EditingLocation
 }
-interface Adressable {
+internal interface Adressable {
     val street: String?
     val number: String?
     val city: String?
@@ -211,12 +185,12 @@ interface Adressable {
         if (!stripCountry) append(", $country")
     }
 }
-interface PinPointable {
+internal interface PinPointable {
     val lat: Double?
     val longitude: Double?
     val radiusM: Int?
 }
 
-interface MapNeedsUpdates{
+internal interface MapNeedsUpdates {
     suspend fun keepUpdated(dbInterface: LocationInterface)
 }

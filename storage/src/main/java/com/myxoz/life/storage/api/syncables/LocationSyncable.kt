@@ -1,6 +1,6 @@
 package com.myxoz.life.storage.api.syncables
 
-data class LocationSyncable(
+data class LocationSyncable internal constructor(
     val name: String,
     val longitude: Double,
     val lat: Double,

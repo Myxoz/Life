@@ -1,0 +1,229 @@
+package com.myxoz.life.map.components
+
+import android.annotation.SuppressLint
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.times
+import com.myxoz.life.lifeui.modifiers.rippleClick
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.pow
+
+internal class ThreeStateBottomSheetState(
+    val initialState: SheetValue,
+) {
+    var state by mutableStateOf(initialState)
+        private set
+    var height by mutableFloatStateOf(0f)
+        private set
+    var snapHeightPx by mutableFloatStateOf(0f)
+        private set
+    var partialToFullProgress by mutableFloatStateOf(if(initialState == SheetValue.Expanded) 1f else 0f)
+        private set
+    var partialToCollapsed by mutableFloatStateOf(if(initialState == SheetValue.Collapsed) 1f else 0f)
+        private set
+    private var lastVelocity by mutableFloatStateOf(0f)
+    private var screenHeightPx by mutableFloatStateOf(0f)
+    private var collapsedSheetHeight by mutableFloatStateOf(0f)
+    suspend fun expandTo(stateLevel: SheetValue){
+        animateTo(stateLevel)
+    }
+    private var isInitial = true
+    private fun updateLayout(screenHeightPx: Float, collapsedSheetHeight: Float) {
+        val screenHeightHasUpdated = screenHeightPx != this.screenHeightPx
+        this.screenHeightPx = screenHeightPx
+        this.snapHeightPx = screenHeightPx * .7f
+        this.collapsedSheetHeight = collapsedSheetHeight
+        if(isInitial) {
+            applyNewHeight(initialState.heightPx())
+            isInitial = false
+        } else if(screenHeightHasUpdated) {
+            applyNewHeight(state.heightPx())
+        }
+    }
+    private fun getSnapTarget(): SheetValue {
+        if(lastVelocity > 0f  && height < snapHeightPx) return SheetValue.Collapsed
+        if((lastVelocity > 0f && height > snapHeightPx && height <= screenHeightPx) || (lastVelocity < 0f && height < snapHeightPx)) return SheetValue.Partial
+        return SheetValue.Expanded
+    }
+    private suspend fun animateTo(target: SheetValue) {
+        animate(
+            height,
+            target.heightPx(),
+            lastVelocity,
+        ){ animationValue, v ->
+            applyNewHeight(animationValue)
+            lastVelocity = v
+        }
+    }
+    private fun applyNewHeight(newHeight: Float) {
+        val partial = SheetValue.Partial.heightPx()
+        val expanded = SheetValue.Expanded.heightPx()
+        val collapsed = SheetValue.Collapsed.heightPx()
+        height = newHeight
+        state = when {
+            newHeight <= collapsed -> SheetValue.Collapsed
+            newHeight >= expanded -> SheetValue.Expanded
+            else -> SheetValue.Partial
+        }
+        partialToFullProgress = ((height - partial) / (expanded - partial)).coerceIn(0f, 1f)
+        partialToCollapsed = ((height - collapsed) / (partial - collapsed)).coerceIn(0f, 1f)
+    }
+    private fun SheetValue.heightPx(): Float{
+        return when(this){
+            SheetValue.Collapsed -> collapsedSheetHeight
+            SheetValue.Partial -> snapHeightPx
+            SheetValue.Expanded -> screenHeightPx
+        }
+    }
+    private suspend fun handleDrop() {
+        animateTo(getSnapTarget())
+    }
+    private suspend fun previewPredictiveBack(progress: Flow<BackEventCompat>) {
+        val ititialOffset = height
+        try {
+            progress.collect { backEvent ->
+                height = ititialOffset * (1-backEvent.progress.pow(0.5f) * .25f)
+            }
+            expandTo(SheetValue.Collapsed)
+        } catch (_: CancellationException) {
+            // This block is executed if the gesture is cancelled.
+            height = ititialOffset
+        }
+    }
+    enum class SheetValue {
+        Collapsed,
+        Partial,
+        Expanded
+    }
+    companion object {
+        @SuppressLint("StateFlowValueCalledInComposition")
+        @OptIn(ExperimentalFoundationApi::class)
+        @Composable
+        fun ThreeStateBottomSheet(
+            state: ThreeStateBottomSheetState,
+            collapsedSheetHeight: Dp,
+            color: Color,
+            innerPadding: PaddingValues,
+            content: @Composable () -> Unit,
+        ) {
+            BoxWithConstraints(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                val density = LocalDensity.current
+                val screenHeightPx = with(density) { maxHeight.toPx()  }
+                SideEffect {
+                    state.updateLayout(screenHeightPx, with(density) { collapsedSheetHeight.toPx() })
+                }
+
+                val shape = remember {
+                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                }
+                PredictiveBackHandler(state.state != SheetValue.Collapsed, state::previewPredictiveBack)
+                val heightDp by remember {
+                    derivedStateOf {
+                        with(density) { state.height.toDp() }
+                    }
+                }
+                val coroutineScope = rememberCoroutineScope()
+                Box(
+                    Modifier
+                        .height(heightDp)
+                        .background(color, shape)
+                        .clip(shape)
+                        .pointerInput(Unit){
+                            detectVerticalDragGestures(
+                                onDragEnd = {
+                                    coroutineScope.launch {
+                                        state.handleDrop()
+                                    }
+                                },
+                            ){ _, d ->
+                                state.lastVelocity = d
+                                state.applyNewHeight(state.height - d)
+                            }
+                        }
+                        .rippleClick(state.state == SheetValue.Collapsed) {
+                            coroutineScope.launch {
+                                state.expandTo(SheetValue.Partial)
+                            }
+                        }
+                        .padding(
+                            top = state.partialToFullProgress * innerPadding.calculateTopPadding()
+                        )
+                ) {
+                    MeasuredSheetContent(
+                        {}
+                    ) {
+                        content()
+                    }
+                }
+            }
+        }
+
+    }
+}
+
+@Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
+@Composable
+internal fun MeasuredSheetContent(
+    onHeightChanged: (Dp) -> Unit,
+    content: @Composable () -> Unit
+) {
+    val density = LocalDensity.current
+    Layout(
+        content = {
+            Column(
+                modifier = Modifier.onGloballyPositioned { coordinates ->
+                    val heightPx = coordinates.size.height
+                    val heightDp = with(density) { heightPx.toDp() }
+                    onHeightChanged(heightDp)
+                }
+            ) {
+                content()
+            }
+        }
+    ) { measurables, constraints ->
+        val placeable = measurables.first().measure(
+            constraints.copy(maxHeight = Constraints.Infinity)
+        )
+
+        layout(width = constraints.maxWidth, height = constraints.maxHeight) {
+            placeable.placeRelative(0, 0)
+        }
+    }
+}

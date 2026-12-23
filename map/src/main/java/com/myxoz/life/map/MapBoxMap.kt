@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.map
+package com.myxoz.life.map
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
@@ -41,18 +41,16 @@ import com.mapbox.maps.plugin.annotation.generated.PolygonAnnotationOptions
 import com.mapbox.maps.plugin.gestures.OnMapClickListener
 import com.mapbox.maps.plugin.locationcomponent.createDefault2DPuck
 import com.mapbox.maps.plugin.locationcomponent.location
-import com.myxoz.life.LocalSettings
-import com.myxoz.life.R
-import com.myxoz.life.Theme
-import com.myxoz.life.ui.map.MapRepo.Companion.circleRing
+import com.myxoz.life.lifecore.settings.Feature
+import com.myxoz.life.lifecore.settings.LocalSettings
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.OldColors
-import com.myxoz.life.background.settings.Settings
 import kotlinx.coroutines.launch
 
 @OptIn(MapboxExperimental::class)
 @Composable
-fun MapBoxMap(mapRepo: MapRepo, innerPadding: PaddingValues){
-    val state = mapRepo.sheetState
+internal fun MapBoxMap(mapApplicationState: MapApplicationState, innerPadding: PaddingValues){
+    val state = mapApplicationState.sheetState
     var mapBoxInitialRender by remember { mutableStateOf(false) }
 
     val density = LocalDensity.current
@@ -72,7 +70,7 @@ fun MapBoxMap(mapRepo: MapRepo, innerPadding: PaddingValues){
     MapboxMap(
         Modifier
             .fillMaxWidth(),
-        mapViewportState = mapRepo.cameraOptions,
+        mapViewportState = mapApplicationState.cameraOptions,
         attribution = { Attribution(Modifier.padding(innerPadding).padding(bottom = shrunkArea)) },
         logo = { Logo(Modifier.padding(innerPadding).padding(bottom = shrunkArea)) },
         compass = { Compass(Modifier.padding(innerPadding)) },
@@ -85,7 +83,7 @@ fun MapBoxMap(mapRepo: MapRepo, innerPadding: PaddingValues){
         },
         onMapClickListener = OnMapClickListener {
             coroutineScope.launch {
-                mapRepo.clickedOn(it)
+                mapApplicationState.clickedOn(it)
             }
             true
         },
@@ -101,10 +99,10 @@ fun MapBoxMap(mapRepo: MapRepo, innerPadding: PaddingValues){
         }
     ) {
         val settings = LocalSettings.current
-        val isLocationEnabled by settings.has(Settings.Feature.MapBoxLocation).collectAsState()
+        val isLocationEnabled by settings.has(Feature.ShowLocationOnMap).collectAsState()
         MapEffect(Unit) {
-            val pendingMapState = mapRepo.pendingMapState
-            if(pendingMapState != null) mapRepo.cameraOptions.setCameraOptions(pendingMapState)
+            val pendingMapState = mapApplicationState.pendingMapState
+            if(pendingMapState != null) mapApplicationState.cameraOptions.setCameraOptions(pendingMapState)
         }
         MapEffect(isLocationEnabled) {
             it.location.enabled = isLocationEnabled
@@ -113,7 +111,7 @@ fun MapBoxMap(mapRepo: MapRepo, innerPadding: PaddingValues){
             it.location.locationPuck = createDefault2DPuck(withBearing = true)
             it.location.puckBearing = PuckBearing.HEADING
             it.mapboxMap.subscribeCameraChangedCoalesced { state ->
-                mapRepo.saveCameraPosition(state.cameraState)
+                mapApplicationState.saveCameraPosition(state.cameraState)
             }
         }
         val density = LocalDensity.current
@@ -134,20 +132,20 @@ fun MapBoxMap(mapRepo: MapRepo, innerPadding: PaddingValues){
                     .build()
             )
         }
-        val allLocations by mapRepo.allLocations.collectAsState()
-        val displayMarker by mapRepo.state.collectAsState()
+        val allLocations by mapApplicationState.allLocations.collectAsState()
+        val displayMarker by mapApplicationState.state.collectAsState()
         val displayedPolygon by remember { derivedStateOf {
             val stackItem = displayMarker
             (allLocations + listOfNotNull(displayMarker as? MapDisplayState.ResolvedLocation))
                 .mapNotNull { loc ->
                     val asLifeLocation = loc as? MapDisplayState.DisplayedLifeLocation
                     val isDisplayedLifeLocation = (stackItem is MapDisplayState.DisplayedLifeLocation && asLifeLocation?.id == stackItem.id)
-                    val isEditedLifeLocation = (stackItem is MapDisplayState.EditingLocation && stackItem.basedOnId != null && asLifeLocation?.id == stackItem.basedOnId)
+                    val isEditedLifeLocation = (stackItem is MapDisplayState.EditingLocation && stackItem.basedOn != null && asLifeLocation?.id == stackItem.basedOn.id)
                     val isAditionalLocation = loc is MapDisplayState.ResolvedLocation
                     val lat = (if(isEditedLifeLocation) stackItem.lat else loc.lat) ?: return@mapNotNull null
                     val longitude = (if(isEditedLifeLocation) stackItem.longitude else loc.longitude) ?: return@mapNotNull null
                     val radiusM = (if(isEditedLifeLocation) stackItem.radiusM else loc.radiusM) ?: return@mapNotNull null
-                    val ring = circleRing(longitude, lat, radiusM.toDouble())
+                    val ring = MapApplicationState.circleRing(longitude, lat, radiusM.toDouble())
                     val polygon = PolygonAnnotationOptions().withPoints(listOf(ring))
                     if (isDisplayedLifeLocation || isEditedLifeLocation || isAditionalLocation) {
                         polygon.withFillColor(OldColors.SELECTED.copy(alpha = 0.5f).toArgb())

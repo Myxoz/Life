@@ -27,11 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import androidx.navigation.toRoute
 import com.myxoz.life.alarm.screens.AlarmScreen
 import com.myxoz.life.alarm.screens.AlarmSoundSettings
@@ -60,6 +58,9 @@ import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rememberTextSelectionColors
 import com.myxoz.life.lifeui.reusedcompose.systemColorScheme
+import com.myxoz.life.map.MapApplicationState
+import com.myxoz.life.map.MapBoxMap
+import com.myxoz.life.map.MapViewModel
 import com.myxoz.life.menu.DebugScreen
 import com.myxoz.life.menu.InformationComposable
 import com.myxoz.life.menu.MoreMenuComposable
@@ -77,14 +78,10 @@ import com.myxoz.life.transactions.feed.TransactionFeed
 import com.myxoz.life.transactions.mycard.MyCard
 import com.myxoz.life.transactions.overview.TransactionOverview
 import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
-import com.myxoz.life.ui.map.MapBoxMap
 import com.myxoz.life.ui.person.Contacts
 import com.myxoz.life.ui.person.FullScreenDebt
 import com.myxoz.life.ui.person.PersonalDebtViewModel
 import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
-import com.myxoz.life.ui.streaks.EditStreaksScreen
-import com.myxoz.life.ui.streaks.StreakFullScreen
-import com.myxoz.life.ui.streaks.StreaksScreen
 import com.myxoz.life.ui.wrapped.LifeWrappedScreen
 import com.myxoz.life.vsc.commits.CommitViewModel
 import com.myxoz.life.vsc.commits.FullScreenCommit
@@ -347,27 +344,31 @@ class MainActivity : ComponentActivity() {
                     composable<NavPath.Menu.Streak.AllStreaks> {
                         Text("All Streaks TODO")
                     }
-                    composable<NavPath.Menu.Streak.SpecificStreak> {
+                    composable<NavPath.Menu.Streak.SpecificStreak.FullScreen> {
                         Text("Specific Streak TODO")
+                    }
+                    composable<NavPath.Menu.Streak.SpecificStreak.EditStreak> {
+                        Text("Edit Streak TODO")
+                    }
+
+                    // Map
+                    composable<NavPath.Menu.Map>{
+                        val initialId = it.toRoute<NavPath.Menu.Map>()
+                        val viewModel = viewModel {
+                            MapViewModel(
+                                activityScopedState.mapApplicationState,
+                                dbInterface.locationInterface,
+                                initialId.focusedLocation
+                            )
+                        }
+                        MapBoxMap(activityScopedState.mapApplicationState)
                     }
 
                     //  ---------- Menu ----------
                     composable(NavPath.Menu.LIFE_WRAPPED) {
                         LifeWrappedScreen(activityScopedState.wrappedActivityViewModel)
                     }
-                    composable(
-                        NavPath.Menu.MAP,
-                        exitTransition = {
-                            slideOutHorizontally { it }
-                        },
-                        enterTransition = {
-                            slideInHorizontally { it }
-                        },
 
-                        )
-                    {
-                        MapBoxMap(activityScopedState.mapRepo)
-                    }
 
                         //  ---------- Menu -> Contacts ----------
                         composable(NavPath.Menu.CONTACTS) {
@@ -383,20 +384,6 @@ class MainActivity : ComponentActivity() {
                         composable(NavPath.Menu.Contacts.DEBT_DISPLAY.asTemplate, NavPath.Menu.Contacts.DEBT_DISPLAY.asLongArg()) {
                             val personalDebtViewModel = viewModel<PersonalDebtViewModel>(factory = screenScopedViewModelFactory)
                             FullScreenDebt(personalDebtViewModel)
-                        }
-
-                        //  ---------- Menu -> Streak ----------
-                        composable(NavPath.Menu.STREAK) {
-                            StreaksScreen(activityScopedState.streakRepo)
-                        }
-                        composable(NavPath.Menu.Streak.FULL_SCREEN_STREAK.asTemplate, arguments = listOf(
-                            navArgument(NavPath.Menu.Streak.FULL_SCREEN_STREAK.parameterName) { type = NavType.LongType }
-                        )){
-                            val streakId = it.arguments?.getLong(NavPath.Menu.Streak.FULL_SCREEN_STREAK.parameterName) ?: return@composable
-                            StreakFullScreen(activityScopedState.streakRepo, streakId)
-                        }
-                        composable(NavPath.Menu.Streak.EDIT_SCREEN_STREAK) {
-                            EditStreaksScreen(activityScopedState.streakRepo)
                         }
                 }
                 LaunchedEffect(Unit) {

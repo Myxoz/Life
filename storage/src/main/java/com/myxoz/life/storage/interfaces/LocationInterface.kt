@@ -1,5 +1,6 @@
 package com.myxoz.life.storage.interfaces
 
+import com.myxoz.life.storage.api.API
 import com.myxoz.life.storage.api.helper.SyncHelper
 import com.myxoz.life.storage.api.helper.SyncHelper.Companion.saveAndRequestSync
 import com.myxoz.life.storage.api.syncables.LocationSyncable
@@ -32,6 +33,15 @@ class LocationInterface internal constructor(
         _cache.overwrite(location.id, location)
     }
 
+    suspend fun mergeLocation(backingLocation: LocationSyncable?,
+        name: String, longitude: Double, lat: Double, radiusM: Int, ssid: String?,
+        street: String?, number: String?, city: String?, country: String
+    ): LocationSyncable {
+        val loc = LocationSyncable(name, longitude, lat, radiusM, ssid, street, number, city, country, backingLocation?.id ?: API.generateId())
+        updateAndStage(loc)
+        return loc
+    }
+
     suspend fun updateAndStage(location: LocationSyncable){
         location.saveAndRequestSync(syncHelper)
         updateCached(location)
@@ -56,7 +66,7 @@ class LocationInterface internal constructor(
 
     suspend fun queryByCoordinate(targetLat: Double, targetLon: Double, allLocations: List<LocationSyncable>? = null): LocationSyncable? {
         val allLocations = if(allLocations != null) allLocations else {
-            getAllLocations()
+            requestFetchAllLocations()
             _cache.allValuesFlow.first()
         }
 
@@ -91,12 +101,12 @@ class LocationInterface internal constructor(
         readLocationsDao.queryLocation(street, number, city)?.fromEntity()
     init {
         appScope.launch {
+            requestedAllLocations = true
             _cache.overwriteAll(
                 readLocationsDao.getAllLocations().map {
                     it.id to it.fromEntity()
                 }
             )
-            requestedAllLocations = true
         }
     }
 }

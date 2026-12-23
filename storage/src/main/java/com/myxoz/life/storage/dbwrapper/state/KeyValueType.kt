@@ -22,6 +22,11 @@ internal sealed interface KeyValueType<T> {
         override fun encode(value: Int): String = value.toString()
     }
 
+    object DoubleType: KeyValueType<Double> {
+        override fun decode(value: String): Double? = value.toDoubleOrNull()
+        override fun encode(value: Double): String = value.toString()
+    }
+
     object DurationType: KeyValueType<Duration> {
         override fun decode(value: String): Duration? = value.toLongOrNull()?.nanoseconds
         override fun encode(value: Duration): String = value.inWholeNanoseconds.toString()

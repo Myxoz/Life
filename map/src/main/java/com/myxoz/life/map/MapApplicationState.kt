@@ -1,17 +1,24 @@
-package com.myxoz.life.ui.map
+package com.myxoz.life.map
 
+import android.annotation.SuppressLint
+import android.content.Context
 import androidx.compose.runtime.snapshotFlow
-import androidx.core.content.edit
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.CameraState
 import com.mapbox.maps.extension.compose.animation.viewport.MapViewportState
-import com.myxoz.life.android.integration.MapBoxAPI
-import com.myxoz.life.api.syncables.LocationSyncable
-import com.myxoz.life.storage.interfaces.DatabaseInterface
-import com.myxoz.life.subscribeToColdFlow
-import com.myxoz.life.ui.ThreeStateBottomSheetState
-import com.myxoz.life.utils.def
+import com.myxoz.life.core.def
+import com.myxoz.life.core.nullIfEmpty
+import com.myxoz.life.lifecore.flows.subscribeToColdFlow
+import com.myxoz.life.map.MapDisplayState.EditingLocation.Companion.coordsToTuple
+import com.myxoz.life.map.components.ThreeStateBottomSheetState
+import com.myxoz.life.storage.api.syncables.LocationSyncable
+import com.myxoz.life.storage.dbwrapper.state.KeyValueStore
+import com.myxoz.life.storage.dbwrapper.state.KeyValueStore.StoreScope.Companion.edit
+import com.myxoz.life.storage.interfaces.LocationInterface
+import com.myxoz.life.storage.stored.MapStored
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
@@ -26,68 +33,73 @@ import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.sin
 
-class MapRepo(
-    private val repos: DatabaseInterface
-) {
-    val sheetState = ThreeStateBottomSheetState(ThreeStateBottomSheetState.SheetValue.Partial)
-    val allLocations = repos.locationInterface.getAllLocations.map{ it.map{MapDisplayState.DisplayedLifeLocation(it)} }
-        .subscribeToColdFlow(repos.appScope, listOf())
+class MapApplicationState(
+    private val locationInterface: LocationInterface,
+    private val localSettings: KeyValueStore,
+    @SuppressLint("StaticFieldLeak") private val context: Context
+): ViewModel() {
+    internal val sheetState = ThreeStateBottomSheetState(ThreeStateBottomSheetState.SheetValue.Partial)
+    internal val allLocations = locationInterface.getAllLocations().map{
+        it.map{ MapDisplayState.DisplayedLifeLocation(it) }
+    }
+        .subscribeToColdFlow(viewModelScope, listOf())
 
-    val dbInterface = repos.locationInterface
     private val stack = MutableStateFlow<List<MapDisplayState>>(listOf(MapDisplayState.SearchPage(null)))
-    val state = stack.map(List<MapDisplayState>::last).subscribeToColdFlow(repos.appScope, MapDisplayState.SearchPage(null))
-    fun popStack() {
+    internal val state = stack.map(List<MapDisplayState>::last).subscribeToColdFlow(viewModelScope, MapDisplayState.SearchPage(null))
+    internal fun popStack() {
         stack.update {
             if(it.size > 1) it.dropLast(1) else it
         }
     }
-    fun pushToStack(item: MapDisplayState){
+    internal fun pushToStack(item: MapDisplayState){
         stack.update { it + item }
     }
-    var keepUpdatedJob: Job? = null
-    fun keepUpdatedIfNeeded(newStackItem: MapDisplayState){
+    internal var keepUpdatedJob: Job? = null
+    internal fun keepUpdatedIfNeeded(newStackItem: MapDisplayState){
         keepUpdatedJob?.cancel()
         if(newStackItem is MapNeedsUpdates) {
-             keepUpdatedJob = repos.appScope.launch {
-                newStackItem.keepUpdated(dbInterface)
+             keepUpdatedJob = viewModelScope.launch {
+                newStackItem.keepUpdated(locationInterface)
             }
         }
     }
-    fun updateLastStackItem(item: MapDisplayState){
+    internal fun updateLastStackItem(item: MapDisplayState){
         stack.update {
             val isPopable = it.size > 1
             if(isPopable) it.toMutableList().apply { set(size-1, item) } else it
         }
     }
 
-    val cameraOptions: MapViewportState by lazy {
+    internal val cameraOptions: MapViewportState by lazy {
         MapViewportState().apply {
             setCameraOptions {
-                zoom(repos.prefs.getFloat("map_zoom", 10f).toDouble())
-                center(Point.fromLngLat(repos.prefs.getFloat("map_center_long", 9.9872f).toDouble(), repos.prefs.getFloat("map_center_lat", 53.5488f).toDouble()))
-                pitch(repos.prefs.getFloat("map_pitch", 10f).toDouble())
-                bearing(repos.prefs.getFloat("map_bearing", 10f).toDouble())
+                zoom(localSettings.get(MapStored.Zoom.key, 10.0))
+                center(Point.fromLngLat(
+                    localSettings.get(MapStored.MapCenterLong.key, 9.9872),
+                    localSettings.get(MapStored.MapCenterLat.key, 53.5488)
+                ))
+                pitch(localSettings.get(MapStored.MapPitch.key, 10.0))
+                bearing(localSettings.get(MapStored.MapPitch.key, 10.0))
             }
         }
     }
-    fun saveCameraPosition(state: CameraState) {
-        repos.prefs.edit {
-            putFloat("map_zoom", state.zoom.toFloat())
-            putFloat("map_center_long", state.center.longitude().toFloat())
-            putFloat("map_center_lat", state.center.latitude().toFloat())
-            putFloat("map_pitch", state.pitch.toFloat())
-            putFloat("map_bearing", state.bearing.toFloat())
+    internal fun saveCameraPosition(state: CameraState) {
+        localSettings.edit {
+            set(MapStored.Zoom.key, state.zoom)
+            set(MapStored.MapCenterLong.key, state.center.longitude())
+            set(MapStored.MapCenterLat.key, state.center.latitude())
+            set(MapStored.MapPitch.key, state.pitch)
+            set(MapStored.MapBearing.key, state.bearing)
         }
     }
-    var pendingMapState: CameraOptions? = null
-    fun focusLocation(location: LocationDisplayable) {
-        val stackItem = location as? MapDisplayState.DisplayedLifeLocation ?: location as? MapDisplayState.ResolvedLocation
-        if(stackItem != null) pushToStack(stackItem)
+    internal var pendingMapState: CameraOptions? = null
+    fun focusLocation(location: LocationSyncable) {
+        pushToStack(MapDisplayState.DisplayedLifeLocation(location))
 
         val targetMetersOnScreen = 2 * location.radiusM.takeIf { it != 0 }.def(10) / .002f
         val metersPerPixel = targetMetersOnScreen / getScreenWidthSynchronously()
-        val lat = location.lat ?: return
-        val longitude = location.longitude ?: return
+        val lat = location.lat
+        val longitude = location.longitude
         val zoom = ln(EARTH_R * cos(Math.toRadians(lat)) / metersPerPixel) / ln(2.0)
         println("Trying to focus: $lat, $longitude")
         val shouldCameraState = CameraOptions.Builder().apply {
@@ -102,7 +114,7 @@ class MapRepo(
             cameraOptions.setCameraOptions(shouldCameraState)
     }
 
-    suspend fun animateSelectLocation(location: LocationDisplayable, newComposition: Boolean = false) {
+    internal suspend fun animateSelectLocation(location: LocationDisplayable, newComposition: Boolean = false) {
         val stackItem = location as? MapDisplayState.DisplayedLifeLocation ?: location as? MapDisplayState.ResolvedLocation
         if(stackItem != null) pushToStack(stackItem)
 
@@ -124,21 +136,35 @@ class MapRepo(
                 .build()
         )
     }
-    fun getScreenWidthSynchronously(): Float {
-        return repos.context.resources.displayMetrics.widthPixels.toFloat()
-    }
-    suspend fun queryByCoordinate(lat: Double, long: Double, cached: List<LocationSyncable>?) =
-        repos.locationInterface.queryByCoordinate(lat, long, cached)
-    suspend fun saveAndStage(location: LocationSyncable) = repos.locationInterface.updateAndStage(location)
-    suspend fun saveEdited(location: MapDisplayState.EditingLocation): String? {
-        val (location, error) = location.convertToLocationSyncable()
-        if(location == null) return error
+    internal fun getScreenWidthSynchronously(): Float =
+        context.resources.displayMetrics.widthPixels.toFloat()
+    internal suspend fun queryByCoordinate(lat: Double, long: Double, cached: List<LocationSyncable>?) =
+        locationInterface.queryByCoordinate(lat, long, cached)
+    internal suspend fun saveAndStage(location: LocationSyncable) = locationInterface.updateAndStage(location)
+    internal suspend fun saveEdited(location: MapDisplayState.EditingLocation): String? {
+        val cityCountryMix = location.cityCountryInput.split(",")
+        if(cityCountryMix.size !in 1..2) return "Stadt, Land sollte genau ein Komma enthalten"
+        val (coords, returnString) = coordsToTuple(location.coordsField)
+        if(coords == null) return returnString
+        val (lat, longitude) = coords
+        val location = locationInterface.mergeLocation(
+            location.basedOn,
+            location.displayName.nullIfEmpty() ?: return "Gib einen Name ein",
+            longitude,
+            lat,
+            location.radiusMField.toIntOrNull()?.takeIf { it != 0 } ?: return "Gib ein Zahl > 0 als Radius ein z.B. 10",
+            location.ssid.nullIfEmpty(),
+            location.streetField.nullIfEmpty(),
+            location.numberField.nullIfEmpty(),
+            if(cityCountryMix.size == 2) cityCountryMix[0].trim() else null,
+            cityCountryMix[if(cityCountryMix.size == 1) 0 else 1].trim(),
+        )
         popStack()
         saveAndStage(location)
         updateLastStackItem(MapDisplayState.DisplayedLifeLocation(location))
-        return error
+        return null
     }
-    suspend fun clickedOn(point: Point) {
+    internal suspend fun clickedOn(point: Point) {
         val currentStackItem = state.value
         val asEditing = currentStackItem as? MapDisplayState.EditingLocation
         if(asEditing != null) return asEditing.handleMapClick(point.latitude(), point.longitude())
@@ -151,17 +177,13 @@ class MapRepo(
         if(update) updateLastStackItem(newStackItem) else pushToStack(newStackItem)
     }
 
-    suspend fun loadSearchResults(query: String): List<MapDisplayState.ResolvedLocation>? {
+    internal suspend fun loadSearchResults(query: String): List<MapDisplayState.ResolvedLocation>? {
         if(query.isBlank()) return null
-        return MapBoxAPI.getLocationListFromAPIResponse(MapBoxAPI.forwardGeocode(repos.context, query) ?: return null)
+        return MapBoxAPI.getLocationListFromAPIResponse(MapBoxAPI.forwardGeocode(context, query) ?: return null)
     }
 
-    suspend fun openAtPage(page: MapDisplayState) {
-        pushToStack(page)
-        if(page is LocationDisplayable) animateSelectLocation(page, true)
-    }
     init {
-        repos.appScope.launch {
+        viewModelScope.launch {
             state.collect {
                 keepUpdatedIfNeeded(it)
             }
@@ -169,7 +191,7 @@ class MapRepo(
     }
 
 
-    companion object {
+    internal companion object {
         const val EARTH_R = 6_371_000.0 // meters
         fun circleRing(
             centerLon: Double,

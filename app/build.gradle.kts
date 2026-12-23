@@ -69,10 +69,9 @@ dependencies {
     implementation(project(":quiz"))
     implementation(project(":todos"))
     implementation(project(":menu"))
+    implementation(project(":map"))
 
     implementation(libs.androidx.compose.material3)
-    implementation(libs.maps.compose.ndk27)
-    implementation(libs.android.ndk27)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
