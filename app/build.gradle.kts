@@ -70,6 +70,7 @@ dependencies {
     implementation(project(":todos"))
     implementation(project(":menu"))
     implementation(project(":map"))
+    implementation(project(":person"))
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.core.ktx)

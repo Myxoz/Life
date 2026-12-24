@@ -33,6 +33,7 @@ import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.fullscreenevent.EditDisplayable
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
 import com.myxoz.life.lifeui.components.ActionBar
+import com.myxoz.life.lifeui.helper.resolveBank
 import com.myxoz.life.lifeui.modifiers.SCREENMAXWIDTH
 import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
@@ -46,7 +47,6 @@ import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.BankingFormating.formatCents
 import com.myxoz.life.presentation.R
 import com.myxoz.life.presentation.time.formatDayTime
-import com.myxoz.life.transactions.helper.resolveBank
 import java.time.ZoneId
 
 @Composable
@@ -112,7 +112,7 @@ fun TransactionOverview(transactionOverviewViewModel: TransactionOverviewViewMod
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    val resolvedBank by resolveBank(context, transactionOverviewViewModel.largeDataCache, transaction.iban)
+                    val resolvedBank by resolveBank(context, transactionOverviewViewModel.bankParser, transaction.iban)
                     val resolvedPerson by transactionOverviewViewModel.personWithIban.collectAsState(null)
                     BankCard(
                         transaction.displayName,

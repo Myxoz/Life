@@ -17,7 +17,6 @@ class LargeDataCache {
             split[7].trim('"')
         )
     }
-    suspend fun resolveIban(context: Context, iban: String) = bankMap.get(context, iban.substring(4, 4+8))
 
     // From https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Nummerierung/ONRufnr/Einteilung_ONB/start.html?r=1
     val vorwahlMap = LDCStore("vorwahlen.csv") {

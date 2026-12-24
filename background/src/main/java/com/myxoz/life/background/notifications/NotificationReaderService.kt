@@ -5,7 +5,7 @@ import android.app.Person
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import com.myxoz.life.background.autodetect.PhoneNumberParser
+import com.myxoz.life.background.autodetect.AutoDetectPhoneNumberParser
 import com.myxoz.life.core.minus
 import com.myxoz.life.core.plus
 import com.myxoz.life.core.roundToNearest15Min
@@ -116,10 +116,10 @@ class NotificationReaderService : NotificationListenerService() {
     }
 
     private fun PersonSyncable.matchesWhatsAppNumber(phoneNumber: String): Boolean {
-        val whatsapp = socials.find { it.platform == SocialEventPlatform.WhatsApp && (it.handle?.matches(PhoneNumberParser.numberRegex) ?: false) }
+        val whatsapp = socials.find { it.platform == SocialEventPlatform.WhatsApp && (it.handle?.matches(AutoDetectPhoneNumberParser.numberRegex) ?: false) }
         val whatsAppNumber = whatsapp?.handle
-        if(whatsAppNumber != null) return PhoneNumberParser.areEqual(whatsAppNumber, phoneNumber)
-        return PhoneNumberParser.areEqual(this.phoneNumber ?: return false, phoneNumber)
+        if(whatsAppNumber != null) return AutoDetectPhoneNumberParser.areEqual(whatsAppNumber, phoneNumber)
+        return AutoDetectPhoneNumberParser.areEqual(this.phoneNumber ?: return false, phoneNumber)
     }
 
     override fun onNotificationRemoved(unreliableSBN: StatusBarNotification?) {

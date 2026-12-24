@@ -28,12 +28,13 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.myxoz.life.core.getAge
 import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
 import com.myxoz.life.dayoverview.overview.confetti
 import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.shapes.MaterialShapes
 import com.myxoz.life.lifeui.shapes.toShape
 import com.myxoz.life.lifeui.theme.FontFamily
@@ -43,7 +44,6 @@ import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.lifeui.time.updatingToday
 import com.myxoz.life.storage.api.syncables.PersonSyncable
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 @Composable
 internal fun BirthdayBlock(dayOverviewViewModel: DayOverviewViewModel) {
@@ -116,7 +116,7 @@ private fun PersonPictureWithAge(person: PersonSyncable, dayOverviewViewModel: D
             Text(person.name, style = TypoStyle(Theme.secondary, FontSize.MEDIUM), textAlign = TextAlign.Center)
         }
 
-        val age = if(person.birthday == null) null else ChronoUnit.YEARS.between(person.birthday, today)
+        val age = if(person.birthday == null) null else person.birthday!!.getAge(today)
 
         Text(
             age.toString(),

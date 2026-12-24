@@ -9,5 +9,5 @@ data class TransactionSplitSyncable internal constructor(
     val remoteId: String?,
     val parts: List<TransactionSplitPart>
 ): Syncable {
-    internal val key = syncableId to remoteId
+    val key = syncableId to remoteId
 }

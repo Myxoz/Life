@@ -82,7 +82,7 @@ internal object AutoDetectPhoneCallDetector {
                     ),
                     "Anruf",
                     allPeople.mapNotNull { person ->
-                        if (PhoneNumberParser.areEqual(
+                        if (AutoDetectPhoneNumberParser.areEqual(
                                 person.phoneNumber ?: return@mapNotNull null,
                                 it.number
                             )

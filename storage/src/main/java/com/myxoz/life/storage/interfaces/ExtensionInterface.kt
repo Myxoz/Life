@@ -109,30 +109,28 @@ class ExtensionInterface internal constructor(
         }
     }
 
-    companion object {
-        inline fun <reified T: ExtensionSyncable.Extendable> ExtensionInterface.flowFor(type: ExtensionSyncable.ExtensionSyncableType<T>): Flow<Cached<T>?> {
-            return rawFlowFor(type).map { extension ->
-                extension?.mapValue { it as? T }
-            }
+    inline fun <reified T: ExtensionSyncable.Extendable> flowFor(type: ExtensionSyncable.ExtensionSyncableType<T>): Flow<Cached<T>?> {
+        return rawFlowFor(type).map { extension ->
+            extension?.mapValue { it as? T }
         }
-        suspend inline fun <reified T : ExtensionSyncable.Extendable> ExtensionInterface.getExtension(
-            type: ExtensionSyncable.ExtensionSyncableType<T>,
-        ): T? {
-            return getRawValue(type.id).value as? T
-        }
-        suspend inline fun <reified T : ExtensionSyncable.Extendable> ExtensionInterface.updateAndSyncWith(
-            type: ExtensionSyncable.ExtensionSyncableType<T>,
-            update: (Cached<T>) -> T
-        ) {
-            val current = when(val currentRaw = getRawValue(type.id)) {
-                is Cached.Value -> {
-                    val casted = currentRaw.content as? T ?: return
-                    Cached.Value(casted)
-                }
-                Cached.Null -> Cached.Null
+    }
+    suspend inline fun <reified T : ExtensionSyncable.Extendable> getExtension(
+        type: ExtensionSyncable.ExtensionSyncableType<T>,
+    ): T? {
+        return getRawValue(type.id).value as? T
+    }
+    suspend inline fun <reified T : ExtensionSyncable.Extendable> updateAndSyncWith(
+        type: ExtensionSyncable.ExtensionSyncableType<T>,
+        update: (Cached<T>) -> T
+    ) {
+        val current = when(val currentRaw = getRawValue(type.id)) {
+            is Cached.Value -> {
+                val casted = currentRaw.content as? T ?: return
+                Cached.Value(casted)
             }
+            Cached.Null -> Cached.Null
+        }
 
-            saveAndSync(type, update(current))
-        }
+        saveAndSync(type, update(current))
     }
 }

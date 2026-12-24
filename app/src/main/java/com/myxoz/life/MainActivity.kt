@@ -58,7 +58,6 @@ import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rememberTextSelectionColors
 import com.myxoz.life.lifeui.reusedcompose.systemColorScheme
-import com.myxoz.life.map.MapApplicationState
 import com.myxoz.life.map.MapBoxMap
 import com.myxoz.life.map.MapViewModel
 import com.myxoz.life.menu.DebugScreen
@@ -70,7 +69,6 @@ import com.myxoz.life.menu.settings.SettingsComposable
 import com.myxoz.life.menu.settings.SettingsPermissionComposable
 import com.myxoz.life.quiz.BirthdayGuesser
 import com.myxoz.life.state.ActivityScopedState
-import com.myxoz.life.state.ScreenScopedViewModelFactory
 import com.myxoz.life.state.screenscoped.ProfileInfoModel
 import com.myxoz.life.todos.FullScreenTodo
 import com.myxoz.life.todos.TodoViewModel
@@ -82,7 +80,6 @@ import com.myxoz.life.ui.person.Contacts
 import com.myxoz.life.ui.person.FullScreenDebt
 import com.myxoz.life.ui.person.PersonalDebtViewModel
 import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
-import com.myxoz.life.ui.wrapped.LifeWrappedScreen
 import com.myxoz.life.vsc.commits.CommitViewModel
 import com.myxoz.life.vsc.commits.FullScreenCommit
 import com.myxoz.life.vsc.repos.FullScreenRepos
@@ -105,9 +102,6 @@ class MainActivity : ComponentActivity() {
         ActualServiceController()
     ) }
     private val activityScopedState by lazy { ActivityScopedState(dbInterface, this, settings, lifeApplication.syncEngine, lifeApplication.alarmScheduler) }
-    private val screenScopedViewModelFactory by lazy {
-        ScreenScopedViewModelFactory(lifeApplication.dbInterface, activityScopedState)
-    }
     private val imagePicker = ImagePicker(this)
     private val navigationIntentProvider = NavigationIntentProvider(Intent(applicationContext, MainActivity::class.java))
     private var stashedRoute: String? = null
@@ -262,7 +256,7 @@ class MainActivity : ComponentActivity() {
                                 route.transaction,
                                 dbInterface.bankingInterface,
                                 activityScopedState.transactionFeedApplicationState,
-                                activityScopedState.largeDataCache,
+                                activityScopedState.bankParser,
                                 dbInterface.keyValueStore,
                                 dbInterface.peopleInterface
                             )
@@ -270,7 +264,7 @@ class MainActivity : ComponentActivity() {
                         TransactionOverview(transactionOverviewViewModel)
                     }
                     composable<NavPath.Transactions.Me> {
-                        MyCard(activityScopedState.largeDataCache, activityScopedState.myCardApplicationState)
+                        MyCard(activityScopedState.bankParser, activityScopedState.myCardApplicationState)
                     }
 
                     // VSC-Feature (Version Control, Git, GitHub)
@@ -365,26 +359,22 @@ class MainActivity : ComponentActivity() {
                     }
 
                     //  ---------- Menu ----------
-                    composable(NavPath.Menu.LIFE_WRAPPED) {
-                        LifeWrappedScreen(activityScopedState.wrappedActivityViewModel)
+                    composable<NavPath.Menu.Wrapped> {
+                        // To come LifeWrappedScreen(activityScopedState.wrappedActivityViewModel)
                     }
 
-
-                        //  ---------- Menu -> Contacts ----------
-                        composable(NavPath.Menu.CONTACTS) {
-                            Contacts(activityScopedState.contactsRepo)
-                        }
-                        composable(
-                            NavPath.Menu.Contacts.DISPLAY_PERSON.asTemplate,
-                            NavPath.Menu.Contacts.DISPLAY_PERSON.asLongArg()
-                        ) {
-                            val profileInfoModel = viewModel<ProfileInfoModel>(factory = screenScopedViewModelFactory)
-                            ProfileFullScreen(imagePicker, profileInfoModel)
-                        }
-                        composable(NavPath.Menu.Contacts.DEBT_DISPLAY.asTemplate, NavPath.Menu.Contacts.DEBT_DISPLAY.asLongArg()) {
-                            val personalDebtViewModel = viewModel<PersonalDebtViewModel>(factory = screenScopedViewModelFactory)
-                            FullScreenDebt(personalDebtViewModel)
-                        }
+                    // Contacts
+                    composable<NavPath.Menu.Contacts.List> {
+                        Contacts(activityScopedState.contactsRepo)
+                    }
+                    composable<NavPath.Menu.Contacts.SpecificPerson.FullScreen> {
+                        val profileInfoModel = viewModel<ProfileInfoModel>(factory = screenScopedViewModelFactory)
+                        ProfileFullScreen(imagePicker, profileInfoModel)
+                    }
+                    composable<NavPath.Menu.Contacts.SpecificPerson.DebtFeed>{
+                        val personalDebtViewModel = viewModel<PersonalDebtViewModel>(factory = screenScopedViewModelFactory)
+                        FullScreenDebt(personalDebtViewModel)
+                    }
                 }
                 LaunchedEffect(Unit) {
                     if(stashedRoute!=null) {

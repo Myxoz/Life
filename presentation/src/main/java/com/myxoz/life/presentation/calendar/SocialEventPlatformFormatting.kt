@@ -5,7 +5,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
 import com.myxoz.life.core.nullIfEmpty
 import com.myxoz.life.presentation.R
-import com.myxoz.life.storage.api.syncables.PersonSyncable
 import com.myxoz.life.storage.api.syncables.additionals.PersonSyncablePlatform
 import com.myxoz.life.storage.api.syncables.additionals.SocialEventPlatform
 
@@ -16,7 +15,7 @@ enum class SocialEventPlatformFormatting(
     @DrawableRes val icon: Int,
     val color: Color,
     val priority: Int,
-    private val openApp: PersonPlatformDetails.(opener: PlatformOpener) -> Unit
+    val openApp: PersonPlatformDetails.(opener: PlatformOpener) -> Unit
 ) {
     Instagram(
         SocialEventPlatform.Instagram,
@@ -43,8 +42,8 @@ enum class SocialEventPlatformFormatting(
         R.drawable.whatsapp,
         Color(0xFF25D366),
         9,
-        { operer ->
-            operer.intent(
+        { opener ->
+            opener.intent(
                 ComponentName("com.whatsapp", "com.whatsapp.Conversation"),
                 listOf(
                     "jid" to (handle.takeIf { it != WhatsApp.fullName } ?: phoneNumber ?: "").replace(
@@ -83,18 +82,15 @@ enum class SocialEventPlatformFormatting(
         {operer -> operer.web(if (handle != Telegram.fullName) "https://t.me/$handle" else "https://t.me/$phoneNumber") }
     )
     ;
-    fun PersonSyncable.orderedSocialEventPlatforms(): List<PersonSyncablePlatform> {
-        return socials.sortedBy { it.platform.formattable() }
-    }
-
-    private data class PersonPlatformDetails(
+    @ConsistentCopyVisibility
+    data class PersonPlatformDetails private constructor(
         val handle: String?,
         val phoneNumber: String?,
     ) {
         companion object {
-            fun of(personSyncable: PersonSyncable, platform: PersonSyncablePlatform) = PersonPlatformDetails(
+            fun of(phoneNumber: String?, platform: PersonSyncablePlatform) = PersonPlatformDetails(
                 platform.handle,
-                personSyncable.phoneNumber,
+                phoneNumber,
             )
         }
     }
@@ -124,5 +120,9 @@ enum class SocialEventPlatformFormatting(
 
         private val nameMap = entries.associateBy { it.short }
         fun getPlatformByShort(name: String) = nameMap[name]
+        fun Set<PersonSyncablePlatform>.orderedSocialEventPlatforms(): List<PersonSyncablePlatform> {
+            return sortedByDescending { it.platform.formattable().priority }
+        }
+
     }
 }

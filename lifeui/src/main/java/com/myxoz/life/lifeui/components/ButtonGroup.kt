@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,10 +23,9 @@ import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
-fun ButtonGroup(list: List<String>, width: Dp, selectedItem: MutableStateFlow<Int>, onClick: (Int) -> Unit) {
+fun ButtonGroup(list: List<String>, width: Dp, selectedItem: Int, onClick: (Int) -> Unit) {
     Box(
         Modifier
             .width(width)
@@ -39,7 +37,6 @@ fun ButtonGroup(list: List<String>, width: Dp, selectedItem: MutableStateFlow<In
                     Modifier
                         .clip(CircleShape)
                         .rippleClick {
-                            selectedItem.value = i
                             onClick(i)
                         }
                         .width(width / list.size)
@@ -54,8 +51,7 @@ fun ButtonGroup(list: List<String>, width: Dp, selectedItem: MutableStateFlow<In
                 }
             }
         }
-        val selectedIndex by selectedItem.collectAsState()
-        val offsetLeft by animateDpAsState(selectedIndex * width / list.size)
+        val offsetLeft by animateDpAsState(selectedItem * width / list.size)
         Box(
             Modifier
                 .offset(x = offsetLeft)

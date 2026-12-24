@@ -8,7 +8,6 @@ import com.myxoz.life.storage.api.syncables.ExtensionSyncable.ExtensionSyncableT
 import com.myxoz.life.storage.api.syncables.ExtensionSyncable.ExtensionSyncableType.Streak
 import com.myxoz.life.storage.interfaces.CalendarInterface
 import com.myxoz.life.storage.interfaces.ExtensionInterface
-import com.myxoz.life.storage.interfaces.ExtensionInterface.Companion.getExtension
 import com.myxoz.life.storage.interfaces.utils.Cached
 
 /**

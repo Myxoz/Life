@@ -4,7 +4,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myxoz.life.lifecore.flows.subscribeToColdFlow
-import com.myxoz.life.lifecore.ldc.LargeDataCache
+import com.myxoz.life.lifecore.ldc.BankParser
 import com.myxoz.life.storage.api.syncables.TransactionSplitSyncable
 import com.myxoz.life.storage.api.syncables.additionals.TransactionSplitPart
 import com.myxoz.life.storage.dbwrapper.state.KeyValueStore
@@ -23,7 +23,7 @@ class TransactionOverviewViewModel(
     key: BankingDisplayEntityKey,
     internal val bankingInterface: BankingInterface,
     internal val transactionFeedApplicationState: TransactionFeedApplicationState,
-    internal val largeDataCache: LargeDataCache,
+    internal val bankParser: BankParser,
     keyValueStore: KeyValueStore,
     internal val peopleInterface: PeopleInterface
 ): ViewModel() {

@@ -2,6 +2,7 @@ package com.myxoz.life.quiz
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.myxoz.life.core.getAge
 import com.myxoz.life.lifecore.flows.subscribeToColdFlow
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.storage.interfaces.PeopleInterface
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.random.nextInt
@@ -29,7 +29,7 @@ class BirthdayQuizApplicationState(peopleInterface: PeopleInterface, settings: C
                 val person = allPeopleWithBirthdays.random()
                 val offset = Random.nextInt(-5..0)
                 if (randomValue < 0.1) {
-                    val realAge = ChronoUnit.YEARS.between(person.birthday!!, LocalDate.now()).toInt()
+                    val realAge = person.birthday!!.getAge(LocalDate.now())
                     BirthdayQuiz.PersonToAge(
                         person,
                         (0..5).map { BirthdayQuiz.BirthdayAge(realAge + offset + it) })

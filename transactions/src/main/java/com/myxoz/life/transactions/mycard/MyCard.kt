@@ -18,7 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.lifecore.ldc.LargeDataCache
+import com.myxoz.life.lifecore.ldc.BankParser
+import com.myxoz.life.lifeui.helper.resolveBank
 import com.myxoz.life.lifeui.modifiers.SCREENMAXWIDTH
 import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.Theme
@@ -26,11 +27,10 @@ import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.presentation.BankingFormating.formatCents
-import com.myxoz.life.transactions.helper.resolveBank
 import com.myxoz.life.transactions.overview.BankCard
 
 @Composable
-fun MyCard(largeDataCache: LargeDataCache, myCardApplicationState: MyCardApplicationState) {
+fun MyCard(bankParser: BankParser, myCardApplicationState: MyCardApplicationState) {
     val showBalance by myCardApplicationState.showBalance.collectAsState()
     val self by myCardApplicationState.self.collectAsState(null)
     val balance by myCardApplicationState.balance.collectAsState(null)
@@ -68,7 +68,7 @@ fun MyCard(largeDataCache: LargeDataCache, myCardApplicationState: MyCardApplica
             )
         }
         val selfIban = self?.iban
-        val bank by resolveBank(context, largeDataCache, selfIban)
+        val bank by resolveBank(context, bankParser, selfIban)
 
         BankCard(
             self?.fullName ?: "Ich",

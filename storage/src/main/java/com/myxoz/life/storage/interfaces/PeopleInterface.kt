@@ -2,11 +2,13 @@ package com.myxoz.life.storage.interfaces
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.myxoz.life.storage.api.API
 import com.myxoz.life.storage.api.helper.SyncHelper
 import com.myxoz.life.storage.api.helper.SyncHelper.Companion.saveAndRequestSync
 import com.myxoz.life.storage.api.syncables.PersonSyncable
 import com.myxoz.life.storage.api.syncables.ProfilePictureSyncable
 import com.myxoz.life.storage.api.syncables.ProfilePictureSyncable.Companion.loadBase64ByPerson
+import com.myxoz.life.storage.api.syncables.additionals.PersonSyncablePlatform
 import com.myxoz.life.storage.caches.PerformantCache
 import com.myxoz.life.storage.convertion.SyncableFromEntity.fromEntity
 import com.myxoz.life.storage.dbwrapper.people.PersonEntity
@@ -54,9 +56,36 @@ class PeopleInterface internal constructor(
     fun updateCache(person: PersonSyncable) {
         _cachedPeople.overwrite(person.id, person)
     }
-    suspend fun updateAndStageSync(person: PersonSyncable) {
+    suspend fun createContact(name: String, socials: Set<PersonSyncablePlatform>, number: String?) {
+        val person = PersonSyncable(
+            API.generateId(),
+            name,
+            null,
+            number,
+            null,
+            null,
+            null,
+            socials
+        )
         person.saveAndRequestSync(syncHelper)
         updateCache(person)
+    }
+    suspend fun updatePerson(
+        person: PersonSyncable, name: String, fullName: String?, phoneNumber: String?, iban: String?,
+        home: Long?, birthday: LocalDate?, socials: Set<PersonSyncablePlatform>
+    ) {
+        val editedPerson = person.copy(
+            id = person.id,
+            name = name,
+            fullName = fullName,
+            phoneNumber = phoneNumber,
+            iban = iban,
+            home = home,
+            birthday = birthday,
+            socials = socials
+        )
+        editedPerson.saveAndRequestSync(syncHelper)
+        updateCache(editedPerson)
     }
     fun getAllPeople(): Flow<List<PersonSyncable>> {
         requireAllPeople()
