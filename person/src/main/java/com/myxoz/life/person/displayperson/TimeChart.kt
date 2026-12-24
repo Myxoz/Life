@@ -36,7 +36,8 @@ import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.person.displayperson.ProfileInfoModel.Companion.formatPercent
 import com.myxoz.life.presentation.events.FormattableEvent
-import com.myxoz.life.presentation.time.formatMsToDuration
+import com.myxoz.life.presentation.time.formatDuration
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun TimeChart(profileInfoModel: ProfileInfoModel) {
@@ -116,7 +117,7 @@ internal fun TimeChart(profileInfoModel: ProfileInfoModel) {
                         )
                     }
                     Text(
-                        if(chartUnit==0) (part.value / acc).formatPercent(2) else part.value.toLong().formatMsToDuration(true),
+                        if(chartUnit==0) (part.value / acc).formatPercent(2) else part.value.milliseconds.formatDuration(),
                         style = TypoStyle(Theme.primary, FontSize.LARGE)
                     )
                 }
@@ -148,7 +149,7 @@ internal fun TimeChart(profileInfoModel: ProfileInfoModel) {
                     )
                 }
                 Text(
-                    if(chartUnit==0) 1.0.formatPercent(2) else acc.toLong().formatMsToDuration(true),
+                    if(chartUnit==0) 1.0.formatPercent(2) else acc.milliseconds.formatDuration(),
                     style = TypoStyle(Theme.primary, FontSize.LARGE)
                 )
             }

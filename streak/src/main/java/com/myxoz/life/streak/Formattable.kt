@@ -30,7 +30,6 @@ object Formattable {
         DayTargetType.Steps -> OldColors.STEPS
         DayTargetType.Screentime -> OldColors.SCREENTIME
     }
-    fun EventTarget.bgColor() = type.
     fun DayTarget.icon() = when(type)  {
         DayTargetType.Steps -> R.drawable.shoe
         DayTargetType.Screentime -> R.drawable.screentime

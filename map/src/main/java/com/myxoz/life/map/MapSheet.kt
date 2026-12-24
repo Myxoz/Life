@@ -221,7 +221,7 @@ internal fun MapSheet(mapApplicationState: MapApplicationState, innerPadding: Pa
                 }
                 ListEntry(
                     "Hausnummer",
-                    painterResource(R.drawable.house)
+                    painterResource(com.myxoz.life.presentation.R.drawable.house)
                 ) {
                     ListEditingField(
                         isEditing,

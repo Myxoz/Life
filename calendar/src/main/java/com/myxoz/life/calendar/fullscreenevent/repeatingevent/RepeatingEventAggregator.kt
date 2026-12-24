@@ -5,7 +5,6 @@ import com.myxoz.life.storage.api.extensions.RepeatingEventsExtendable.Repeating
 import com.myxoz.life.storage.api.syncables.ExtensionSyncable
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.interfaces.ExtensionInterface
-import com.myxoz.life.storage.interfaces.ExtensionInterface.Companion.flowFor
 import com.myxoz.life.storage.interfaces.utils.Cached
 import com.myxoz.life.storage.interfaces.utils.Cached.Companion.cached
 import kotlinx.coroutines.flow.Flow

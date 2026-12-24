@@ -620,7 +620,7 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                             focusManager.clearFocus(true)
                         }
                     } else {
-                        profileInfoModel.edit{it}
+                        profileInfoModel.edit{}
                     }
                 }
                 .background(Theme.secondaryContainer, CircleShape)

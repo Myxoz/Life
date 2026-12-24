@@ -5,6 +5,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import com.myxoz.life.presentation.calendar.DisplayMonths.months
 import com.myxoz.life.storage.api.syncables.PersonSyncable
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit

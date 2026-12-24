@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -184,8 +183,8 @@ internal fun ProfilePictureWithText(imagePicker: ImagePicker, profileInfoViewMod
             BasicTextField(
                 inspectedPerson?.name?:"",
                 { value ->
-                    profileInfoViewModel.edit{
-                        it.copy(name = value)
+                    profileInfoViewModel.edit {
+                        it.name = value
                     }
                 },
                 Modifier

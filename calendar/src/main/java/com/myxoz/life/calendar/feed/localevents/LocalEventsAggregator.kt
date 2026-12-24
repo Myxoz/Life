@@ -6,7 +6,6 @@ import com.myxoz.life.lifecore.flows.subscribeToColdFlow
 import com.myxoz.life.storage.api.syncables.ExtensionSyncable
 import com.myxoz.life.storage.interfaces.CalendarInterface
 import com.myxoz.life.storage.interfaces.ExtensionInterface
-import com.myxoz.life.storage.interfaces.ExtensionInterface.Companion.flowFor
 import com.myxoz.life.storage.interfaces.utils.Cached
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
