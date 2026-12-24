@@ -43,6 +43,8 @@ class InspectedEventViewModel(
     private val calendarInterface: CalendarInterface,
     private val bankingInterface: BankingInterface
 ): ViewModel(), PeopleProvider, LocationProvider {
+    override val allPeopleFlow = peopleInterface.getAllPeople()
+    override val allLocationsFlow = locationInterface.getAllLocations()
     internal val displayState = MutableStateFlow(initial.fullScreenable)
     internal fun setCalendarEventState(calendarEventState: CalendarSuper.CalendarEventState) {
         calendarSuper.setCalendarEventState(calendarEventState)
@@ -114,8 +116,6 @@ class InspectedEventViewModel(
         class Editing(val edit: CalendarSuper.CalendarEventState.Editing): FullDayRenderable
     }
 
-    override val allPeopleFlow = peopleInterface.getAllPeople()
-    override val allLocationsFlow = locationInterface.getAllLocations()
     init {
         val initial = (initial.fullScreenable as? FullScreenable.InitialEditing)?.displayable
         if(initial != null) {

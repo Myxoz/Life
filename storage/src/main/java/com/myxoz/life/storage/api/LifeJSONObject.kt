@@ -58,6 +58,7 @@ class LifeJSONObject(
         return false
     }
     fun getId() = getLong("id")
+    fun getIdOrNull() = getLongOrNull("id")
     fun getType() = getInt("type")
     fun getJSONArray(key: String): LifeJSONArray {
         return LifeJSONArray(jsonObject.getJSONArray(key))
@@ -74,9 +75,9 @@ class LifeJSONObject(
         )
 
 
-    fun getIntOrNull(key: String) = if(jsonObject.isNull(key)) null else getInt(key)
-    fun getLongOrNull(key: String) = if(jsonObject.isNull(key)) null else getLong(key)
-    fun getLocalDateOrNull(key: String) = if(jsonObject.isNull(key)) null else LocalDate.ofEpochDay(getLong(key))
+    fun getIntOrNull(key: String) = if(jsonObject.isNull(key)) null else jsonObject.getString(key).toIntOrNull()
+    fun getLongOrNull(key: String) = if(jsonObject.isNull(key)) null else jsonObject.getString(key).toLongOrNull()
+    fun getLocalDateOrNull(key: String): LocalDate? = if(jsonObject.isNull(key)) null else LocalDate.ofEpochDay(getLongOrNull(key) ?: return null)
     fun getStringOrNull(key: String) = if(jsonObject.isNull(key)) null else getString(key)
 
     fun toJSONObject() = jsonObject

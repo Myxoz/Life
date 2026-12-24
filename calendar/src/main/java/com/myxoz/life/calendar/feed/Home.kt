@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import com.myxoz.life.calendar.CalendarSuper
 import com.myxoz.life.calendar.feed.events.CalendarComposable
 import com.myxoz.life.calendar.feed.popup.BackupIssuesPopup
-import com.myxoz.life.calendar.feed.popup.DaySummaryPopUp
 import com.myxoz.life.calendar.feed.popup.InstantEventSelectionPopup
 import com.myxoz.life.calendar.feed.popup.MainFeedDatePicker
 import com.myxoz.life.calendar.search.bottombar.LifeBottomBar
@@ -42,7 +41,7 @@ fun HomeComposable(
             }
             LifeBottomBar(calendarSuper, calendarFeedApplicationState)
         }
-        DaySummaryPopUp(calendarFeedApplicationState.homePopupAggregator)
+        // DaySummaryPopUp(calendarFeedApplicationState.homePopupAggregator)
         BackupIssuesPopup(calendarFeedApplicationState.homePopupAggregator)
         InstantEventSelectionPopup(calendarFeedApplicationState)
         MainFeedDatePicker(calendarFeedApplicationState)

@@ -18,8 +18,8 @@ import com.myxoz.life.calendar.feed.events.dateBarHeight
 import com.myxoz.life.calendar.feed.events.daySummaryHeight
 import com.myxoz.life.calendar.feed.events.paddingBetweenSummaryAndDate
 import com.myxoz.life.lifecore.NavPath
-import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.providers.LocalNavigation
 import java.time.LocalDate
 
 @Composable
@@ -33,7 +33,7 @@ internal fun DayTopBar(
             .fillMaxWidth()
             .clip(RoundedCornerShape(3.dp))
             .rippleClick {
-                nav.navigate(NavPath.FullDay.Overview(date))
+                nav.navigate(NavPath.FullDay.Overview(date.toEpochDay()))
             }
     ) {
         Box(

@@ -51,7 +51,7 @@ object EventsFromJSON {
         SyncedEvent(
             getId(),
             getInstant("created"),
-            getInstant("edited"),
+            getInstantOrNull("edited"),
             getRawEventFromJSON()
         )
 

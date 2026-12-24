@@ -2,17 +2,13 @@ package com.myxoz.life.calendar.feed.events.prerendered
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -25,6 +21,7 @@ import com.myxoz.life.calendar.feed.renderevents.RenderEventContentByType
 import com.myxoz.life.calendar.search.SearchField
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
+import com.myxoz.life.lifeui.modifiers.combinedRippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.api.syncables.SyncedEvent
@@ -61,16 +58,11 @@ internal fun RenderPrerenderedEvent(
                     .height(segment.getHeightDp(oneHour, startOfDay, endOfDay))
                     .width(if (segment.isFullWidth) width else if (segment.isLeft) width - instantEventSize else instantEventSize)
                     .clip(RoundedCornerShape(10.dp))
-                    .combinedClickable(
-                        remember { MutableInteractionSource() },
-                        ripple(),
-                        onClick = {
-                            nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(prerenderedEvent.event.id)))
-                        },
-                        onLongClick = {
-                            editEvent(prerenderedEvent.event)
-                        }
-                    )
+                    .combinedRippleClick( {
+                        editEvent(prerenderedEvent.event)
+                    } ) {
+                        nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(prerenderedEvent.event.id)))
+                    }
                     .background(prerenderedEvent.event.raw.formattable().bg, RoundedCornerShape(10.dp))
             ) {
                 if(segment.hasContent) {

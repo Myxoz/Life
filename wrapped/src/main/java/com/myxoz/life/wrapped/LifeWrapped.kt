@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalFoundationApi::class)
 
-package com.myxoz.life.ui.wrapped
+package com.myxoz.life.wrapped
 
 import android.content.pm.PackageManager.MATCH_UNINSTALLED_PACKAGES
 import android.icu.util.Calendar
@@ -43,12 +43,18 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import com.myxoz.life.api.syncables.PersonSyncable
 import com.myxoz.life.storage.events.additionals.EventType
 import com.myxoz.life.storage.events.PeopleEvent
+import com.myxoz.life.storage.events.RawEvent
+import com.myxoz.life.storage.events.SocialEvent
 import com.myxoz.life.storage.events.TagEvent
+import com.myxoz.life.storage.events.TravelEvent
+import com.myxoz.life.storage.events.additionals.EventTag
+import com.myxoz.life.storage.events.additionals.Vehicle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.collections.get
 
 const val PAGELOADDELAY = 300L
 const val DAYSINYEAR = 75
@@ -75,10 +81,10 @@ fun LifeWrappedScreen(wrappedActivityViewModel: WrappedActivityViewModel) {
                 startOfYear,
                 endOfYear
             )
-            val allYearEvents = _root_ide_package_.com.myxoz.life.storage.events.RawEvent.PreparedEventContent.prepareContentFor(
+            val allYearEvents = RawEvent.PreparedEventContent.prepareContentFor(
                 allYearEventsRaw, wrappedActivityViewModel.readDaos.eventDetailsDao
             ).mapNotNull {
-                _root_ide_package_.com.myxoz.life.storage.events.RawEvent.from(it)
+                RawEvent.from(it)
             }
             futurePages.add(IntroTitlePage())
             futurePages.add(YearPage(year))
@@ -90,7 +96,7 @@ fun LifeWrappedScreen(wrappedActivityViewModel: WrappedActivityViewModel) {
             fun getMostUsedTagList(eventType: com.myxoz.life.storage.events.additionals.EventType): List<MostUsedTagsForFavActivity.Companion.MUTag>?{
                 val filteredList = allYearEvents.filter { it.type == eventType }
                 if(filteredList[0] !is TagEvent) return null
-                val mostUsedTags = mutableMapOf<com.myxoz.life.storage.events.additionals.EventTag, MostUsedTagsForFavActivity.Companion.MUTag>()
+                val mostUsedTags = mutableMapOf<EventTag, MostUsedTagsForFavActivity.Companion.MUTag>()
                 filteredList.forEach {
                     for (tag in (it as? TagEvent)?.eventTags ?: return@forEach) {
                         mostUsedTags[tag] = mostUsedTags
@@ -124,11 +130,11 @@ fun LifeWrappedScreen(wrappedActivityViewModel: WrappedActivityViewModel) {
             val allPeople = wrappedActivityViewModel.readDaos.peopleDao.getAllPeople().map { PersonSyncable.from(wrappedActivityViewModel.readDaos.peopleDao, it) }
 
             // This will only do 4 database queries, the world is efficient
-            val pec = _root_ide_package_.com.myxoz.life.storage.events.RawEvent.PreparedEventContent.prepareContentFor(wrappedActivityViewModel.readDaos.peopleDao.getFirstEventsFor(allPeople.map { it.id }), wrappedActivityViewModel.readDaos.eventDetailsDao)
+            val pec = RawEvent.PreparedEventContent.prepareContentFor(wrappedActivityViewModel.readDaos.peopleDao.getFirstEventsFor(allPeople.map { it.id }), wrappedActivityViewModel.readDaos.eventDetailsDao)
             val firstPeopleEvents = pec.mapNotNull {
-                _root_ide_package_.com.myxoz.life.storage.events.RawEvent.from(it) as? PeopleEvent
+                RawEvent.from(it) as? PeopleEvent
             }
-            val newPeople = allPeople.filter { e -> firstPeopleEvents.find { e.id in it.people }?.let { it is com.myxoz.life.storage.events.RawEvent && it.start >= startOfYear && it.end <= endOfYear } == true }
+            val newPeople = allPeople.filter { e -> firstPeopleEvents.find { e.id in it.people }?.let { it is RawEvent && it.start >= startOfYear && it.end <= endOfYear } == true }
             futurePages.add(NewSocialContact(newPeople.size))
             val mostInteractedPeople = mutableMapOf<Long, Long>()
             allYearEvents.forEach {
@@ -152,9 +158,9 @@ fun LifeWrappedScreen(wrappedActivityViewModel: WrappedActivityViewModel) {
                 mostInteractedNewPeople.second,
                 context
             ))
-            val mostTagedSocialEvent = mutableMapOf<com.myxoz.life.storage.events.additionals.EventTag, MostUsedTagsForFavActivity.Companion.MUTag>()
+            val mostTagedSocialEvent = mutableMapOf<EventTag, MostUsedTagsForFavActivity.Companion.MUTag>()
             allYearEvents.forEach {
-                for (tag in (it as? com.myxoz.life.storage.events.SocialEvent)?.eventTags ?: return@forEach) {
+                for (tag in (it as? SocialEvent)?.eventTags ?: return@forEach) {
                     mostTagedSocialEvent[tag] = mostTagedSocialEvent
                         .getOrDefault(
                             tag,
@@ -188,9 +194,9 @@ fun LifeWrappedScreen(wrappedActivityViewModel: WrappedActivityViewModel) {
                     )
                 )
             }
-            val mostUsedVehicles = mutableMapOf<com.myxoz.life.storage.events.additionals.Vehicle, Long>()
+            val mostUsedVehicles = mutableMapOf<Vehicle, Long>()
             allYearEvents.forEach {
-                for (vehicle in (it as? com.myxoz.life.storage.events.TravelEvent)?.vehicles ?: return@forEach) {
+                for (vehicle in (it as? TravelEvent)?.vehicles ?: return@forEach) {
                     mostUsedVehicles[vehicle.type] = mostUsedVehicles.getOrDefault(vehicle.type, 0L) + vehicle.duration
                 }
             }

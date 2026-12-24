@@ -27,10 +27,8 @@ import com.myxoz.life.storage.convertion.events.EventsFromJSON.getSyncedEventFro
 
 internal object SyncableFromJSON {
     fun fromJSON(json: LifeJSONObject): ServerSyncable {
-        val cal = json.getType()
-        val id = json.getId()
-        return when (cal) {
-            in Int.MIN_VALUE..<0 -> DeleteEntry(-cal, id)
+        return when (val cal = json.getType()) {
+            in Int.MIN_VALUE..<0 -> DeleteEntry(-cal, json.getId())
             SyncableIds.DAYS -> fullDaySyncableFromJSON(json)
             SyncableIds.BANKING -> bankingSyncableFromJSON(json)
             SyncableIds.PEOPLE -> personSyncableFromJSON(json)

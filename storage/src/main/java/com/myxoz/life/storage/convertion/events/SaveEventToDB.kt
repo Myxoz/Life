@@ -1,7 +1,10 @@
 package com.myxoz.life.storage.convertion.events
 
+import com.myxoz.life.storage.api.syncables.SyncableIds.getCalendarId
+import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.dbwrapper.events.DigSocEntity
 import com.myxoz.life.storage.dbwrapper.events.DigSocMappingEntity
+import com.myxoz.life.storage.dbwrapper.events.EventEntity
 import com.myxoz.life.storage.dbwrapper.events.HobbyEntiy
 import com.myxoz.life.storage.dbwrapper.events.LearnEntity
 import com.myxoz.life.storage.dbwrapper.events.PeopleMappingEntity
@@ -19,7 +22,6 @@ import com.myxoz.life.storage.events.EmptyEvent
 import com.myxoz.life.storage.events.HobbyEvent
 import com.myxoz.life.storage.events.LearnEvent
 import com.myxoz.life.storage.events.PeopleEvent
-import com.myxoz.life.storage.events.RawEvent
 import com.myxoz.life.storage.events.SleepEvent
 import com.myxoz.life.storage.events.SocialEvent
 import com.myxoz.life.storage.events.SpontEvent
@@ -29,20 +31,21 @@ import com.myxoz.life.storage.events.TravelEvent
 import com.myxoz.life.storage.events.WorkEvent
 
 internal object SaveEventToDB {
-    suspend fun RawEvent.saveToDB(eventId: Long, writeEventDao: WriteEventDetailsDao) {
-        if(this is TagEvent) this.storeTags(eventId, writeEventDao)
-        if(this is PeopleEvent) this.savePeopleMapping(eventId, writeEventDao)
-        when(this) {
+    suspend fun SyncedEvent.saveToDB(writeEventDao: WriteEventDetailsDao) {
+        this.saveEventBasics(writeEventDao)
+        if(this.raw is TagEvent) this.raw.storeTags(id, writeEventDao)
+        if(this.raw is PeopleEvent) this.raw.savePeopleMapping(id, writeEventDao)
+        when(this.raw) {
             is EmptyEvent -> Unit
             is SleepEvent -> Unit
-            is SpontEvent -> writeEventDao.insertSpont(SpontEntity(eventId, title))
-            is SocialEvent -> writeEventDao.insertSocial(SocialEntity(eventId, title, more))
-            is HobbyEvent -> writeEventDao.insertHobby(HobbyEntiy(eventId, title, details))
-            is TravelEvent -> save(eventId, writeEventDao)
-            is LearnEvent -> writeEventDao.insertLearn(LearnEntity(eventId, title, details))
-            is TimewasteEvent -> save(eventId, writeEventDao)
-            is DigSocEvent -> save(eventId, writeEventDao)
-            is WorkEvent -> writeEventDao.insertWork(WorkEntity(eventId, title, details))
+            is SpontEvent -> writeEventDao.insertSpont(SpontEntity(id, raw.title))
+            is SocialEvent -> writeEventDao.insertSocial(SocialEntity(id, raw.title, raw.more))
+            is HobbyEvent -> writeEventDao.insertHobby(HobbyEntiy(id, raw.title, raw.details))
+            is TravelEvent -> raw.save(id, writeEventDao)
+            is LearnEvent -> writeEventDao.insertLearn(LearnEntity(id, raw.title, raw.details))
+            is TimewasteEvent -> raw.save(id, writeEventDao)
+            is DigSocEvent -> raw.save(id, writeEventDao)
+            is WorkEvent -> writeEventDao.insertWork(WorkEntity(id, raw.title, raw.details))
         }
     }
 
@@ -86,5 +89,19 @@ internal object SaveEventToDB {
                 VehicleEntity(eventId, it.type.id, it.duration.inWholeMilliseconds)
             )
         }
+    }
+    private suspend fun SyncedEvent.saveEventBasics(db: WriteEventDetailsDao) {
+        db.insertEvent(
+            EventEntity(
+                id,
+                getCalendarId(),
+                raw.eventTime.start.toEpochMilli(),
+                raw.eventTime.end.toEpochMilli(),
+                created.toEpochMilli(),
+                edited?.toEpochMilli(),
+                raw.eventTime.unspecifiedStart,
+                raw.eventTime.unspecifiedLength,
+            )
+        )
     }
 }

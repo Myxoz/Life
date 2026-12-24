@@ -29,6 +29,7 @@ class StepsService : Service(), SensorEventListener {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         stepInterface = (applicationContext as DatabaseInterfacable).dbInterface.stepInterface
         settingsChecker = (applicationContext as AppPermissionable).settingsChecker
         navigatable = (applicationContext as AppNavigatable)
@@ -85,6 +86,7 @@ class StepsService : Service(), SensorEventListener {
         if (::sensorManager.isInitialized) {
             sensorManager.unregisterListener(this)
         }
+        isRunning = false
         super.onDestroy()
     }
     override fun onBind(intent: Intent?): IBinder? = null
@@ -102,5 +104,8 @@ class StepsService : Service(), SensorEventListener {
             nm.createNotificationChannel(stepsChannel)
             nm.deleteNotificationChannel("step_tracking")
         }
+        @Volatile
+        var isRunning: Boolean = false
+            private set
     }
 }

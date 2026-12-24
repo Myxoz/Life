@@ -1,5 +1,6 @@
 package com.myxoz.life.storage.api
 
+import android.util.Log
 import com.myxoz.life.core.minus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -23,6 +24,7 @@ internal object TestAPI {
         val method = API.Method.Verify
 
         fun sendRaw(json: LifeJSONObject): Boolean? {
+            Log.d(API.LOGTAG, "Sending ${json.asString()}")
             val url = URL(urlString)
             val conn = (url.openConnection() as HttpsURLConnection).apply {
                 requestMethod = "POST"
@@ -35,7 +37,7 @@ internal object TestAPI {
             }
             val code = conn.responseCode
             val codeIsSuccess = code in 200..299
-            try {
+            val resp = try {
                 BufferedReader(
                     InputStreamReader(
                         if (codeIsSuccess) conn.inputStream else conn.errorStream
@@ -44,6 +46,8 @@ internal object TestAPI {
             } catch (_: Exception) {
                 return null
             }
+            Log.d(API.LOGTAG, "Recieved $code")
+            Log.d(API.LOGTAG, "Content: $resp")
             conn.disconnect()
             return codeIsSuccess
         }

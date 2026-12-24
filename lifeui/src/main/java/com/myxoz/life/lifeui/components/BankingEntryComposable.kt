@@ -45,7 +45,7 @@ fun BankingEntryComposable(entry: MixedBankingEntity, isFirst: Boolean, isLast: 
             .alpha(if(entry.isCashlessPayment) .5f else 1f)
             .background(Theme.surfaceContainerHigh)
             .rippleClick{
-                nav.navigate(NavPath.Transactions.Details(entry.key))
+                nav.navigate(NavPath.Transactions.Details(entry.key.first, entry.key.second))
             }
             .padding(horizontal = 20.dp, vertical = 15.dp)
         ,

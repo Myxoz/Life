@@ -13,17 +13,14 @@ internal object ItemLists {
         SubOption(R.drawable.graph, "Social Graph", NavPath.Menu.SocialGraph),
         SubOption(R.drawable.bank_transfer, "Transaktionen", NavPath.Transactions.Feed),
         SubOption(R.drawable.location, "Life Maps", NavPath.Menu.Map()),
-        SubOption(R.drawable.menu, "Weitere", NavPath.Menu.More.Settings.MainSettings),
+        SubOption(R.drawable.menu, "Weitere", NavPath.Menu.More.MoreList),
         SubOption(R.drawable.contacts, "Kontakte", NavPath.Menu.Contacts.List),
     )
     val moreMenu = listOf(
-        SubOption(R.drawable.settings, "Einstellungen", NavPath.Menu.More.Settings.MainSettings),
+        SubOption(R.drawable.settings, "Berechtigungen", NavPath.Menu.More.Settings.Permissions),
+        SubOption(R.drawable.settings, "Preferences", NavPath.Menu.More.Settings.Preferences),
         SubOption(R.drawable.debug, "Debug", NavPath.Menu.More.Debug),
         SubOption(R.drawable.info, "Informationen", NavPath.Menu.More.Information),
         SubOption(R.drawable.contacts, "Ich", NavPath.Menu.Contacts.SpecificPerson.FullScreen(ME_ID)),
-    )
-    val settings = listOf(
-        SubOption(R.drawable.settings, "Berechtigungen", NavPath.Menu.More.Settings.Permissions),
-        SubOption(R.drawable.settings, "Preferences", NavPath.Menu.More.Settings.Preferences)
     )
 }

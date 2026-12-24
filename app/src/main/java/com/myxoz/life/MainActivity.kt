@@ -48,6 +48,8 @@ import com.myxoz.life.dayoverview.transactions.TransactionList
 import com.myxoz.life.feature.socialgraph.SocialGraph
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.android.image.ImagePicker
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenableNavType
 import com.myxoz.life.lifecore.navigation.NavigationIntentProvider
 import com.myxoz.life.lifecore.settings.CompositionSettings
 import com.myxoz.life.lifecore.settings.Feature
@@ -65,21 +67,20 @@ import com.myxoz.life.menu.InformationComposable
 import com.myxoz.life.menu.MoreMenuComposable
 import com.myxoz.life.menu.menulist.MenuListComposable
 import com.myxoz.life.menu.settings.PreferenceComposable
-import com.myxoz.life.menu.settings.SettingsComposable
 import com.myxoz.life.menu.settings.SettingsPermissionComposable
+import com.myxoz.life.person.contactslist.ContactsFeed
+import com.myxoz.life.person.debt.FullScreenDebt
+import com.myxoz.life.person.debt.PersonalDebtViewModel
+import com.myxoz.life.person.displayperson.ProfileFullScreen
+import com.myxoz.life.person.displayperson.ProfileInfoModel
 import com.myxoz.life.quiz.BirthdayGuesser
 import com.myxoz.life.state.ActivityScopedState
-import com.myxoz.life.state.screenscoped.ProfileInfoModel
 import com.myxoz.life.todos.FullScreenTodo
 import com.myxoz.life.todos.TodoViewModel
 import com.myxoz.life.transactions.feed.TransactionFeed
 import com.myxoz.life.transactions.mycard.MyCard
 import com.myxoz.life.transactions.overview.TransactionOverview
 import com.myxoz.life.transactions.overview.TransactionOverviewViewModel
-import com.myxoz.life.ui.person.Contacts
-import com.myxoz.life.ui.person.FullScreenDebt
-import com.myxoz.life.ui.person.PersonalDebtViewModel
-import com.myxoz.life.ui.person.displayperson.ProfileFullScreen
 import com.myxoz.life.vsc.commits.CommitViewModel
 import com.myxoz.life.vsc.commits.FullScreenCommit
 import com.myxoz.life.vsc.repos.FullScreenRepos
@@ -89,6 +90,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import kotlin.reflect.typeOf
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -101,16 +104,30 @@ class MainActivity : ComponentActivity() {
         this,
         ActualServiceController()
     ) }
-    private val activityScopedState by lazy { ActivityScopedState(dbInterface, this, settings, lifeApplication.syncEngine, lifeApplication.alarmScheduler) }
-    private val imagePicker = ImagePicker(this)
-    private val navigationIntentProvider = NavigationIntentProvider(Intent(applicationContext, MainActivity::class.java))
+    private val navResultRegistry = NavResultRegistry()
+
+    private val activityScopedState by lazy {
+        ActivityScopedState(
+            dbInterface,
+            this,
+            settings,
+            lifeApplication.syncEngine,
+            lifeApplication.alarmScheduler,
+            navResultRegistry
+        )
+    }
+    private lateinit var imagePicker: ImagePicker
+    private val navigationIntentProvider by lazy {
+        NavigationIntentProvider(Intent(applicationContext, MainActivity::class.java))
+    }
     private var stashedRoute: String? = null
     private var controller: NavController? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        imagePicker = ImagePicker(this)
         CoroutineScope(Dispatchers.IO).launch {
             if(settings.hasAssured(Feature.AddNewPerson))
-                activityScopedState.contactsRepo.requestRefetchDeviceContacts()
+                activityScopedState.contactsApplicationState.requestRefetchDeviceContacts()
             // activityScopedState.largeDataCache.preloadAll(applicationContext) THIS HAS BEEN HERE FOR TOO LONG
         }
         handleIntent(intent)
@@ -122,7 +139,7 @@ class MainActivity : ComponentActivity() {
                 LocalNavigationProviderImpl(
                     navController,
                     activityScopedState.calendarFeedApplicationState,
-                    NavResultRegistry()
+                    navResultRegistry
                 )
             }
             val colorScheme = systemColorScheme()
@@ -177,7 +194,11 @@ class MainActivity : ComponentActivity() {
                         if(!showHome) return@composable
                         HomeComposable(activityScopedState.calendarFeedApplicationState, activityScopedState.calendarSuper)
                     }
-                    composable<NavPath.FullScreenSyncable> {
+                    composable<NavPath.FullScreenSyncable>(
+                        typeMap = mapOf(
+                            typeOf<FullScreenable>() to FullScreenableNavType
+                        )
+                    ) {
                         val route = it.toRoute<NavPath.FullScreenSyncable>()
                         val inspectedEventViewModel = viewModel {
                             InspectedEventViewModel(
@@ -209,7 +230,7 @@ class MainActivity : ComponentActivity() {
                                 dbInterface.calendarInterface,
                                 activityScopedState.screenTimeCollector,
                                 settings,
-                                route.dateElseToday
+                                route.dateElseToday?.let { LocalDate.ofEpochDay(it) }
                             )
                         }
                         DayOverviewComposable(dayOverviewModel)
@@ -221,7 +242,7 @@ class MainActivity : ComponentActivity() {
                                 dbInterface.daySummaryInterface,
                                 activityScopedState.screenTimeCollector,
                                 settings,
-                                route.dateElseToday
+                                route.dateElseToday?.let { LocalDate.ofEpochDay(it) }
                             )
                         }
                         ScreenTimeOverview(screenTimeOverviewModel)
@@ -231,7 +252,7 @@ class MainActivity : ComponentActivity() {
                         val dayOverviewTransactionModel = viewModel {
                             DayOverviewTransactionModel(
                                 dbInterface.bankingInterface,
-                                route.dateElseToday
+                                route.dateElseToday?.let { LocalDate.ofEpochDay(it) }
                             )
                         }
                         TransactionList(dayOverviewTransactionModel)
@@ -253,7 +274,7 @@ class MainActivity : ComponentActivity() {
                         val route = it.toRoute<NavPath.Transactions.Details>()
                         val transactionOverviewViewModel = viewModel {
                             TransactionOverviewViewModel(
-                                route.transaction,
+                                route.first to route.second,
                                 dbInterface.bankingInterface,
                                 activityScopedState.transactionFeedApplicationState,
                                 activityScopedState.bankParser,
@@ -311,18 +332,15 @@ class MainActivity : ComponentActivity() {
                     composable<NavPath.Menu.More.MoreList> {
                         MoreMenuComposable(navigationIntentProvider)
                     }
-                        composable<NavPath.Menu.More.Settings.MainSettings> {
-                            SettingsComposable()
+                        composable<NavPath.Menu.More.Settings.Preferences> {
+                            PreferenceComposable()
                         }
-                            composable<NavPath.Menu.More.Settings.Preferences> {
-                                PreferenceComposable()
-                            }
-                            composable<NavPath.Menu.More.Settings.Permissions> {
-                                SettingsPermissionComposable(
-                                    dbInterface.api::testSign,
-                                    activityScopedState.calendarFeedApplicationState::getBase64Public,
-                                )
-                            }
+                        composable<NavPath.Menu.More.Settings.Permissions> {
+                            SettingsPermissionComposable(
+                                dbInterface.api::testSign,
+                                activityScopedState.calendarFeedApplicationState::getBase64Public,
+                            )
+                        }
                     composable<NavPath.Menu.More.Debug> {
                         DebugScreen(
                             dbInterface.debugInterface,
@@ -358,21 +376,40 @@ class MainActivity : ComponentActivity() {
                         MapBoxMap(activityScopedState.mapApplicationState)
                     }
 
-                    //  ---------- Menu ----------
                     composable<NavPath.Menu.Wrapped> {
                         // To come LifeWrappedScreen(activityScopedState.wrappedActivityViewModel)
                     }
 
                     // Contacts
                     composable<NavPath.Menu.Contacts.List> {
-                        Contacts(activityScopedState.contactsRepo)
+                        ContactsFeed(activityScopedState.contactsApplicationState)
                     }
                     composable<NavPath.Menu.Contacts.SpecificPerson.FullScreen> {
-                        val profileInfoModel = viewModel<ProfileInfoModel>(factory = screenScopedViewModelFactory)
+                        val route = it.toRoute<NavPath.Menu.Contacts.SpecificPerson.FullScreen>()
+                        val profileInfoModel = viewModel {
+                            ProfileInfoModel(
+                                route.personId,
+                                activityScopedState.bankParser,
+                                activityScopedState.platformOpener,
+                                activityScopedState.phoneNumberParser,
+                                dbInterface.aggregators.peopleEventAggregator,
+                                activityScopedState.deviceContactRepo,
+                                dbInterface.peopleInterface,
+                                dbInterface.locationInterface,
+                                dbInterface.bankingInterface
+
+                            )
+                        }
                         ProfileFullScreen(imagePicker, profileInfoModel)
                     }
                     composable<NavPath.Menu.Contacts.SpecificPerson.DebtFeed>{
-                        val personalDebtViewModel = viewModel<PersonalDebtViewModel>(factory = screenScopedViewModelFactory)
+                        val route = it.toRoute<NavPath.Menu.Contacts.SpecificPerson.DebtFeed>()
+                        val personalDebtViewModel = viewModel {
+                            PersonalDebtViewModel(
+                                route.personId,
+                                dbInterface.bankingInterface
+                            )
+                        }
                         FullScreenDebt(personalDebtViewModel)
                     }
                 }

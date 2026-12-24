@@ -1,13 +1,7 @@
-@file:UseSerializers(LocalDateSerializer::class)
 package com.myxoz.life.lifecore
 
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
-import com.myxoz.life.lifecore.serializer.LocalDateSerializer
-import com.myxoz.life.storage.interfaces.BankingDisplayEntityKey
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.UseSerializers
-import java.time.LocalDate
-import kotlin.time.Duration
 
 @Serializable
 sealed interface NavPath {
@@ -24,15 +18,15 @@ sealed interface NavPath {
 
     @Serializable
     sealed interface FullDay: NavPath {
-        val dateElseToday: LocalDate?
+        val dateElseToday: Long?
         @Serializable
-        class Overview(override val dateElseToday: LocalDate?): FullDay
+        class Overview(override val dateElseToday: Long?): FullDay
 
         @Serializable
-        class ScreenTime(override val dateElseToday: LocalDate?): FullDay
+        class ScreenTime(override val dateElseToday: Long?): FullDay
 
         @Serializable
-        class Transactions(override val dateElseToday: LocalDate?): FullDay
+        class Transactions(override val dateElseToday: Long?): FullDay
     }
 
     object Transactions {
@@ -40,7 +34,7 @@ sealed interface NavPath {
         data object Feed: NavPath
 
         @Serializable
-        data class Details(val transaction: BankingDisplayEntityKey): NavPath
+        data class Details(val first: Long?, val second: String?): NavPath
 
         @Serializable
         data object Me: NavPath
@@ -62,7 +56,7 @@ sealed interface NavPath {
             sealed interface SpecificPerson: NavPath {
                 val personId: Long
                 @Serializable
-                class FullScreen(override val personId: Long, val initialChartCoverage: Duration? = null): SpecificPerson
+                class FullScreen(override val personId: Long, val initialChartCoverageMs: Long? = null): SpecificPerson
                 @Serializable
                 class DebtFeed(override val personId: Long): SpecificPerson
             }
@@ -115,9 +109,6 @@ sealed interface NavPath {
             data object Information: NavPath
 
             object Settings {
-                @Serializable
-                data object MainSettings: NavPath
-
                 @Serializable
                 data object Permissions: NavPath
 

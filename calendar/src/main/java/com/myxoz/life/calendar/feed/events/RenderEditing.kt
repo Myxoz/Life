@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -100,6 +101,7 @@ private fun BoxScope.RenderEventEditing(
     oneHourDp: Dp,
     oneHourPx: Float,
 ) {
+    if(!editedEvent.raw.eventTime.overlaps(startOfDay, endOfDay)) return
     val formattableEvent = editedEvent.raw.formattable()
     val gradientBottom = remember(formattableEvent) {
         Brush.radialGradient(
@@ -127,17 +129,17 @@ private fun BoxScope.RenderEventEditing(
 
     suspend fun PointerInputScope.dragEvent(start: Boolean, end: Boolean) {
         var totalDrag = 0f
-        var ev = editedEvent
+        var ev = editedEvent.raw.eventTime
         this.detectVerticalDragGestures(
             onDragStart = {
-                ev = editedEvent; totalDrag = 0f
+                ev = editedEvent.raw.eventTime; totalDrag = 0f
             }
         ) { _, it ->
             totalDrag += it
             val offsetInMs = (totalDrag / oneHourPx).toDouble().hours
             calendarSuper.updateEventStartEnd(
-                newStart = if(start) ev.raw.eventTime.start + offsetInMs else null,
-                newEnd = if(end) ev.raw.eventTime.end + offsetInMs else null,
+                newStart = if(start) ev.start + offsetInMs else null,
+                newEnd = if(end) ev.end + offsetInMs else null,
             )
         }
     }
@@ -236,8 +238,10 @@ private fun BoxScope.RenderEventEditing(
                 dragEvent(true, end = false)
             }
     ) {
-        val start = remember(zone) {
-            editedEvent.raw.eventTime.start.atZone(zone)
+        val start by remember {
+            derivedStateOf {
+                editedEvent.raw.eventTime.start.atZone(zone)
+            }
         }
         Text(
             "${if (start.hour <= 9) "0" else ""}${start.hour}:${if (start.minute <= 9) "0" else ""}${start.minute}",
@@ -265,8 +269,10 @@ private fun BoxScope.RenderEventEditing(
                 dragEvent(false, end = true)
             }
     ) {
-        val end = remember(zone) {
-            editedEvent.raw.eventTime.end.atZone(zone)
+        val end by remember {
+            derivedStateOf {
+                editedEvent.raw.eventTime.end.atZone(zone)
+            }
         }
         Text(
             "${if (end.hour <= 9) "0" else ""}${end.hour}:${if (end.minute <= 9) "0" else ""}${end.minute}",

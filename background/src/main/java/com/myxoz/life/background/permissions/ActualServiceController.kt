@@ -13,6 +13,9 @@ class ActualServiceController: ServiceController {
     }
 
     override fun disable(context: Context, service: Service) {
+        if(service == Service.StepCounting && !StepsService.isRunning) {
+            return
+        }
         ContextCompat.startForegroundService(context, Intent(context, StepsService::class.java).apply {
             putExtra("stop", true)
         })

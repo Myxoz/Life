@@ -1,4 +1,4 @@
-package com.myxoz.life.ui.wrapped
+package com.myxoz.life.wrapped
 
 import android.content.Context
 import androidx.compose.animation.core.Animatable
@@ -63,6 +63,8 @@ import com.myxoz.life.utils.formatMToDistance
 import com.myxoz.life.utils.plural
 import com.myxoz.life.utils.toDp
 import com.myxoz.life.lifeui.shapes.toShape
+import com.myxoz.life.storage.events.additionals.EventTag
+import com.myxoz.life.storage.events.additionals.Vehicle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.PI
@@ -214,7 +216,7 @@ class MostUsedTagsForFavActivity(val tags: List<MUTag>, val isFirst: Boolean) : 
         }
     }
     companion object {
-        data class MUTag(val tag: com.myxoz.life.storage.events.additionals.EventTag, val duration: Long, val times: Int)
+        data class MUTag(val tag: EventTag, val duration: Long, val times: Int)
     }
 }
 
@@ -480,7 +482,7 @@ class CommitStatsWrapped(val commits: Int, val heavilyCommitedRepo: String, val 
     }
 }
 
-class TravelingOverview(val type: com.myxoz.life.storage.events.additionals.Vehicle, val duration: Long, val totalDuration: Long) : WrappedPage() {
+class TravelingOverview(val type: Vehicle, val duration: Long, val totalDuration: Long) : WrappedPage() {
     @Composable
     override fun LifeWrappedCallContext.Content() {
         ScreenScaffold {

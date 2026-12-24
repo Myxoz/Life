@@ -22,7 +22,7 @@ fun SocialGraph(socialGraphApplicationState: SocialGraphApplicationState){
         ) { personId ->
             nav.navigate(NavPath.Menu.Contacts.SpecificPerson.FullScreen(
                 personId,
-                socialGraphApplicationState.controlPanel.chartScale.days?.days)
+                socialGraphApplicationState.controlPanel.chartScale.days?.days?.inWholeMilliseconds)
             )
         }
         SocialGraphButtons(socialGraphApplicationState)

@@ -101,8 +101,8 @@ abstract class CalendarSuper(
             }
             is CalendarEventState.Editing.EditingSyncable ->
                 state.timestamp = ts
-            CalendarEventState.NotEditing ->
-                CalendarEventState.Editing.EditingEvent.NewEvent(
+            CalendarEventState.NotEditing -> {
+                _state.value = CalendarEventState.Editing.EditingEvent.NewEvent(
                     EmptyEvent(
                         EventTime(
                             rounded,
@@ -112,6 +112,7 @@ abstract class CalendarSuper(
                         )
                     )
                 )
+            }
         }
     }
 

@@ -9,13 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import com.myxoz.life.calendar.CalendarSuper
+import com.myxoz.life.core.atEndAsInstant
 import com.myxoz.life.core.atStartAsInstant
+import com.myxoz.life.core.minus
 import com.myxoz.life.core.plus
-import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.time.times
-import kotlin.time.toKotlinDuration
 
 @Composable
 internal fun RenderMoveClickInterceptorIfEditing(calendarSuper: CalendarSuper, date: LocalDate) {
@@ -26,9 +26,10 @@ internal fun RenderMoveClickInterceptorIfEditing(calendarSuper: CalendarSuper, d
             Modifier
                 .fillMaxSize()
                 .pointerInput(date) {
+                    val zone = ZoneId.systemDefault()
                     detectTapGestures {
                         val verticalOffset = (it.y / size.height).toDouble().coerceIn(0.0, 1.0)
-                        val timeTillTomorrow = Duration.between(date, date.plusDays(1)).toKotlinDuration()
+                        val timeTillTomorrow = date.atEndAsInstant(zone) - date.atStartAsInstant(zone)
                         calendarSuper.updateStartTs(
                             date.atStartAsInstant(ZoneId.systemDefault()) + verticalOffset * timeTillTomorrow
                         )

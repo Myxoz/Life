@@ -46,8 +46,8 @@ class DayOverviewViewModel(
     private val settings: CompositionSettings,
     initialDate: LocalDate?
 ): ViewModel(), DateHolder {
-    internal val screenTimeDetailsPath = NavPath.FullDay.ScreenTime(initialDate)
-    internal val transactionDetailsPath = NavPath.FullDay.Transactions(initialDate)
+    internal val screenTimeDetailsPath = NavPath.FullDay.ScreenTime(initialDate?.toEpochDay())
+    internal val transactionDetailsPath = NavPath.FullDay.Transactions(initialDate?.toEpochDay())
     override val date = when{
         initialDate != null -> MutableStateFlow(initialDate)
         else -> updatingTodayFlow.subscribeToColdFlow(viewModelScope, LocalDate.now())

@@ -103,7 +103,7 @@ class API internal constructor(
                 break
             }
 
-            val json = LifeJSONArray.from(syncables) {
+            val json = LifeJSONArray.fromJSONObjects(syncables) {
                 SyncableToJSON.toJSON(it)
             }
 
@@ -150,18 +150,21 @@ class API internal constructor(
             serverLastUpdate = response.getInstant("date")
             if (jsonArray.isEmpty()) break
             Log.i(LOGTAG, "Batch received ${jsonArray.length()} events")
-            val idList = jsonArray.jsonObjectArray().map { it.getType() to it.getId() }
+            val idList = jsonArray.jsonObjectArray().mapNotNull { it.getType() to (it.getIdOrNull() ?: return@mapNotNull null)  }
             val oldSyncables = SyncableFromDatabase.from(idList, readSyncableDaos, context)
-            val calendarMap = oldSyncables.associate { it.id to it.getCalendarId() }
+            val calendarMap = oldSyncables.filterIsInstance<SyncedEvent>().associate { it.id to it.getCalendarId() }
             jsonArray.forEachJSONObjects {
                 Log.i(LOGTAG, "${optionallySkip(it.formatted())}")
                 val syncable = SyncableFromJSON.fromJSON(it)
-                val oldCalendarId = calendarMap[it.getId()]
-                val changedCalendarType = oldCalendarId != null && oldCalendarId != it.getType()
-                RemoveSyncableFromDatabase.removeSyncable(
-                    syncable, writeSyncableDaos, context,
-                    changedCalendarType
-                )
+                val newId = it.getIdOrNull()
+                if(newId != null) {
+                    val oldCalendarId = calendarMap[newId]
+                    val changedCalendarType = oldCalendarId != null && oldCalendarId != it.getType()
+                    RemoveSyncableFromDatabase.removeSyncable(
+                        syncable, writeSyncableDaos, context,
+                        changedCalendarType
+                    )
+                }
                 SavePersistent.saveToPersistentStorage(
                     syncable, writeSyncableDaos, readSyncableDaos, context
                 )

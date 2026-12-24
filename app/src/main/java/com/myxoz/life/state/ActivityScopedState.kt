@@ -8,7 +8,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.myxoz.life.SyncEngine
 import com.myxoz.life.alarm.AlarmApplicationState
-import com.myxoz.life.background.autodetect.AutoDetectPhoneNumberParser
 import com.myxoz.life.calendar.CalendarSuper
 import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
 import com.myxoz.life.feature.socialgraph.SocialGraphApplicationState
@@ -19,17 +18,17 @@ import com.myxoz.life.lifecore.ldc.BankParser
 import com.myxoz.life.lifecore.ldc.LargeDataCache
 import com.myxoz.life.lifecore.ldc.PhoneNumberParser
 import com.myxoz.life.lifecore.settings.CompositionSettings
+import com.myxoz.life.lifeui.navresultregistry.NavResultRegistry
 import com.myxoz.life.map.MapApplicationState
+import com.myxoz.life.person.DeviceContactRepo
+import com.myxoz.life.person.contactslist.ContactsApplicationState
 import com.myxoz.life.presentation.calendar.SocialEventPlatformFormatting
 import com.myxoz.life.quiz.BirthdayQuizApplicationState
 import com.myxoz.life.state.activityscoped.CalendarFeedApplicationStateImpl
 import com.myxoz.life.state.activityscoped.CalendarSuperImpl
-import com.myxoz.life.state.activityscoped.ContactsRepo
-import com.myxoz.life.state.activityscoped.StreakRepo
 import com.myxoz.life.storage.interfaces.DatabaseInterface
 import com.myxoz.life.transactions.feed.TransactionFeedApplicationState
 import com.myxoz.life.transactions.mycard.MyCardApplicationState
-import com.myxoz.life.ui.wrapped.WrappedActivityViewModel
 import com.myxoz.life.vsc.repos.AllReposApplicationState
 
 class ActivityScopedState(
@@ -37,11 +36,11 @@ class ActivityScopedState(
     val activity: ComponentActivity,
     settings: CompositionSettings,
     syncEngine: SyncEngine,
-    alarmScheduler: AlarmScheduler
+    alarmScheduler: AlarmScheduler,
+    navResultRegistry: NavResultRegistry
 ) {
     val screenTimeCollector = ScreenTimeCollector(activity.applicationContext)
     private val factory = viewModelFactory {
-        initializer { WrappedActivityViewModel(dbInterface) }
         initializer<CalendarSuper> { CalendarSuperImpl(
             dbInterface.peopleInterface,
             activity.applicationContext,
@@ -106,6 +105,15 @@ class ActivityScopedState(
                 activity.applicationContext
             )
         }
+        initializer<ContactsApplicationState> {
+            ContactsApplicationState(
+                navResultRegistry,
+                platformOpener,
+                dbInterface.peopleInterface,
+                dbInterface.extensionInterface,
+                activity.applicationContext
+            )
+        }
     }
     val largeDataCache = LargeDataCache()
     val bankParser = BankParser(largeDataCache.bankMap)
@@ -120,7 +128,8 @@ class ActivityScopedState(
             activity.applicationContext.startActivity(intent)
         }
     }
-    val wrappedActivityViewModel: WrappedActivityViewModel by activity.viewModels { factory }
+    val deviceContactRepo = DeviceContactRepo(activity.applicationContext, dbInterface.appScope)
+    // val wrappedActivityViewModel: WrappedActivityViewModel by activity.viewModels { factory }
     val calendarSuper: CalendarSuper by activity.viewModels { factory }
     val calendarFeedApplicationState: CalendarFeedApplicationState by activity.viewModels { factory }
     val alarmRepo: AlarmApplicationState by activity.viewModels { factory }
@@ -130,7 +139,5 @@ class ActivityScopedState(
     val socialGraphApplicationState: SocialGraphApplicationState by activity.viewModels { factory }
     val birthdayQuizApplicationState: BirthdayQuizApplicationState by activity.viewModels { factory }
     val mapApplicationState: MapApplicationState by activity.viewModels { factory }
-    val contactsRepo: ContactsRepo by activity.viewModels { ContactsRepo() }
-    val aiSettingsRepo = AISettingsRepo(dbInterface)
-    val streakRepo = StreakRepo(dbInterface)
+    val contactsApplicationState: ContactsApplicationState by activity.viewModels { factory }
 }

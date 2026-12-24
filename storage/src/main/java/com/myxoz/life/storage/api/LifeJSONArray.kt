@@ -5,7 +5,7 @@ import org.json.JSONArray
 class LifeJSONArray(
     val jsonArray: JSONArray = JSONArray()
 ) {
-    fun isEmpty() = jsonArray.length() > 0
+    fun isEmpty() = jsonArray.length() == 0
     fun length() = jsonArray.length()
 
     inline fun forEach(function: (Any) -> Unit) {
@@ -84,6 +84,13 @@ class LifeJSONArray(
                 val json = LifeJSONObject()
                 json.putContent(it)
                 jsonArray.put(json.toJSONObject())
+            }
+            return LifeJSONArray(jsonArray)
+        }
+        fun <T> fromJSONObjects(items: Collection<T>, putContent: (T) -> LifeJSONObject): LifeJSONArray {
+            val jsonArray = JSONArray()
+            items.forEach {
+                jsonArray.put(putContent(it).toJSONObject())
             }
             return LifeJSONArray(jsonArray)
         }

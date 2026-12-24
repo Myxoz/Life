@@ -39,7 +39,7 @@ class ProfileInfoModel(
     internal val bankParser: BankParser,
     internal val platformOpener: SocialEventPlatformFormatting.PlatformOpener,
     internal val phoneNumberParser: PhoneNumberParser,
-    private val peopleAggregator: PeopleEventAggregator,
+    private val peopleEventAggregator: PeopleEventAggregator,
     private val deviceContactRepo: DeviceContactRepo,
     private val peopleInterface: PeopleInterface,
     private val locationInterface: LocationInterface,
@@ -51,11 +51,11 @@ class ProfileInfoModel(
         if(person != null) return person
         return inspectedPerson.filterNotNull().first()
     }
-    internal val lastInteraction = peopleAggregator
+    internal val lastInteraction = peopleEventAggregator
         .getLastInteraction(inspectedPersonId)
         .subscribeToColdFlow(viewModelScope, null)
 
-    internal val nextInteraction = peopleAggregator
+    internal val nextInteraction = peopleEventAggregator
         .getNextInteraction(inspectedPersonId)
         .subscribeToColdFlow(viewModelScope, null)
 
@@ -109,7 +109,7 @@ class ProfileInfoModel(
     }
     internal suspend fun getPieChartFor(id: Long, chartScale: ProfileInfoChartScale): Map<String, PieChart.Companion.PieChartPart> {
         val totals = mutableMapOf<FormattableEvent, Duration>()
-        val (socialEvents, overlappingEvents) = peopleAggregator.getEventsWithPerson(id, chartScale.durationConsiderInfinite())
+        val (socialEvents, overlappingEvents) = peopleEventAggregator.getEventsWithPerson(id, chartScale.durationConsiderInfinite())
         for (social in socialEvents) {
             val sStart = social.raw.eventTime.start
             val sEnd = social.raw.eventTime.end
@@ -161,7 +161,7 @@ class ProfileInfoModel(
     internal val isProfilePictureFullScreen = MutableStateFlow(false) /* This doesnt belong here, but this is my app so I dont care */
 
     internal val pieChart = combine(
-            peopleAggregator.getLastInteraction(inspectedPersonId),
+            peopleEventAggregator.getLastInteraction(inspectedPersonId),
             chartScale
         ) { _, scale ->
             getPieChartFor(inspectedPersonId, scale)

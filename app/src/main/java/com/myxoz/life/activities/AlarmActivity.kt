@@ -39,9 +39,9 @@ import kotlin.time.Duration.Companion.minutes
 class AlarmActivity: ComponentActivity() {
     private var mediaPlayer: MediaPlayer? = null
 
-    val repos = (application as? MainApplication)?.dbInterface
-    val aggregator = (application as? DatabaseInterfacable)?.dbInterface?.aggregators?.alarmAggregators
-    val alarmScheduler = (application as? AlarmReceiver.AlarmHandler)?.alarmScheduler
+    val repos by lazy { (application as? MainApplication)?.dbInterface }
+    val aggregator by lazy { (application as? DatabaseInterfacable)?.dbInterface?.aggregators?.alarmAggregators }
+    val alarmScheduler by lazy { (application as? AlarmReceiver.AlarmHandler)?.alarmScheduler }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -65,13 +65,13 @@ class AlarmActivity: ComponentActivity() {
             override fun back() = finishAffinity()
             override fun <T : NavPath> fullyNavigatedTo(destination: KClass<T>): Flow<Boolean> = flowOf(true)
         }
-        if(repos == null) return;
+        val repo = repos ?: return
 
         setContent {
             val alarmingViewModel = viewModel {
                 AlarmingViewModel(
-                    repos.locationInterface,
-                    repos.calendarInterface,
+                    repo.locationInterface,
+                    repo.calendarInterface,
                     this@AlarmActivity::dismissAlarm,
                     this@AlarmActivity::snoozeAlarm,
 

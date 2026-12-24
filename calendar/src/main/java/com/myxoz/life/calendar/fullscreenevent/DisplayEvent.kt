@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -38,19 +37,19 @@ import com.myxoz.life.lifecore.GMaps
 import com.myxoz.life.lifecore.HVV
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.bars.TimedTagLikeBar
-import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.ArrowDirection
 import com.myxoz.life.lifeui.components.Chip
+import com.myxoz.life.lifeui.modifiers.ArrowDirection
 import com.myxoz.life.lifeui.modifiers.drawArrowBehind
 import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.reusedcompose.toPx
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
-import com.myxoz.life.presentation.calendar.EventTagFormatting.Companion.formattable
 import com.myxoz.life.presentation.R
+import com.myxoz.life.presentation.calendar.EventTagFormatting.Companion.formattable
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.events.DetailsEvent
 import com.myxoz.life.storage.events.DigSocEvent
@@ -61,7 +60,6 @@ import com.myxoz.life.storage.events.TimewasteEvent
 import com.myxoz.life.storage.events.TitleEvent
 import com.myxoz.life.storage.events.TravelEvent
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: DisplayEventAggregator) {
     val context = LocalContext.current
@@ -147,7 +145,12 @@ internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: Displa
             }
         }
         if (rawEvent is PeopleEvent) {
-            val displayedPeople by displayEventAggregator.allPeopleFlow.collectAsState(listOf())
+            val allPeople by displayEventAggregator.allPeopleFlow.collectAsState(listOf())
+            val displayedPeople by remember{
+                derivedStateOf {
+                    allPeople.filter { it.id in rawEvent.people }
+                }
+            }
             Spacer(Modifier.height(10.dp))
             Text("Mit:", style = TypoStyle(Theme.onSecondaryContainer, FontSize.LARGE))
             FlowRow(

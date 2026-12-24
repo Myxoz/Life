@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.myxoz.life.storage.AutoDetectLocalEvent
 import com.myxoz.life.storage.api.API
+import com.myxoz.life.storage.api.LifeJSONArray
 import com.myxoz.life.storage.api.syncables.BankingSidecarSyncable
 import com.myxoz.life.storage.api.syncables.BankingSyncable
 import com.myxoz.life.storage.api.syncables.CommitSyncable
@@ -50,7 +51,6 @@ import com.myxoz.life.storage.dbwrapper.people.SocialsEntity
 import com.myxoz.life.storage.dbwrapper.people.WritePeopleDao
 import com.myxoz.life.storage.dbwrapper.todos.TodoEntity
 import com.myxoz.life.storage.dbwrapper.todos.WriteTodosDao
-import org.json.JSONArray
 
 internal object SavePersistent{
     suspend fun saveToPersistentStorage(
@@ -68,7 +68,7 @@ internal object SavePersistent{
             is ManualTransactionSyncable -> syncable.saveToDB(db.bankingDao)
             is PersonSyncable -> syncable.saveToDB(db.peopleDao)
             is ProfilePictureSyncable -> syncable.saveToDB(context, db.peopleDao)
-            is SyncedEvent -> syncable.raw.saveToDB(syncable.id, db.eventDetailsDao)
+            is SyncedEvent -> syncable.saveToDB(db.eventDetailsDao)
             is TodoSyncable -> syncable.saveToDB(db.todosDao)
             is TransactionSplitSyncable -> syncable.saveToDB(db.bankingDao)
             is BankingSyncable -> syncable.saveToDB(db.bankingDao)
@@ -150,13 +150,9 @@ internal object SavePersistent{
                 additions,
                 deletions,
                 filesChanged,
-                JSONArray()
-                    .apply {
-                        modifications.forEach {
-                            put(it.toJSON())
-                        }
-                    }
-                    .toString(),
+                LifeJSONArray.fromJSONObjects(modifications) {
+                    it.toJSON()
+                }.asString(),
                 commitUrl,
                 updated.toEpochMilli(),
             )

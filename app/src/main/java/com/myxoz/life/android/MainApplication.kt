@@ -31,17 +31,21 @@ class MainApplication : Application(),
     PushApplicationState
 {
     // Maybe lazy
-    override val dbInterface = DatabaseInterface.by(applicationContext)
+    override val dbInterface by lazy { DatabaseInterface.by(this) }
     override val channel = MutableSharedFlow<Any?>(
         replay = 0,
         extraBufferCapacity = 0
     )
-    override val settingsChecker = Permission.SettingsChecker(
-        dbInterface.keyValueStore,
-        applicationContext,
-        ActualPermissionChecker()
-    )
-    val syncEngine = SyncEngine(dbInterface.api, settingsChecker)
+    override val settingsChecker by lazy {
+        Permission.SettingsChecker(
+            dbInterface.keyValueStore,
+            this,
+            ActualPermissionChecker()
+        )
+    }
+    val syncEngine by lazy {
+        SyncEngine(dbInterface.api, settingsChecker)
+    }
     override fun suggestResync() {
         syncEngine.suggestResync()
     }
@@ -49,16 +53,20 @@ class MainApplication : Application(),
         syncEngine.stopResync()
     }
 
-    override val alarmScheduler = AlarmSchedulerImpl(dbInterface.aggregators.alarmAggregators)
-    override val liveRescheduling = LiveRescheduling(
-        applicationContext,
-        dbInterface.aggregators.lifeRescheduling,
-        Intent(applicationContext, MainActivity::class.java)
-    )
+    override val alarmScheduler by lazy {
+        AlarmSchedulerImpl(dbInterface.aggregators.alarmAggregators)
+    }
+    override val liveRescheduling by lazy {
+        LiveRescheduling(
+            this,
+            dbInterface.aggregators.lifeRescheduling,
+            Intent(this, MainActivity::class.java)
+        )
+    }
     override fun launchAlarmFullScreen() {
         AlarmReceiver.alarmWithIntent(
-            applicationContext,
-            Intent(applicationContext, AlarmActivity::class.java)
+            this,
+            Intent(this, AlarmActivity::class.java)
         )
     }
 
@@ -72,7 +80,9 @@ class MainApplication : Application(),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
-    init {
-        createNotificationChannels(applicationContext)
+
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannels(this)
     }
 }

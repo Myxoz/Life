@@ -49,7 +49,7 @@ internal object SyncableFromDatabase {
         if(syncable == null) Log.d(LOGTAG, "Syncable could not be reconstructed. Look into it: $id in $calendarId")
         return syncable
     }
-    private fun getDeleteEntry(calendar: Int, id: Long) = DeleteEntry(-calendar, id)
+    private fun getDeleteEntry(calendar: Int, id: Long) = DeleteEntry(calendar, id)
     suspend fun getFullDaySyncable(id: Long, daysDao: ReadDaysDao): FullDaySyncable? =
         daysDao.getDay(id)?.fromEntity(daysDao)
 

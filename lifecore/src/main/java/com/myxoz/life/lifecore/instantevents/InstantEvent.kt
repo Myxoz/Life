@@ -30,7 +30,7 @@ sealed class InstantEvent(
     class Transaction(val transaction: MixedBankingEntity, displayTimestamp: Instant) : InstantEvent(
         displayTimestamp,
         { nav ->
-            nav.navigate(NavPath.Transactions.Details(transaction.key))
+            nav.navigate(NavPath.Transactions.Details(transaction.key.first, transaction.key.second))
         }
     )
 

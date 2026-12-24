@@ -39,7 +39,7 @@ class ContactsApplicationState(
     internal val selectPersonCallback = navResultRegistry.consume<PersonSyncable>()
     internal val allSortedDeviceContacts = deviceContactRepo.allSortedContacts
     /** Call only from Dispatcher.IO else massive lag spikes, fetches all device contacts and udpates old ones */
-    internal fun requestRefetchDeviceContacts() = deviceContactRepo.refetchDeviceContacts()
+    fun requestRefetchDeviceContacts() = deviceContactRepo.refetchDeviceContacts()
     internal var showIcons = MutableStateFlow(false)
     internal suspend fun createNewContact(name: String, socials: Set<PersonSyncablePlatform>, number: String?) =
         peopleInterface.createContact(name, socials, number)
