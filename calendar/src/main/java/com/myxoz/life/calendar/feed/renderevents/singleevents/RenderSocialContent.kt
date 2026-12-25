@@ -60,8 +60,8 @@ internal fun BoxScope.RenderSocialContent(
             formattable
         )
         if(segmentLength >= 45.minutes) {
-            val fontSizeHours = ((segmentLength - 1.hours).coerceIn(0.hours, 10.minutes) + 15.minutes)
-            val fontSize = (fontSizeHours.inDoubleHours * oneHourDp).toSp()
+            val fontSizeHours = ((segmentLength - 1.hours).coerceIn(0.hours, 5.minutes) + 20.minutes)
+            val fontSize = (fontSizeHours.inDoubleHours * oneHourDp - 2.dp).toSp()
             Text(
                 displayText,
                 Modifier

@@ -54,6 +54,7 @@ internal class SearchField(
                 precompiled.matches(prerenderedEvent)
 
         }
+        @Suppress("CanSealedSubClassBeObject")
         class Target: SearchMode {
             var titleQuery by mutableStateOf("")
                 private set
@@ -292,6 +293,10 @@ internal class SearchField(
     override val allPeopleFlow = peopleInterface.getAllPeople()
     override val allLocationsFlow = locationInterface.getAllLocations()
 
+    fun searchWith(search: SearchMode.Target, run: SearchMode.Target.() -> Unit) {
+        search.run()
+        this.query = search
+    }
     init {
         viewModelScope.launch {
             launch {

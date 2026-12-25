@@ -114,7 +114,7 @@ fun ContactsFeed(contactsApplicationState: ContactsApplicationState) {
                 }
                 RenderItems(favoriteContacts, contactsApplicationState, "Favorite", true)
                 for(letter in ContactsApplicationState.letterRenderOrder) {
-                    RenderItems(lettered[letter]!!, contactsApplicationState, letter.uppercase())
+                    RenderItems(lettered[letter] ?: continue, contactsApplicationState, letter.uppercase())
                 }
                 RenderItems(filteredDeviceContacts, contactsApplicationState, "Kontakte")
             }

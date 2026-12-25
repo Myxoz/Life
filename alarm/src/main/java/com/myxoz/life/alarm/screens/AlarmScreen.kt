@@ -51,8 +51,8 @@ import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.lifeui.visualtransformation.TimeBasedVisualTransformation
+import com.myxoz.life.lifeui.visualtransformation.TimeBasedVisualTransformation.formatDurationToTimedTagLikeDisplayable
 import com.myxoz.life.presentation.R
-import com.myxoz.life.presentation.time.formatDuration
 import com.myxoz.life.storage.interfaces.utils.Cached
 
 @Composable
@@ -126,7 +126,7 @@ fun AlarmScreen(alarmApplicationState: AlarmApplicationState) {
             val timeToGetReadyMinutes by alarmApplicationState.timeToGetReady.collectAsState()
             val focusManager = LocalFocusManager.current
             val textMeasurer = rememberTextMeasurer()
-            var text = timeToGetReadyMinutes.formatDuration(false)
+            var text = timeToGetReadyMinutes.formatDurationToTimedTagLikeDisplayable()
             val textWidth = with(LocalDensity.current){
                 textMeasurer.measure(
                     TimeBasedVisualTransformation.toTransformed(text),

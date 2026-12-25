@@ -6,7 +6,7 @@ import java.time.LocalDate
 import kotlin.reflect.KClass
 
 interface LocalNavigationProvider {
-    fun navigate(route: NavPath)
+    fun navigate(route: NavPath, popupToHomeIfNecessary: Boolean = false)
 
     fun openCalendarAt(date: LocalDate)
 

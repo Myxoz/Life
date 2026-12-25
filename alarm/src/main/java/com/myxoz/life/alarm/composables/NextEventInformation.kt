@@ -49,6 +49,6 @@ internal fun NextEventInformation(
         LaunchedEffect(currentTime, nextEvent.raw.eventTime.start) {
             animatedTime.animateTo(nextEvent.raw.eventTime.start - currentTime, chartBasedDurationAnimation)
         }
-        Text(animatedTime.value.formatDuration(false), style = TypoStyle(Theme.primary, FontSize.XXLARGE, FontFamily.Display))
+        Text(animatedTime.value.formatDuration(), style = TypoStyle(Theme.primary, FontSize.XXLARGE, FontFamily.Display))
     }
 }

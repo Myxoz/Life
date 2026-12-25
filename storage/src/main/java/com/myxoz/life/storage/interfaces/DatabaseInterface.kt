@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import com.myxoz.life.core.minus
 import com.myxoz.life.storage.api.API
-import com.myxoz.life.storage.api.UpdateHooks
 import com.myxoz.life.storage.api.helper.SyncHelper
 import com.myxoz.life.storage.dbwrapper.Daos
 import com.myxoz.life.storage.dbwrapper.DatabaseProvider
@@ -21,7 +20,6 @@ import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
 class DatabaseInterface internal constructor(
-    internal val hooks: UpdateHooks,
     val keyValueStore: KeyValueStore,
     val calendarInterface: CalendarInterface,
     val daySummaryInterface: DaySummaryInterface,
@@ -129,10 +127,6 @@ class DatabaseInterface internal constructor(
                 keyValueStore,
                 appScope
             )
-            val hooks = UpdateHooks(
-                calendarInterface,
-                extensionInterface
-            )
             val peopleEventAggregator = PeopleEventAggregator(
                 calendarInterface,
                 readSyncableDaos.peopleDao,
@@ -154,7 +148,6 @@ class DatabaseInterface internal constructor(
                 socialGraphAggregator
             )
             val api = API(
-                hooks,
                 calendarInterface,
                 daySummaryInterface,
                 peopleInterface,
@@ -178,7 +171,6 @@ class DatabaseInterface internal constructor(
                 applicationContext
             )
             return DatabaseInterface(
-                hooks,
                 keyValueStore,
                 calendarInterface,
                 daySummaryInterface,

@@ -9,14 +9,16 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.myxoz.life.background.alarm.AlarmReceiver
+import com.myxoz.life.lifecore.settings.AppPermissionable
+import com.myxoz.life.lifecore.settings.Feature
 import java.time.Instant
 
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED) {
+            val settings = (context.applicationContext as AppPermissionable).settingsChecker
+            if(Feature.StepCounting.enabledAssured(settings)) {
                 context.startForegroundService(Intent(context, StepsService::class.java))
             }
             val notificationAccess = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED else false

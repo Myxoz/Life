@@ -1,4 +1,4 @@
-package com.myxoz.life.calendar.fullscreenevent
+package com.myxoz.life.calendar.fullscreenevent.edit
 
 import com.myxoz.life.calendar.CalendarSuper
 import com.myxoz.life.storage.events.DigSocEvent

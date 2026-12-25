@@ -4,7 +4,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import com.myxoz.life.calendar.feed.CalendarFeedApplicationState
 import com.myxoz.life.lifecore.NavPath
-import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
 import com.myxoz.life.lifecore.navigation.LocalNavigationProvider
 import com.myxoz.life.lifeui.navresultregistry.NavResultRegistry
 import kotlinx.coroutines.flow.Flow
@@ -17,17 +16,16 @@ class LocalNavigationProviderImpl(
     private val calendarFeedApplicationState: CalendarFeedApplicationState,
     private val navResultRegistry: NavResultRegistry
 ): LocalNavigationProvider {
-    override fun navigate(route: NavPath) {
+    override fun navigate(route: NavPath, popupToHomeIfNecessary: Boolean) {
         if(route == NavPath.Home && nav.currentDestination?.hasRoute<NavPath.Home>() == false) {
             nav.popBackStack(NavPath.Home, false)
             return
         }
-        if(
-            (route as? NavPath.FullScreenSyncable)?.fullScreenable is FullScreenable.InitialEditing &&
-            nav.previousBackStackEntry?.destination?.hasRoute<NavPath.Home>() == true
-        ) {
-            nav.navigate(route) {
-                popUpTo(NavPath.Home)
+        if(popupToHomeIfNecessary) {
+            if(nav.previousBackStackEntry?.destination?.hasRoute<NavPath.Home>() == false) {
+                nav.navigate(route) {
+                    popUpTo(NavPath.Home)
+                }
             }
             return
         }

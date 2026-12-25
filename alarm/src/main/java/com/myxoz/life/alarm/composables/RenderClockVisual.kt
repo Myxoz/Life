@@ -26,6 +26,7 @@ import com.myxoz.life.alarm.AlarmApplicationState
 import com.myxoz.life.core.atEndAsInstant
 import com.myxoz.life.core.atStartAsInstant
 import com.myxoz.life.core.minus
+import com.myxoz.life.core.plus
 import com.myxoz.life.core.toLocalDate
 import com.myxoz.life.lifeui.diagrams.chartBasedInstantAnimation
 import com.myxoz.life.lifeui.modifiers.getMaxTabletScreenWidth
@@ -58,7 +59,7 @@ internal fun RenderClockVisual(alarmApplicationState: AlarmApplicationState, eve
 
     val wakeUpTarget = eventStart - getReadyDuration
     val wakeUpAnim = remember {
-        Animatable(Instant.now(), InstantTwoWayConverter)
+        Animatable(now + getReadyDuration, InstantTwoWayConverter)
     }
     LaunchedEffect(wakeUpTarget) {
         wakeUpAnim.animateTo(wakeUpTarget, chartBasedInstantAnimation)

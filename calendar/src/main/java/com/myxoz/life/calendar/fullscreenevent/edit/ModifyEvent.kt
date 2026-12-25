@@ -1,6 +1,5 @@
-package com.myxoz.life.calendar.fullscreenevent
+package com.myxoz.life.calendar.fullscreenevent.edit
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -10,8 +9,8 @@ import com.myxoz.life.lifeui.bars.LocationBar
 import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.lifeui.bars.PeopleProvider
 import com.myxoz.life.lifeui.bars.PersonBar
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.components.InputField
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.presentation.events.FormattableEvent
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.events.DigSocEvent
@@ -27,7 +26,6 @@ import com.myxoz.life.storage.events.WorkEvent
 import com.myxoz.life.storage.events.additionals.DigSocPlatform
 import com.myxoz.life.storage.events.additionals.TimewastePlatform
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ModifyEvent(
     editingEvent: CalendarSuper.CalendarEventState.Editing.EditingEvent,
@@ -128,6 +126,6 @@ internal fun ModifyEvent(
         }
     }
     if (event.formattable() != FormattableEvent.Sleep && event.formattable() != FormattableEvent.Empty) {
-        HorizontalDivider(color = Theme.outline, thickness = 3.dp)
+        HorizontalDivider(color = Theme.outlineVariant, thickness = 3.dp)
     }
 }

@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.times
 import com.myxoz.life.calendar.search.SearchField
 import com.myxoz.life.core.nullIfEmpty
 import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.R
@@ -158,8 +158,8 @@ internal fun RowScope.SearchBarDisplayContent(rowHeight: Dp, search: SearchField
                 Theme.primary,
             )
         }
-    } else if(query is SearchField.SearchMode.Text) {
-        val inputedValue = query.query.nullIfEmpty()
+    } else {
+        val inputedValue = (query as? SearchField.SearchMode.Text)?.query?.nullIfEmpty()
         BasicTextField(
             inputedValue ?: "",
             {

@@ -70,7 +70,7 @@ internal class DatabaseMigrator(var version: Int, val builder: RoomDatabase.Buil
                 .add { db ->
                     // 42
                     db.execSQL("""
-                    CREATE TABLE IF NOT EXISTS localevent (
+                    CREATE TABLE IF NOT EXISTS autodetectlocalevent (
                         id INTEGER NOT NULL PRIMARY KEY,
                         type INTEGER NOT NULL,
                         start INTEGER NOT NULL,

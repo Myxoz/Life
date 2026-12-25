@@ -59,7 +59,6 @@ import java.time.Instant
 import kotlin.random.Random
 
 class API internal constructor(
-    private val hooks: UpdateHooks,
     private val calendarInterface: CalendarInterface,
     private val daySummaryInterface: DaySummaryInterface,
     private val peopleInterface: PeopleInterface,
@@ -250,10 +249,7 @@ class API internal constructor(
             is TodoSyncable -> todoInterface.updateCachedTodo(new)
             is TransactionSplitSyncable -> bankingInterface.updateCachedSplit(new)
             is ManualTransactionSyncable -> bankingInterface.updateCachedManualTransaction(new)
-            is ExtensionSyncable -> {
-                hooks.updateExtension(new)
-                extensionInterface.overwriteCache(new.type, new.content)
-            }
+            is ExtensionSyncable -> extensionInterface.overwriteCache(new.type, new.content)
             is SyncedEvent -> calendarInterface.updateSyncedEventCached(new)
         }
     }

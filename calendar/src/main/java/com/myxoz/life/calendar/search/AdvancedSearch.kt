@@ -28,16 +28,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.calendar.CalendarSuper
-import com.myxoz.life.calendar.fullscreenevent.CalendarChip
-import com.myxoz.life.calendar.fullscreenevent.TagsBar
+import com.myxoz.life.calendar.fullscreenevent.edit.CalendarChip
+import com.myxoz.life.calendar.fullscreenevent.edit.TagsBar
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.bars.PersonBar
-import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.components.ActionBar
 import com.myxoz.life.lifeui.components.InputField
-import com.myxoz.life.lifeui.reusedcompose.rememberLastValid
 import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
 import com.myxoz.life.lifeui.theme.FontSize
@@ -65,67 +64,92 @@ fun AdvancedSearch(calendarSuper: CalendarSuper){
         Column(
             Modifier
                 .fillMaxHeight()
-                .setMaxTabletWidth()
-            ,
+                .setMaxTabletWidth(),
             verticalArrangement = Arrangement.spacedBy(15.dp, Alignment.Bottom),
         ) {
-            val search = rememberLastValid(searchField.query) { it as? SearchField.SearchMode.Target } ?: return@Column
+            val search = searchField.query as? SearchField.SearchMode.Target
+                ?: SearchField.SearchMode.Target()
             val nav = LocalNavigation.current
-            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.DigSoc }){
-                TagLikeSelection(DigSocPlatform.entries.toSet(), search.digsocPlatforms){
-                    search.putDigSocPlatforms(it)
+            if (search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.DigSoc }) {
+                TagLikeSelection(DigSocPlatform.entries.toSet(), search.digsocPlatforms) {
+                    searchField.searchWith(search) {
+                        putDigSocPlatforms(it)
+                    }
                 }
             }
-            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.Timewaste }){
-                TagLikeSelection(TimewastePlatform.entries.toSet(), search.timewastePlatform){
-                    search.putTimewastePlatforms(it)
+            if (search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.Timewaste }) {
+                TagLikeSelection(TimewastePlatform.entries.toSet(), search.timewastePlatform) {
+                    searchField.searchWith(search) {
+                        putTimewastePlatforms(it)
+                    }
                 }
             }
-            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.TagEvents }){
+            if (search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.TagEvents }) {
                 TagsBar(search.selectedTags) {
-                    search.putTags(it)
+                    searchField.searchWith(search) {
+                        putTags(it)
+                    }
                 }
             }
-            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.TitleEvents }){
+            if (search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.TitleEvents }) {
                 InputField(search.titleQuery, "Title") {
-                    search.putTitleQuery(it)
+                    searchField.searchWith(search) {
+                        putTitleQuery(it)
+                    }
                 }
             }
-            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.DetailsEvents }){
+            if (search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it in FormattableEvent.DetailsEvents }) {
                 InputField(search.detailsQuery, "Details") {
-                    search.putDetailsQuery(it)
+                    searchField.searchWith(search) {
+                        putDetailsQuery(it)
+                    }
                 }
             }
-            if(search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.Travel }){
+            if (search.selectedEventTypes.isNotEmpty() && search.selectedEventTypes.all { it == FormattableEvent.Travel }) {
                 MultipleLoctionBar(
                     searchField,
                     search.locationFrom,
                     "Von"
                 ) {
-                    search.putLocationFrom(it)
+                    searchField.searchWith(search) {
+                        putLocationFrom(it)
+                    }
                 }
-                TagLikeSelection(Vehicle.entries.toSet(), search.selectedVehicles){
-                    search.putVehicles(it)
+                TagLikeSelection(Vehicle.entries.toSet(), search.selectedVehicles) {
+                    searchField.searchWith(search) {
+                        putVehicles(it)
+                    }
                 }
                 MultipleLoctionBar(
                     searchField,
                     search.locationTo,
                     "Nach"
                 ) {
-                    search.putLocationTo(it)
+                    searchField.searchWith(search) {
+                        putLocationTo(it)
+                    }
                 }
             }
-            CheckBoxRow(search.regexMode, "Regex-Modus") {search.regexMode = it}
-            CheckBoxRow(search.ignoreCase, "Groß- und Kleinschreibung ignorieren") {search.ignoreCase = it}
+            CheckBoxRow(search.regexMode, "Regex-Modus") { search.regexMode = it }
+            CheckBoxRow(
+                search.ignoreCase,
+                "Groß- und Kleinschreibung ignorieren"
+            ) {
+                searchField.searchWith(search) {
+                    ignoreCase = it
+                }
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 for (type in FormattableEvent.entries) {
                     CalendarChip(type, search.selectedEventTypes.contains(type)) {
-                        if (!search.selectedEventTypes.contains(type))
-                            search.selectedEventTypes += type
-                        else
-                            search.selectedEventTypes -= type
+                        searchField.searchWith(search) {
+                            if (!selectedEventTypes.contains(type))
+                                selectedEventTypes += type
+                            else
+                                selectedEventTypes -= type
+                        }
                     }
                 }
             }
@@ -136,7 +160,9 @@ fun AdvancedSearch(calendarSuper: CalendarSuper){
                 false,
                 false,
             ) { people, _ ->
-                search.selectedPeople = people
+                searchField.searchWith(search) {
+                    search.selectedPeople = people
+                }
             }
             HorizontalDivider(Modifier.clip(CircleShape), color = Theme.outlineVariant)
             ActionBar(
@@ -145,7 +171,12 @@ fun AdvancedSearch(calendarSuper: CalendarSuper){
                     nav.navigate(NavPath.Home)
                 },
                 {
-                    Icon(painterResource(R.drawable.close), "Close", Modifier.fillMaxSize(), tint = OldColors.SECONDARYFONT)
+                    Icon(
+                        painterResource(R.drawable.close),
+                        "Close",
+                        Modifier.fillMaxSize(),
+                        tint = OldColors.SECONDARYFONT
+                    )
                 },
                 OldColors.SELECTED,
                 {

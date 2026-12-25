@@ -1,5 +1,9 @@
 package com.myxoz.life.menu
 
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.provider.CallLog
 import androidx.compose.foundation.background
@@ -27,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationCompat
 import com.myxoz.life.core.plus
 import com.myxoz.life.core.toInstant
 import com.myxoz.life.lifecore.android.AlarmScheduler
@@ -103,6 +108,45 @@ fun DebugScreen(
                 lastDateSaved = db.stepsLastSaved()
             }) {
                 Text("Update steps")
+            }
+            Button({
+                val intent = Intent().apply {
+                    setClassName(
+                        context,
+                        "{your.package.name}.activities.AlarmActivity"
+                    )
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+
+                val fullScreenPendingIntent = PendingIntent.getActivity(
+                    context,
+                    0,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or
+                            PendingIntent.FLAG_IMMUTABLE
+                )
+
+                val notification = NotificationCompat.Builder(
+                    context,
+                    "alarm_channel"
+                )
+                    .setSmallIcon(com.myxoz.life.presentation.R.drawable.alarm_clock)
+                    .setContentTitle("Alarm")
+                    .setContentText("Wake up")
+                    .setPriority(NotificationCompat.PRIORITY_MAX)
+                    .setCategory(NotificationCompat.CATEGORY_ALARM)
+                    .setFullScreenIntent(fullScreenPendingIntent, true)
+                    .setAutoCancel(true)
+                    .build()
+
+                val manager = context.getSystemService(
+                    Context.NOTIFICATION_SERVICE
+                ) as NotificationManager
+
+                manager.notify(161, notification)
+            }) {
+                Text("Ring alarm now")
             }
             Button({
                 alarmScheduler.setAlarm(Instant.now() + 10.seconds, context)

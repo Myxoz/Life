@@ -5,8 +5,12 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
+private val dateFormatter =
+    DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.GERMANY)
+private val timeFormatter =
+    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.GERMANY)
 
-private val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
-fun LocalDate.formatToDate(): String = this.format(dateFormatter)
+fun LocalDate.formatToDate(): String = format(dateFormatter)
 
-fun Instant.formatDayTime(zone: ZoneId): String = atZone(zone).format(dateFormatter)
+fun Instant.formatDayTime(zone: ZoneId): String = atZone(zone).format(timeFormatter)

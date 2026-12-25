@@ -23,8 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState
 import com.myxoz.life.calendar.fullscreenevent.InspectedEventViewModel.FullDayRenderable
+import com.myxoz.life.calendar.fullscreenevent.edit.CalendarChips
+import com.myxoz.life.calendar.fullscreenevent.edit.ModifyEvent
+import com.myxoz.life.calendar.fullscreenevent.edit.ModifyManualTransaction
+import com.myxoz.life.calendar.fullscreenevent.edit.ModifyTodo
 import com.myxoz.life.calendar.fullscreenevent.repeatingevent.RepeatingEventPopup
 import com.myxoz.life.core.minus
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
 import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.providers.LocalColors
 import com.myxoz.life.lifeui.providers.Theme
@@ -37,6 +42,7 @@ fun FullScreenEvent(
     inspectedEventViewModel: InspectedEventViewModel,
 ) {
     val displayContent by inspectedEventViewModel.displayContent.collectAsState()
+    val displayState by inspectedEventViewModel.displayState.collectAsState()
     val colorScheme = inspectedEventViewModel.colorSchemeForDisplayState(displayContent)
     val animatedColorScheme = animateColorSchemeAsState(colorScheme)
     CompositionLocalProvider(
@@ -73,7 +79,7 @@ fun FullScreenEvent(
                     Modifier.weight(1f),
                 ) {
                     androidx.compose.animation.AnimatedVisibility(
-                        displayContent is FullDayRenderable.FullDayEvent,
+                        displayState is FullScreenable.Event,
                         enter = fadeIn() + slideInHorizontally { it/2 },
                         exit = fadeOut() + slideOutHorizontally { -it/2 }
                     ) {
@@ -85,7 +91,7 @@ fun FullScreenEvent(
                         )
                     }
                     androidx.compose.animation.AnimatedVisibility(
-                        displayContent is FullDayRenderable.Editing,
+                        displayState is FullScreenable.InitialEditing,
                         enter = fadeIn() + slideInHorizontally { it/2 },
                         exit = fadeOut() + slideOutHorizontally { -it/2 }
                     ) {

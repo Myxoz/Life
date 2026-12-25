@@ -16,21 +16,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.modifiers.combinedRippleClick
+import com.myxoz.life.lifeui.providers.Theme
 
 @Composable
 internal fun DayAmountSelector(
     dayAmountWrapper: DayAmountWrapper,
     rowHeight: Dp
 ) {
-    val setWidth by dayAmountWrapper.dayAmount.collectAsState()
+    val setWidth by dayAmountWrapper.displayedDays.collectAsState()
     val width by animateFloatAsState(setWidth.toFloat())
     val realSize = rowHeight - 8.dp
     Column(
         Modifier
             .size(realSize)
-            .combinedRippleClick(dayAmountWrapper::next, onClick = dayAmountWrapper::previous)
+            .combinedRippleClick(dayAmountWrapper::previous, onClick = dayAmountWrapper::next)
     ) {
         repeat(4) { outerRow ->
             val weight by animateFloatAsState(if(width > outerRow * 4) 1000f else 1f)

@@ -1,4 +1,4 @@
-package com.myxoz.life.calendar.fullscreenevent
+package com.myxoz.life.calendar.fullscreenevent.edit
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow

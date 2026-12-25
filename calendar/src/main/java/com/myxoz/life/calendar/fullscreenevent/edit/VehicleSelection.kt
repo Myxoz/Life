@@ -1,4 +1,4 @@
-package com.myxoz.life.calendar.fullscreenevent
+package com.myxoz.life.calendar.fullscreenevent.edit
 
 import android.widget.Toast
 import androidx.compose.foundation.border

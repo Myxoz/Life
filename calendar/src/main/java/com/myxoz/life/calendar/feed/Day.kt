@@ -23,7 +23,6 @@ import com.myxoz.life.core.minus
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.time.Duration.Companion.hours
 
 @Composable
 internal fun DayComposable(
@@ -59,13 +58,6 @@ internal fun DayComposable(
             ) {
                 RenderMoveClickInterceptorIfEditing(calendarSuper, date)
 
-                RenderEditing(
-                    calendarSuper,
-                    startOfDay,
-                    endOfDay,
-                    oneHourDp,
-                )
-
                 RenderEventsAndInstantEvents(
                     date,
                     calendarSuper,
@@ -79,6 +71,13 @@ internal fun DayComposable(
                     date,
                     calendarFeedApplicationState.localEventsAggregator,
                     oneHourDp
+                )
+
+                RenderEditing(
+                    calendarSuper,
+                    startOfDay,
+                    endOfDay,
+                    oneHourDp,
                 )
 
                 RenderCurrentTimeCursor(calendarSuper, calendarFeedApplicationState, date, oneHourDp)

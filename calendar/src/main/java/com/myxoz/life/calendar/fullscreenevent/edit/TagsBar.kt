@@ -1,4 +1,4 @@
-package com.myxoz.life.calendar.fullscreenevent
+package com.myxoz.life.calendar.fullscreenevent.edit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

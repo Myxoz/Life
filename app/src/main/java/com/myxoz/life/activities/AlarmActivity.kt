@@ -54,7 +54,7 @@ class AlarmActivity: ComponentActivity() {
 
         startAlarmSound(aggregator?.sound?.value?.value)
         val alarmNavigation = object: LocalNavigationProvider {
-            override fun navigate(route: NavPath) {
+            override fun navigate(route: NavPath, popupToHomeIfNecessary: Boolean) {
                 val intent = Intent(applicationContext, MainActivity::class.java)
                 intent.addNavigateToRouteExtra(route)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

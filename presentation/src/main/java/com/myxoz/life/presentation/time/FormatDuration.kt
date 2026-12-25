@@ -34,7 +34,7 @@ fun Duration.formatDuration(ignoreSeconds: Boolean=true): String {
         if((hasHours || hasMinutes) && hasSeconds) append(" ")
         if(hasSeconds) {
             if(seconds<=9) append(" 0") else append(" ")
-            append("${seconds}m")
+            append("${seconds}s")
         }
     }
 }

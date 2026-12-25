@@ -42,10 +42,10 @@ internal fun RenderTagAndTitleBar(
     val height = when(segmentLength) {
         in 0.minutes..<45.minutes -> segmentLength.inDoubleHours * oneHourDp
         in 45.minutes..<1.hours -> (segmentLength - 15.minutes).inDoubleHours * oneHourDp
-        else -> 0.75 /* 45.minutes.inDoubleHours */ * oneHourDp
+        else -> (2/3f) /* 40.minutes.inDoubleHours */ * oneHourDp
     }
     Row(
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
         val startPadding = (segmentLength / 15.minutes - 1).coerceIn(0.0, 2.0).dp
         val fontHeight = (.7f*height).toSp()

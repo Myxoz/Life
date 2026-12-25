@@ -8,6 +8,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -132,6 +134,11 @@ class MainActivity : ComponentActivity() {
         }
         handleIntent(intent)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
+        val navigationTransitionSpec: FiniteAnimationSpec<Float> = tween(250)
+        val enterRightTransition: EnterTransition = slideInHorizontally { -it / 2 } + fadeIn(navigationTransitionSpec)
+        val enterLeftTransition: EnterTransition = slideInHorizontally { it / 2 } + fadeIn(navigationTransitionSpec)
+        val exitRightTransition: ExitTransition = slideOutHorizontally { it/2 } + fadeOut(navigationTransitionSpec)
+        val exitLeftTransition: ExitTransition = slideOutHorizontally { -it/2 } + fadeOut(navigationTransitionSpec)
         setContent {
             val navController = rememberNavController()
             controller = navController
@@ -168,26 +175,17 @@ class MainActivity : ComponentActivity() {
                     // 26.1.2026 There must be a better solution for this
                     // No way! We actually did it 25.03.2026. Reach for the stars, everything will fix itself eventually.
                 }
-                val navigationTransitionSpec: FiniteAnimationSpec<Float> = remember {
-                    tween(250)
-                }
                 var showHome by remember { mutableStateOf(stashedRoute==null) }
                 NavHost(
                     navController = navController,
                     startDestination = NavPath.Home,
                     modifier = Modifier.fillMaxSize().background(Theme.background),
-                    enterTransition = {
-                        slideInHorizontally { it/2 } + fadeIn(navigationTransitionSpec)
-                    },
-                    exitTransition = {
-                        slideOutHorizontally { -it/2 } + fadeOut(navigationTransitionSpec)
-                    },
-                    popEnterTransition = {
-                        slideInHorizontally { -it/2 } + fadeIn(navigationTransitionSpec)
-                    },
-                    popExitTransition = {
-                        slideOutHorizontally { it/2 } + fadeOut(navigationTransitionSpec)
-                    },
+                    enterTransition = {enterLeftTransition},
+                    exitTransition = {exitLeftTransition},
+                    popEnterTransition = {enterRightTransition},
+                    popExitTransition = {exitRightTransition},
+                    predictivePopEnterTransition = {enterRightTransition},
+                    predictivePopExitTransition = {exitRightTransition},
                 ) {
                     //  Calendar Feature
                     composable<NavPath.Home> {

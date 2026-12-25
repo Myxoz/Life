@@ -63,7 +63,7 @@ fun PreferenceComposable() {
 
 @Composable
 private fun DayDisplaySelector(settings: CompositionSettings){
-    val displayDaysOptionFlow = Preference.DisplayedDaysOptions.asMutableState(settings.localSettings)
+    val displayDaysOptionFlow = Preference.AvailableDisplayDaysBitmask.asMutableState(settings.localSettings)
     val displayedDaysOption by displayDaysOptionFlow.collectAsState()
     Text("Mögliche Tagauswahl", style = TypoStyle(Theme.primary, FontSize.LARGE))
     Row(

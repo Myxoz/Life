@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.dp
 import com.myxoz.life.calendar.R
 import com.myxoz.life.calendar.search.SearchField
 import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 
 @Composable
 internal fun TargetButton(rowHeight: Dp, searchField: SearchField) {
@@ -31,7 +31,6 @@ internal fun TargetButton(rowHeight: Dp, searchField: SearchField) {
             .background(Theme.secondaryContainer, targetShape)
             .padding(7.dp)
             .rippleClick {
-                searchField.query
                 navController.navigate(NavPath.AdvancedSearch)
             }
     ) {

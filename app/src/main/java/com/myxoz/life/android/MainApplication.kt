@@ -2,6 +2,7 @@ package com.myxoz.life.android
 
 import android.app.Application
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import com.myxoz.life.MainActivity
 import com.myxoz.life.SyncEngine
@@ -63,10 +64,10 @@ class MainApplication : Application(),
             Intent(this, MainActivity::class.java)
         )
     }
-    override fun launchAlarmFullScreen() {
+    override fun launchAlarmFullScreen(context: Context) {
         AlarmReceiver.alarmWithIntent(
-            this,
-            Intent(this, AlarmActivity::class.java)
+            context,
+            Intent(context, AlarmActivity::class.java)
         )
     }
 

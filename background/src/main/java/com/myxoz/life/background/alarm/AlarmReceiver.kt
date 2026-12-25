@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.myxoz.life.lifecore.android.AlarmScheduler
 import com.myxoz.life.presentation.R
@@ -13,10 +14,10 @@ import com.myxoz.life.presentation.R
 class AlarmReceiver : BroadcastReceiver() {
     @SuppressLint("FullScreenIntentPolicy")
     override fun onReceive(context: Context, intent: Intent) {
-        (context as? AlarmHandler)?.launchAlarmFullScreen()
+        (context.applicationContext as? AlarmHandler)?.launchAlarmFullScreen(context) ?: Log.d("Alarm", "Canot find launchAlarmFulLScreen")
     }
     interface AlarmHandler {
-        fun launchAlarmFullScreen()
+        fun launchAlarmFullScreen(context: Context)
         val alarmScheduler: AlarmScheduler
     }
     companion object {

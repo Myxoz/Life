@@ -38,6 +38,7 @@ import com.myxoz.life.calendar.CalendarSuper
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingEvent
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingManualTransaction
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable.EditingTodo
+import com.myxoz.life.calendar.fullscreenevent.edit.getInvalidReason
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
 import com.myxoz.life.lifeui.components.ActionBar
@@ -61,7 +62,7 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
             .fillMaxWidth(.95f)
     ) {
         Spacer(Modifier.height(20.dp))
-        HorizontalDivider(Modifier.clip(CircleShape), color = OldColors.SECONDARY, thickness = 3.dp)
+        HorizontalDivider(Modifier.clip(CircleShape), color = Theme.outlineVariant, thickness = 3.dp)
         Spacer(Modifier.height(20.dp))
         var isSending by remember { mutableStateOf(false) }
         var affectsDelete by remember { mutableStateOf(false) }
@@ -129,8 +130,8 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                             }
                     }
                     is InspectedEventViewModel.FullDayRenderable.FullDayEvent -> {
-                        nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(stateContent.syncedEvent.id)))
                         fullScreenAggregator.edit(stateContent)
+                        nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing()), true)
                     }
                     null -> { /* no-op, not yet loaded */ }
                 }
