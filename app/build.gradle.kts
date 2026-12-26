@@ -9,7 +9,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.myxoz.life"
+        applicationId = "com.myxoz.life.boring"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
