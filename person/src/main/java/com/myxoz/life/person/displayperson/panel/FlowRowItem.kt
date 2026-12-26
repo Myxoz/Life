@@ -3,7 +3,6 @@ package com.myxoz.life.person.displayperson.panel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +24,7 @@ import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 
 @Composable
-internal fun FlowRowScope.FlowRowItem(title: String, icon: Int, text: String, onClick: ()->Unit) {
+internal fun FlowRowScope.FlowRowItem(title: String, icon: Int, text: String, modifier: Modifier = Modifier, onClick: ()->Unit) {
     Column(
         Modifier
             .weight(1f)
@@ -33,7 +32,9 @@ internal fun FlowRowScope.FlowRowItem(title: String, icon: Int, text: String, on
             .background(Theme.surfaceContainerHigh, RoundedCornerShape(25))
             .clip(RoundedCornerShape(25))
             .rippleClick{onClick()}
-            .padding(10.dp),
+            .then(modifier)
+            .padding(10.dp)
+        ,
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         val iconSize = FontSize.MEDIUM.size.toDp() * 1.5f

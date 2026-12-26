@@ -41,7 +41,7 @@ internal fun RenderTagAndTitleBar(
     val tagColors = formattable.tagColors ?: return
     val height = when(segmentLength) {
         in 0.minutes..45.minutes -> segmentLength.inDoubleHours * oneHourDp
-        in 45.minutes..<1.hours -> (segmentLength - 15.minutes).inDoubleHours * oneHourDp
+        in 45.minutes..1.hours -> (45.minutes - (segmentLength - 45.minutes)/3).inDoubleHours * oneHourDp
         else -> (2/3f) /* 40.minutes.inDoubleHours */ * oneHourDp
     }
     Row(

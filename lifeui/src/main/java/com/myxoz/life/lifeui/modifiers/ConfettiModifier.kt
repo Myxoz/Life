@@ -1,4 +1,4 @@
-package com.myxoz.life.dayoverview.overview
+package com.myxoz.life.lifeui.modifiers
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -34,7 +34,7 @@ private data class ConfettiParticle(
     val timeOffset: Float       // seconds
 )
 
-internal fun Modifier.confetti(
+fun Modifier.confetti(
     enabled: Boolean = true,
     particleCount: Int = 40
 ): Modifier = if (!enabled) this else composed {

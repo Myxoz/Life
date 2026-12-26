@@ -17,6 +17,7 @@ import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.lifeui.diagrams.PieChart
 import com.myxoz.life.person.DeviceContactRepo
 import com.myxoz.life.presentation.calendar.SocialEventPlatformFormatting
+import com.myxoz.life.presentation.calendar.SocialEventPlatformFormatting.Companion.formattable
 import com.myxoz.life.presentation.events.FormattableEvent
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
 import com.myxoz.life.storage.interfaces.BankingInterface
@@ -67,7 +68,7 @@ class ProfileInfoModel(
         viewModelScope.launch {
             val editPerson = editingPerson.value ?: DisplayPerson.EditingPerson(getPersonOrAwait().backingPerson)
             editWith(editPerson)
-            platformInputs.value = editPerson.socials.map { "${it.handle}@${it.platform}" }
+            platformInputs.value = editPerson.socials.map { "${it.platform.formattable().short}@${it.handle}" }
             editingPerson.update { editPerson }
         }
     }

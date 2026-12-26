@@ -154,6 +154,7 @@ internal fun DisplayFullScreenEvent(
                         displayEventAggregator.searchWith {
                             selectedEventTypes = setOf(event.raw.formattable())
                         }
+                        nav.navigate(NavPath.Home)
                     }
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center

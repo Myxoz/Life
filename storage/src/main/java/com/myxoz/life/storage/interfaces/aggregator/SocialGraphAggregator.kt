@@ -9,7 +9,7 @@ class SocialGraphAggregator internal constructor(private val eventDetailsDao: Re
     suspend fun getAggregatedSocialEventsBetween(from: Instant, to: Instant): Map<Long, EventAggregate> {
         val startMillisecond = from.toEpochMilli()
         val endMillisecond = to.toEpochMilli()
-        val events = eventDetailsDao.getEventsBetween(startMillisecond, endMillisecond)
+        val events = eventDetailsDao.getAllPeopleEvents(startMillisecond, endMillisecond)
         val aggregates = HashMap<Long, EventAggregate>(events.size)
 
         for (event in events) {

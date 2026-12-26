@@ -48,7 +48,10 @@ class LocalNavigationProviderImpl(
         route: NavPath,
         callback: (T) -> Unit
     ) {
-        navResultRegistry.register(callback)
+        navResultRegistry.register<T>{
+            callback(it)
+            nav.popBackStack()
+        }
         nav.navigate(route)
     }
 }

@@ -32,10 +32,6 @@ class PeopleEventAggregator internal constructor(
     private suspend fun getByEventEntity(entity: EventEntity?): SyncedEvent? =
         EventsFromDatabase.byEntity(entity, readEventsDao)
 
-    suspend fun getSocialEventsTimesInBetweenMapped(start: Long, end: Long) =
-        readEventsDao.getAllPeopleEvents(start, end).associateBy { it.id }.mapValues {
-            it.value.start to it.value.end
-        }
     suspend fun getEventsWithPerson(id: Long, timeframe: Duration?): Pair<List<SyncedEvent>, List<SyncedEvent>> {
         val rawEvents = readEventsDao.getEventsWithPerson(
             id,

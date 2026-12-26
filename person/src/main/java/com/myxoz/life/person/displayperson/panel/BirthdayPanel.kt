@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import com.myxoz.life.core.getAge
+import com.myxoz.life.lifeui.modifiers.confetti
 import com.myxoz.life.lifeui.time.updatingToday
 import com.myxoz.life.presentation.R
 import java.time.LocalDate
@@ -28,6 +30,7 @@ internal fun FlowRowScope.BirthdayPanel(birthday: LocalDate?, startPickingBirthd
         "Geburtstag",
         R.drawable.birthday,
         dateString,
+        Modifier.confetti(birthday.month == today.month && birthday.dayOfMonth == today.dayOfMonth, 20),
         startPickingBirthday
     )
 }

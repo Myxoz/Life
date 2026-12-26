@@ -21,13 +21,6 @@ internal fun RenderEventsAndInstantEvents(
 ) {
     val prerenderedCalendarContent by calendarFeedApplicationState.getPrerenderedContent(date).collectAsState()
     val content = prerenderedCalendarContent ?: return
-    RenderInstantEvents(
-        content.instantEvents,
-        calendarSuper.instantEventOpener,
-        oneHourDp,
-        date.atStartAsInstant(ZoneId.systemDefault()),
-        calendarFeedApplicationState::setInstantEvents,
-    )
     RenderEvents(
         calendarSuper.eventHelper,
         content.events,
@@ -35,5 +28,12 @@ internal fun RenderEventsAndInstantEvents(
         date,
         oneHourDp,
         width
+    )
+    RenderInstantEvents(
+        content.instantEvents,
+        calendarSuper.instantEventOpener,
+        oneHourDp,
+        date.atStartAsInstant(ZoneId.systemDefault()),
+        calendarFeedApplicationState::setInstantEvents,
     )
 }

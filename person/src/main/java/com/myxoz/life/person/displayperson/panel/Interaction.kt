@@ -45,5 +45,5 @@ private fun FlowRowScope.ContactInteraction(title: String, timestamp: Instant?, 
     timestamp ?: return; icon ?: return
     val minuteFlow by updatingMinute()
     val content = ProfileInfoModel.formatTime(timestamp - minuteFlow)
-    FlowRowItem(title, icon, content, onclick)
+    FlowRowItem(title, icon, content, onClick = onclick)
 }

@@ -49,7 +49,7 @@ class SocialGraphApplicationState(
     fun updateSocialGraph(newSocialGraph: SocialGraph) {
         socialGraph.updateSocialGraph(newSocialGraph)
     }
-    suspend fun keepNodesUpdated(){
+    suspend fun keepNodesUpdated() {
         socialGraphQueryFlow.collectLatest { query ->
             Log.d("SocialGraph", "Generating: $query")
             updateSocialGraph(nodeGenerator.generateNodes(query))

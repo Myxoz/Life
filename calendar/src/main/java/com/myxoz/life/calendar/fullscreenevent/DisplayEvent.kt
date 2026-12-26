@@ -109,6 +109,7 @@ internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: Displa
                                 displayEventAggregator.searchWith {
                                     this.putTags(this.selectedTags + it)
                                 }
+                                nav.navigate(NavPath.Home)
                             }
                             .padding(horizontal = 10.dp, vertical = 5.dp)
                         ,
@@ -135,6 +136,7 @@ internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: Displa
                 displayEventAggregator.searchWith {
                     this.putDigSocPlatforms(setOf(it))
                 }
+                nav.navigate(NavPath.Home)
             }
         }
         if(rawEvent is TimewasteEvent) {
@@ -142,6 +144,7 @@ internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: Displa
                 displayEventAggregator.searchWith {
                     putTimewastePlatforms(setOf(it))
                 }
+                nav.navigate(NavPath.Home)
             }
         }
         if (rawEvent is PeopleEvent) {
@@ -165,6 +168,7 @@ internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: Displa
                             displayEventAggregator.searchWith {
                                 selectedPeople = setOf(it.id)
                             }
+                            nav.navigate(NavPath.Home)
                         }
                     ) {
                         Text(

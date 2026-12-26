@@ -12,6 +12,7 @@ import com.mapbox.maps.extension.compose.animation.viewport.MapViewportState
 import com.myxoz.life.core.def
 import com.myxoz.life.core.nullIfEmpty
 import com.myxoz.life.lifecore.flows.subscribeToColdFlow
+import com.myxoz.life.lifeui.navresultregistry.NavResultRegistry
 import com.myxoz.life.map.MapDisplayState.EditingLocation.Companion.coordsToTuple
 import com.myxoz.life.map.components.ThreeStateBottomSheetState
 import com.myxoz.life.storage.api.syncables.LocationSyncable
@@ -36,6 +37,7 @@ import kotlin.math.sin
 class MapApplicationState(
     private val locationInterface: LocationInterface,
     private val localSettings: KeyValueStore,
+    private val navResultRegistry: NavResultRegistry,
     @SuppressLint("StaticFieldLeak") private val context: Context
 ): ViewModel() {
     internal val sheetState = ThreeStateBottomSheetState(ThreeStateBottomSheetState.SheetValue.Partial)
@@ -51,7 +53,9 @@ class MapApplicationState(
             if(it.size > 1) it.dropLast(1) else it
         }
     }
-    internal fun pushToStack(item: MapDisplayState){
+    val selectLocationCallback = navResultRegistry.consume<Long>()
+    internal fun pushToStack(item: MapDisplayState) {
+        if(item is MapDisplayState.DisplayedLifeLocation) selectLocationCallback?.callback(item.id)
         stack.update { it + item }
     }
     internal var keepUpdatedJob: Job? = null
@@ -64,6 +68,7 @@ class MapApplicationState(
         }
     }
     internal fun updateLastStackItem(item: MapDisplayState){
+        if(item is MapDisplayState.DisplayedLifeLocation) selectLocationCallback?.callback(item.id)
         stack.update {
             val isPopable = it.size > 1
             if(isPopable) it.toMutableList().apply { set(size-1, item) } else it

@@ -51,7 +51,7 @@ import com.myxoz.life.storage.events.additionals.TagLike
 
 @Composable
 internal fun RenderEventPreview(syncedEvent: SyncedEvent, locationProvider: LocationProvider) {
-    val height = 40.dp
+    val height = 30.dp
     val nav = LocalNavigation.current
     Box(
         Modifier

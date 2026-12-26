@@ -409,7 +409,7 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                                     nav.navigateForResult<Long>(
                                         NavPath.Menu.Map(),
                                     ) { res ->
-                                        profileInfoModel.edit{
+                                        profileInfoModel.edit {
                                             it.home = res
                                         }
                                     }

@@ -30,7 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.getAge
 import com.myxoz.life.dayoverview.overview.DayOverviewViewModel
-import com.myxoz.life.dayoverview.overview.confetti
+import com.myxoz.life.lifeui.modifiers.confetti
 import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation

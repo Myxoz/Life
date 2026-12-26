@@ -3,41 +3,23 @@ package com.myxoz.life.transactions.feed
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.myxoz.life.core.toLocalDate
+import com.myxoz.life.lifecore.flows.StateFlowCache
 import com.myxoz.life.lifecore.flows.subscribeToColdFlow
 import com.myxoz.life.lifecore.time.updatingTodayFlow
+import com.myxoz.life.storage.api.helper.MixedBankingEntity
 import com.myxoz.life.storage.interfaces.BankingInterface
-import com.myxoz.life.storage.interfaces.PeopleInterface
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.ZoneId
 
 class TransactionFeedApplicationState(
     private val bankingInterface: BankingInterface,
-    private val peopleInterface: PeopleInterface
 ): ViewModel() {
+    val earliestTransaction = bankingInterface.earliestTransaction
     internal val lazyListState = LazyListState()
-    internal val orderedAllTransactionFlow = bankingInterface.sortedAllFlow.subscribeToColdFlow(
-        viewModelScope, listOf())
-    internal val lastFetchedDay = MutableStateFlow<LocalDate>(LocalDate.now().plusDays(1))
-
-    internal fun onLastVisibleIndexChanged(lastVisibleIndex: Int) {
-        val zone = ZoneId.systemDefault()
-        val flat = orderedAllTransactionFlow.value.flatMap { it.second.map { it.timestamp.toLocalDate(zone) } + listOf(it.first) }
-        val currentMostRecentDay = flat.firstOrNull() ?: LocalDate.now()
-        var difference = flat.size - lastVisibleIndex
-        viewModelScope.launch {
-            while (difference < 20 || currentMostRecentDay < lastFetchedDay.value) { // At least 20 transaction
-                val next = lastFetchedDay.value.minusDays(20)
-                if (next < bankingInterface.earliestTransaction.value) return@launch
-                val forDay = bankingInterface.prepareBeween(next, lastFetchedDay.value)
-                difference += forDay
-                lastFetchedDay.value = next
-            }
-        }
+    val transactionsOnDayCache = StateFlowCache<LocalDate, List<MixedBankingEntity>?>{
+        bankingInterface.getSortedTransactionsAt(it).subscribeToColdFlow(viewModelScope, null)
     }
-
+    fun getTransaction(date: LocalDate) = transactionsOnDayCache.get(date)
     init {
         viewModelScope.launch {
             // This might be really unnecessary, but is really clean

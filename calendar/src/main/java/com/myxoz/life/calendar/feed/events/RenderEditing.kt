@@ -1,5 +1,9 @@
 package com.myxoz.life.calendar.feed.events
 
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,10 +18,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,8 +56,11 @@ import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
+import kotlinx.coroutines.flow.first
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.hours
 
 @Composable
@@ -89,7 +101,44 @@ internal fun BoxScope.RenderEditing(
         is CalendarSuper.CalendarEventState.NotEditing -> {}
     }
 }
+// Claude, problem is that an Instant needs precission which just rounding to a float cannot provide
+@Composable
+fun animateInstantAsState(
+    targetValue: Instant,
+    stiffness: Float = Spring.StiffnessMedium,
+): State<Instant> {
+    val shown = remember { mutableStateOf(targetValue) }
+    val target by rememberUpdatedState(targetValue)
 
+    LaunchedEffect(Unit) {
+        val spring = spring<Float>(stiffness = stiffness).vectorize(Float.VectorConverter)
+        val zero = AnimationVector1D(0f)
+        var velocity = zero
+
+        while (true) {
+            snapshotFlow { target }.first { it != shown.value }
+            var lastFrame = withFrameNanos { it }
+
+            while (shown.value != target) {
+                val now = withFrameNanos { it }
+                val dt = now - lastFrame
+                lastFrame = now
+
+                // seconds left to the target
+                val x = AnimationVector1D(Duration.between(target, shown.value).toMillis() / 1000f)
+                val newX = spring.getValueFromNanos(dt, x, zero, velocity)
+                velocity = spring.getVelocityFromNanos(dt, x, zero, velocity)
+
+                shown.value =
+                    if (abs(newX.value) < 30f) { // closer than 30 s: done
+                        velocity = zero
+                        target
+                    } else target.plusMillis((newX.value * 1000).toLong())
+            }
+        }
+    }
+    return shown
+}
 
 @Composable
 private fun BoxScope.RenderEventEditing(
@@ -101,8 +150,13 @@ private fun BoxScope.RenderEventEditing(
     oneHourDp: Dp,
     oneHourPx: Float,
 ) {
-    if(!editedEvent.raw.eventTime.overlaps(startOfDay, endOfDay)) return
-    val formattableEvent = editedEvent.raw.formattable()
+    val start by animateInstantAsState(editedEvent.raw.eventTime.start)
+    val end by animateInstantAsState(editedEvent.raw.eventTime.end)
+    val slowRaw = editedEvent.raw.copyWithTimeline(
+        editedEvent.raw.eventTime.copy(start = start, end = end)
+    )
+    if(!slowRaw.eventTime.overlaps(startOfDay, endOfDay)) return
+    val formattableEvent = slowRaw.formattable()
     val gradientBottom = remember(formattableEvent) {
         Brush.radialGradient(
             listOf(formattableEvent.bg, Color.Transparent),
@@ -115,13 +169,13 @@ private fun BoxScope.RenderEventEditing(
             Offset(0f, 0f), 100f
         )
     }
-    val segment = remember(editedEvent.raw.eventTime) {
+    val segment = remember(slowRaw.eventTime) {
         Segment(
             isFullWidth = true,
             isLeft = true,
             hasContent = true,
-            segmentStart = editedEvent.raw.eventTime.start,
-            segmentEnd = editedEvent.raw.eventTime.end,
+            segmentStart = slowRaw.eventTime.start,
+            segmentEnd = slowRaw.eventTime.end,
         )
     }
     val nav = LocalNavigation.current
@@ -148,7 +202,7 @@ private fun BoxScope.RenderEventEditing(
         Box(
             Modifier
                 .fillMaxWidth(0.4f)
-                .height(if(editedEvent.raw.eventTime.end <= endOfDay) oneHourDp * 2 else 0.dp)
+                .height(if(slowRaw.eventTime.end <= endOfDay) oneHourDp * 2 else 0.dp)
                 .align(Alignment.BottomEnd)
                 .background(
                     gradientBottom,
@@ -164,7 +218,7 @@ private fun BoxScope.RenderEventEditing(
         Box(
             Modifier
                 .fillMaxWidth(0.4f)
-                .height(if(editedEvent.raw.eventTime.start >= startOfDay) oneHourDp * 2 else  0.dp)
+                .height(if(slowRaw.eventTime.start >= startOfDay) oneHourDp * 2 else  0.dp)
                 .align(Alignment.TopStart)
                 .background(
                     gradientTop,
@@ -208,15 +262,15 @@ private fun BoxScope.RenderEventEditing(
                     getBackgroundBrush(
                         6 / 7f /* Just no */,
                         formattableEvent.bg,
-                        editedEvent.raw.eventTime.unspecifiedStart,
-                        editedEvent.raw.eventTime.unspecifiedLength
+                        slowRaw.eventTime.unspecifiedStart,
+                        slowRaw.eventTime.unspecifiedLength
                     ),
                     RoundedCornerShape(10.dp)
                 )
         ) {
             RenderEventContentByType(
                 eventHelper,
-                editedEvent.raw,
+                slowRaw,
                 segment,
                 oneHourDp,
                 segment.getDurationInRange(startOfDay, endOfDay)
@@ -238,10 +292,8 @@ private fun BoxScope.RenderEventEditing(
                 dragEvent(true, end = false)
             }
     ) {
-        val start by remember {
-            derivedStateOf {
-                editedEvent.raw.eventTime.start.atZone(zone)
-            }
+        val start = remember(slowRaw.eventTime.start) {
+            slowRaw.eventTime.start.atZone(zone)
         }
         Text(
             "${if (start.hour <= 9) "0" else ""}${start.hour}:${if (start.minute <= 9) "0" else ""}${start.minute}",
@@ -265,14 +317,12 @@ private fun BoxScope.RenderEventEditing(
             .clickable(null, null) {
                 nav.navigate(NavPath.FullScreenSyncable(FullScreenable.InitialEditing()))
             }
-            .pointerInput("top_bar") {
+            .pointerInput("bottom_bar") {
                 dragEvent(false, end = true)
             }
     ) {
-        val end by remember {
-            derivedStateOf {
-                editedEvent.raw.eventTime.end.atZone(zone)
-            }
+        val end = remember(slowRaw.eventTime.end) {
+            slowRaw.eventTime.end.atZone(zone)
         }
         Text(
             "${if (end.hour <= 9) "0" else ""}${end.hour}:${if (end.minute <= 9) "0" else ""}${end.minute}",

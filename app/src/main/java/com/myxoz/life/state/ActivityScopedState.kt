@@ -74,10 +74,7 @@ class ActivityScopedState(
             dbInterface.locationInterface,
         ) }
         initializer<TransactionFeedApplicationState> {
-            TransactionFeedApplicationState(
-                dbInterface.bankingInterface,
-                dbInterface.peopleInterface
-            )
+            TransactionFeedApplicationState(dbInterface.bankingInterface)
         }
         initializer<MyCardApplicationState> {
             MyCardApplicationState(
@@ -103,6 +100,7 @@ class ActivityScopedState(
             MapApplicationState(
                 dbInterface.locationInterface,
                 settings.localSettings,
+                navResultRegistry,
                 activity.applicationContext
             )
         }

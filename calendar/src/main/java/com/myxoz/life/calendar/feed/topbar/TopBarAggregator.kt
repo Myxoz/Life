@@ -59,7 +59,7 @@ internal class TopBarAggregator(
         updatingTodayFlow.flatMapLatest { today ->
             when {
                 date == today && settings.hasAssured(Feature.StepCounting) -> stepInterface.steps
-                date < today -> getDaySummary(today).map { it?.value?.steps?.toLong() }
+                date < today -> getDaySummary(date).map { it?.value?.steps?.toLong() }
                 else -> flowOf(null)
             }
         }.subscribeToColdFlow(viewModelScope, null)

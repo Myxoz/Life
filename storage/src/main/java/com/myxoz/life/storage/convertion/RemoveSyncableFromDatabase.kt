@@ -25,18 +25,18 @@ import com.myxoz.life.storage.events.DigSocEvent
 import com.myxoz.life.storage.events.EmptyEvent
 import com.myxoz.life.storage.events.HobbyEvent
 import com.myxoz.life.storage.events.LearnEvent
+import com.myxoz.life.storage.events.PeopleEvent
 import com.myxoz.life.storage.events.SleepEvent
 import com.myxoz.life.storage.events.SocialEvent
 import com.myxoz.life.storage.events.SpontEvent
+import com.myxoz.life.storage.events.TagEvent
 import com.myxoz.life.storage.events.TimewasteEvent
 import com.myxoz.life.storage.events.TravelEvent
 import com.myxoz.life.storage.events.WorkEvent
-import com.myxoz.life.storage.events.PeopleEvent
-import com.myxoz.life.storage.events.TagEvent
 
 internal object RemoveSyncableFromDatabase {
     /**
-     *  throroughDeletion seams werid. If this flag is set, we only remove data, that will not
+     *  throroughDeletion seams werid. If this flag is set, we also remove data, that will not
      *  just be overriden while saving. This is needed for Entities with joined primary keys, that
      *  might not be overriden when just saving by id.
      */
@@ -48,7 +48,10 @@ internal object RemoveSyncableFromDatabase {
             is FullDaySyncable -> if(thoroughDeletion) error("Cannot delete FullDaySyncable")
             is LocationSyncable -> if(thoroughDeletion) error("Locations are not deletable")
             is ManualTransactionSyncable -> if(thoroughDeletion) db.bankingDao.deleteManualTransactionSyncable(syncable.id)
-            is PersonSyncable -> if(thoroughDeletion) error("People are not deletable")
+            is PersonSyncable -> {
+                db.peopleDao.removeAllSocialsFor(syncable.id)
+                if(thoroughDeletion) error("People are not deletable")
+            }
             is ProfilePictureSyncable -> {
                 if(thoroughDeletion) error("Profile Pictures are not deletable")
                 deleteBitmapFile(context, syncable.id)

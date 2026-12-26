@@ -45,6 +45,7 @@ import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.R
@@ -59,6 +60,7 @@ internal fun RowScope.SearchBarDisplayContent(rowHeight: Dp, search: SearchField
         focusManager.clearFocus()
     }
     val query = search.query
+    val iconSize = FontSize.LARGE.size.toDp()
     val nav = LocalNavigation.current
     if(query is SearchField.SearchMode.Target) {
         val allPeople by search.allPeople.collectAsState(listOf())
@@ -97,14 +99,14 @@ internal fun RowScope.SearchBarDisplayContent(rowHeight: Dp, search: SearchField
                     Box(Modifier
                         .background(Theme.secondary, CircleShape)
                         .padding(horizontal = 10.dp, vertical = 5.dp)
-                        .width((eventTypes.size + 1) * rowHeight / 2)
+                        .width((eventTypes.size + 1) * iconSize / 2)
                     ) {
                         eventTypes.forEachIndexed { i, type ->
                             Box(
                                 Modifier
-                                    .offset(x = rowHeight / 2 * i)
+                                    .offset(x = iconSize / 2 * i)
                                     .background(type.bg, CircleShape)
-                                    .size(rowHeight)
+                                    .size(iconSize)
                             )
                         }
                     }
@@ -122,7 +124,7 @@ internal fun RowScope.SearchBarDisplayContent(rowHeight: Dp, search: SearchField
                             Icon(
                                 painterResource(tag.asFormattable().drawable),
                                 "Taglike",
-                                Modifier.size(rowHeight),
+                                Modifier.size(iconSize),
                                 Theme.onSecondary
                             )
                         }

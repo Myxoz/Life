@@ -22,7 +22,7 @@ internal sealed interface DisplayPerson {
         override var home by mutableStateOf(backingPerson.home)
         override var birthday by mutableStateOf(backingPerson.birthday)
         override var iban by mutableStateOf(backingPerson.iban)
-        override var socials by mutableStateOf(setOf<PersonSyncablePlatform>())
+        override var socials by mutableStateOf(backingPerson.socials)
     }
     class UnediablePerson(val backingPerson: PersonSyncable): DisplayPerson {
         override val name = backingPerson.name

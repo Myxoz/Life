@@ -56,8 +56,6 @@ internal fun DayComposable(
                     .fillMaxSize()
                     .clip(RoundedCornerShape(10.dp))
             ) {
-                RenderMoveClickInterceptorIfEditing(calendarSuper, date)
-
                 RenderEventsAndInstantEvents(
                     date,
                     calendarSuper,
@@ -73,14 +71,16 @@ internal fun DayComposable(
                     oneHourDp
                 )
 
+                RenderMoveClickInterceptorIfEditing(calendarSuper, date)
+
+                RenderCurrentTimeCursor(calendarSuper, calendarFeedApplicationState, date, oneHourDp)
+
                 RenderEditing(
                     calendarSuper,
                     startOfDay,
                     endOfDay,
                     oneHourDp,
                 )
-
-                RenderCurrentTimeCursor(calendarSuper, calendarFeedApplicationState, date, oneHourDp)
             }
         }
     }

@@ -29,13 +29,17 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.myxoz.life.core.minus
 import com.myxoz.life.lifeui.components.BankingEntryComposable
+import com.myxoz.life.lifeui.components.LifeProgressIndicator
 import com.myxoz.life.lifeui.modifiers.boxShadow
 import com.myxoz.life.lifeui.modifiers.edgeToEdgeGradient
 import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.modifiers.setMaxTabletWidth
 import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.rememberLastValidNonNull
 import com.myxoz.life.lifeui.reusedcompose.windowPadding
+import com.myxoz.life.lifeui.time.updatingToday
 import com.myxoz.life.transactions.R
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -44,7 +48,6 @@ import kotlinx.coroutines.launch
 fun TransactionFeed(
     transactionFeedApplicationState: TransactionFeedApplicationState
 ) {
-    val visibleTransactions by transactionFeedApplicationState.orderedAllTransactionFlow.collectAsState()
     val listState = transactionFeedApplicationState.lazyListState
 
     var isAtBottom by remember { mutableStateOf(false) }
@@ -59,17 +62,10 @@ fun TransactionFeed(
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset { return Offset.Zero }
     } }
+    val today by updatingToday()
+    val earliest by transactionFeedApplicationState.earliestTransaction.collectAsState()
 
     LaunchedEffect(Unit) {
-        transactionFeedApplicationState.onLastVisibleIndexChanged(0)
-        launch {
-            snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
-                .distinctUntilChanged()
-                .collect { lastVisible ->
-                    if(lastVisible == null) return@collect
-                    transactionFeedApplicationState.onLastVisibleIndexChanged(lastVisible)
-                }
-        }
         launch {
             snapshotFlow { listState.firstVisibleItemIndex }
                 .distinctUntilChanged()
@@ -100,31 +96,35 @@ fun TransactionFeed(
             item {
                 Spacer(Modifier.height(innerPadding.calculateBottomPadding()))
             }
-            visibleTransactions.forEach { (key, value) ->
-                item {
+            items((today - earliest + 1).toInt(), { it }) { day ->
+                val date = today.minusDays(day.toLong())
+                val transactionsRaw by transactionFeedApplicationState.getTransaction(date).collectAsState()
+                val transactions = rememberLastValidNonNull(transactionsRaw)
+                if(transactions == null) {
+                    LifeProgressIndicator(Modifier.size(50.dp), Theme.primary)
+                    return@items
+                }
+                if(transactions.isEmpty()) return@items
+                Box(
+                    Modifier
+                        .setMaxTabletWidth()
+                    ,
+                    contentAlignment = Alignment.Center
+                ) {
+                    BankingDaySummary(transactions.sumOf { it.amount }, date)
+                }
+                transactions.forEachIndexed { i, transaction ->
                     Box(
                         Modifier
                             .setMaxTabletWidth()
                         ,
                         contentAlignment = Alignment.Center
                     ) {
-                        BankingDaySummary(value.sumOf { it.amount }, key)
-                    }
-                }
-                value.forEachIndexed { i, transaction ->
-                    item {
-                        Box(
-                            Modifier
-                                .setMaxTabletWidth()
-                            ,
-                            contentAlignment = Alignment.Center
-                        ) {
-                            BankingEntryComposable(
-                                transaction,
-                                i == value.size - 1,
-                                i == 0,
-                            )
-                        }
+                        BankingEntryComposable(
+                            transaction,
+                            i == transactions.size - 1,
+                            i == 0,
+                        )
                     }
                 }
             }
