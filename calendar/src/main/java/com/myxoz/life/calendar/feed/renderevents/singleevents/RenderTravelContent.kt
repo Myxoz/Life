@@ -66,7 +66,7 @@ internal fun RenderTravelContent(
         in 45.minutes..1.5.hours -> segmentLength.inDoubleHours / 3 // 1:1:1
         else -> 30.minutes.inDoubleHours
     } * oneHourDp
-    val fontSize = size.toSp(density)
+    val fontSize = (size * .9f).toSp(density)
     when(segmentLength) {
         in Duration.ZERO..30.minutes -> {
             Row(
@@ -131,11 +131,11 @@ internal fun RenderTravelContent(
                 ) {
                     Box(
                         Modifier
-                            .width(2*size)
+                            .width(size / 2)
                             .fillMaxHeight()
                             .drawArrowBehind(
                                 ArrowDirection.Down,
-                                size.toPx() * 1.5f,
+                                size.toPx() / 2,
                                 formattable.textColor
                             )
                     )
@@ -144,9 +144,9 @@ internal fun RenderTravelContent(
                             .align(Alignment.CenterStart)
                             .run{
                                 if(segmentLength >= 2.hours)
-                                    offset(x = 1.5 * size).background(formattable.bg, CircleShape).padding(horizontal = 2.dp)
+                                    offset(x = size).background(formattable.bg, CircleShape).padding(horizontal = 2.dp)
                                 else
-                                    padding(start = size/2).background(formattable.bg, RoundedCornerShape(size/5))
+                                    padding(start = size).background(formattable.bg, RoundedCornerShape(size/5))
                             }
                         ,
                         verticalAlignment = Alignment.CenterVertically,

@@ -29,9 +29,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.minus
 import com.myxoz.life.core.toLocalDate
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontFamily
 import com.myxoz.life.lifeui.theme.FontSize
@@ -104,7 +104,7 @@ internal fun TimeBar(
                 Row {
                     Text("~", color = if(!usl) Color.Transparent else Theme.primary, fontSize = FontSize.LARGE.size, fontFamily = FontFamily.Display.family)
                     Text(endTime, style = TypoStyle(Theme.primary, FontSize.LARGE, FontFamily.Display), modifier = Modifier.clickable(null, null) {
-                        updateUSSUSL(!usl, null)
+                        updateUSSUSL(null, !usl)
                     })
                 }
             }

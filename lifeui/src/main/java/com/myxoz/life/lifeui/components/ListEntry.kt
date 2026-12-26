@@ -1,6 +1,7 @@
 package com.myxoz.life.lifeui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -34,8 +35,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.myxoz.life.lifeui.diagrams.chartBasedAnimation
-import com.myxoz.life.lifeui.diagrams.chartBasedIntSizeAnimation
 import com.myxoz.life.lifeui.modifiers.holdToCopy
 import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.rememberLastValidNonNull
@@ -43,6 +42,7 @@ import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 
+const val LISTENTRYANIMTIONDURATION = 300 // Default Compose Speed
 @Composable
 fun ListEntry(title: String, icon: Painter, text: @Composable ()->Unit){
     Column(
@@ -113,8 +113,8 @@ fun ListEditingField(isEditing: Boolean, displayText: String, subtext: String?, 
     Column {
         AnimatedVisibility(
             subtext!=null && !isEditing,
-            enter = fadeIn(chartBasedAnimation) + expandVertically(chartBasedIntSizeAnimation),
-            exit = fadeOut(chartBasedAnimation) + shrinkVertically(chartBasedIntSizeAnimation),
+            enter = fadeIn(tween(LISTENTRYANIMTIONDURATION)) + expandVertically(tween(LISTENTRYANIMTIONDURATION)),
+            exit = fadeOut(tween(LISTENTRYANIMTIONDURATION)) + shrinkVertically(tween(LISTENTRYANIMTIONDURATION)),
         ) {
             val rememberedText = rememberLastValidNonNull(subtext)
             Spacer(Modifier.height(5.dp))

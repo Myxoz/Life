@@ -7,6 +7,7 @@ import com.myxoz.life.storage.api.syncables.PersonSyncable
 import com.myxoz.life.storage.interfaces.LocationInterface
 import com.myxoz.life.storage.interfaces.PeopleInterface
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class EventHelper(
     peopleInterface: PeopleInterface,
@@ -20,6 +21,7 @@ internal class EventHelper(
     fun getPeople(people: Set<Long>) = getPersonFlowCache.get(people)
 
     private val getLocationByIdFLowCache = StateFlowCache<Long, LocationSyncable?>{
+        if(it == 0L) return@StateFlowCache MutableStateFlow(null)
         locationInterface.getLocationById(it).subscribeToColdFlow(viewModelScope, null)
     }
     val allLocationFlow = locationInterface.getAllLocations()

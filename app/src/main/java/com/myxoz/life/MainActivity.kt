@@ -364,7 +364,12 @@ class MainActivity : ComponentActivity() {
                     }
 
                     // Map
-                    composable<NavPath.Menu.Map>{
+                    composable<NavPath.Menu.Map>(
+                        exitTransition = { slideOutHorizontally { it } },
+                        enterTransition = { slideInHorizontally { it } },
+                        popExitTransition = { slideOutHorizontally { it } },
+                        popEnterTransition = { slideInHorizontally { it } },
+                    ){
                         val initialId = it.toRoute<NavPath.Menu.Map>()
                         val viewModel = viewModel {
                             MapViewModel(

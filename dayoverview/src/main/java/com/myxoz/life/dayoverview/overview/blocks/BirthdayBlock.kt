@@ -69,14 +69,14 @@ internal fun BirthdayBlock(dayOverviewViewModel: DayOverviewViewModel) {
                 .horizontalScroll(rememberScrollState())
         ) {
             birthdays.forEach { person  ->
-                PersonPictureWithAge(person, dayOverviewViewModel, today)
+                PersonPictureWithAge(person, dayOverviewViewModel, date)
             }
         }
     }
 }
 
 @Composable
-private fun PersonPictureWithAge(person: PersonSyncable, dayOverviewViewModel: DayOverviewViewModel, today: LocalDate) {
+private fun PersonPictureWithAge(person: PersonSyncable, dayOverviewViewModel: DayOverviewViewModel, date: LocalDate) {
     val screens = LocalNavigation.current
 
     Box {
@@ -116,7 +116,7 @@ private fun PersonPictureWithAge(person: PersonSyncable, dayOverviewViewModel: D
             Text(person.name, style = TypoStyle(Theme.secondary, FontSize.MEDIUM), textAlign = TextAlign.Center)
         }
 
-        val age = if(person.birthday == null) null else person.birthday!!.getAge(today)
+        val age = person.birthday?.getAge(date)
 
         Text(
             age.toString(),

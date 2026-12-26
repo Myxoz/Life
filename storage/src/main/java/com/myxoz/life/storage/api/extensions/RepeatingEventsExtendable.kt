@@ -21,7 +21,7 @@ data class RepeatingEventsExtendable(
             val nDays: Int
         ): RepeatType() {
             override fun getNext(ts: Instant): Instant =
-                ts.atZone(ZoneId.systemDefault()).apply { plusDays(nDays.toLong()) }.toInstant()
+                ts.atZone(ZoneId.systemDefault()).plusDays(nDays.toLong()).toInstant()
 
             override fun toJSON() = LifeJSONObject()
                 .put("nDays", nDays)
@@ -30,7 +30,7 @@ data class RepeatingEventsExtendable(
             val nWeeks: Int
         ): RepeatType() {
             override fun getNext(ts: Instant): Instant =
-                ts.atZone(ZoneId.systemDefault()).apply { plusWeeks(nWeeks.toLong()) }.toInstant()
+                ts.atZone(ZoneId.systemDefault()).plusWeeks(nWeeks.toLong()).toInstant()
 
             override fun toJSON() = LifeJSONObject()
                 .put("nWeeks", nWeeks)

@@ -63,6 +63,7 @@ import com.myxoz.life.lifecore.android.openLink
 import com.myxoz.life.lifecore.settings.Feature
 import com.myxoz.life.lifecore.settings.LocalSettings
 import com.myxoz.life.lifeui.components.Chip
+import com.myxoz.life.lifeui.components.LISTENTRYANIMTIONDURATION
 import com.myxoz.life.lifeui.components.ListEditingField
 import com.myxoz.life.lifeui.components.ListEntry
 import com.myxoz.life.lifeui.helper.resolveBank
@@ -86,7 +87,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val animationDuration = 300 // Default Compose Speed
 @Composable
 internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
     val coroutineScope = rememberCoroutineScope()
@@ -107,7 +107,7 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                 .padding(10.dp),
         ) {
             val inspectedPerson by profileInfoModel.displayPerson.collectAsState()
-            val extendProgress by animateFloatAsState(if (isExtended) 1f else 0f, animationSpec = tween(animationDuration))
+            val extendProgress by animateFloatAsState(if (isExtended) 1f else 0f, animationSpec = tween(LISTENTRYANIMTIONDURATION))
             val profileEntrySize =
                 FontSize.MEDIUM.size.toDp() + 4.dp + 5.dp + FontSize.LARGE.size.toDp() + 5.dp + FontSize.SMALL.size.toDp() * 2 + 4.dp // Two line small  height
             val navigationIconSize = FontSize.MEDIUM.size.toDp()
@@ -124,7 +124,7 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                             0.dp
                         ) +
                         profileEntrySize * 2 + 20.dp
-                , animationSpec = tween(animationDuration)
+                , animationSpec = tween(LISTENTRYANIMTIONDURATION)
             )
             Column(
                 Modifier
@@ -507,8 +507,8 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                 val context = LocalContext.current
                 AnimatedVisibility(
                     !isEditing,
-                    enter = fadeIn(tween(animationDuration)) + expandHorizontally(tween(animationDuration)),
-                    exit = fadeOut(tween(animationDuration)) + shrinkHorizontally(tween(animationDuration))
+                    enter = fadeIn(tween(LISTENTRYANIMTIONDURATION)) + expandHorizontally(tween(LISTENTRYANIMTIONDURATION)),
+                    exit = fadeOut(tween(LISTENTRYANIMTIONDURATION)) + shrinkHorizontally(tween(LISTENTRYANIMTIONDURATION))
                 ) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -558,8 +558,8 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                 Spacer(Modifier.weight(1f))
                 AnimatedVisibility(
                     !isEditing,
-                    enter = fadeIn(tween(animationDuration)) + expandHorizontally(tween(animationDuration)),
-                    exit = fadeOut(tween(animationDuration)) + shrinkHorizontally(tween(animationDuration))
+                    enter = fadeIn(tween(LISTENTRYANIMTIONDURATION)) + expandHorizontally(tween(LISTENTRYANIMTIONDURATION)),
+                    exit = fadeOut(tween(LISTENTRYANIMTIONDURATION)) + shrinkHorizontally(tween(LISTENTRYANIMTIONDURATION))
                 ) {
                     Chip(
                         {
@@ -569,7 +569,7 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                     ) {
                         Text(
                             if (isExtended) "Weniger" else "Mehr",
-                            Modifier.animateContentSize(tween(animationDuration)),
+                            Modifier.animateContentSize(tween(LISTENTRYANIMTIONDURATION)),
                             style = TypoStyle(Theme.onSecondaryContainer, FontSize.MEDIUM)
                         )
                         Icon(
@@ -584,7 +584,7 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
             }
         }
         Box(Modifier.align(Alignment.TopEnd)) {
-            val offset by animateDpAsState(if(!isEditing) 0.dp else 30.dp+10.dp, tween(animationDuration))
+            val offset by animateDpAsState(if(!isEditing) 0.dp else 30.dp+10.dp, tween(LISTENTRYANIMTIONDURATION))
             Box(
                 Modifier
                     .offset(x = -offset)
@@ -631,8 +631,8 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
         ) {
             AnimatedVisibility(
                 !isEditing,
-                exit = fadeOut(tween(animationDuration)) + scaleOut(tween(animationDuration)),
-                enter = fadeIn(tween(animationDuration)) + scaleIn(tween(animationDuration)),
+                exit = fadeOut(tween(LISTENTRYANIMTIONDURATION)) + scaleOut(tween(LISTENTRYANIMTIONDURATION)),
+                enter = fadeIn(tween(LISTENTRYANIMTIONDURATION)) + scaleIn(tween(LISTENTRYANIMTIONDURATION)),
             ) {
                 Icon(
                     painterResource(R.drawable.edit),
@@ -643,8 +643,8 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
             }
             AnimatedVisibility(
                 isEditing,
-                exit = fadeOut(tween(animationDuration)) + scaleOut(tween(animationDuration)),
-                enter = fadeIn(tween(animationDuration)) + scaleIn(tween(animationDuration)),
+                exit = fadeOut(tween(LISTENTRYANIMTIONDURATION)) + scaleOut(tween(LISTENTRYANIMTIONDURATION)),
+                enter = fadeIn(tween(LISTENTRYANIMTIONDURATION)) + scaleIn(tween(LISTENTRYANIMTIONDURATION)),
             ) {
                 Icon(
                     painterResource(R.drawable.tick),

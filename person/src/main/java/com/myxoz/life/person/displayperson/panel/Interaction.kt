@@ -32,9 +32,9 @@ internal fun FlowRowScope.LastAndNextInteracted(profileInfoModel: ProfileInfoMod
     ContactInteraction(
         "Nächste Interaktion",
         nextInteraction?.raw?.eventTime?.start,
-        lastInteraction?.icon,
+        nextInteraction?.icon,
     ) {
-        nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(lastInteraction?.id ?: return@ContactInteraction)))
+        nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(nextInteraction?.id ?: return@ContactInteraction)))
     }
 }
 private val SyncedEvent.icon

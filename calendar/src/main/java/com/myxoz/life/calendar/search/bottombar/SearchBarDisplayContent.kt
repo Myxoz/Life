@@ -1,5 +1,6 @@
 package com.myxoz.life.calendar.search.bottombar
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +55,9 @@ import com.myxoz.life.storage.events.additionals.TagLike
 internal fun RowScope.SearchBarDisplayContent(rowHeight: Dp, search: SearchField) {
     val focusManager = LocalFocusManager.current
     var hasFocus by remember { mutableStateOf(false) }
+    BackHandler(hasFocus) {
+        focusManager.clearFocus()
+    }
     val query = search.query
     val nav = LocalNavigation.current
     if(query is SearchField.SearchMode.Target) {

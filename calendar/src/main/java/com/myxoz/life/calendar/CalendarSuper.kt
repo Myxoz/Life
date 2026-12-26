@@ -55,7 +55,7 @@ abstract class CalendarSuper(
         val calendarState = _state.value
         if(calendarState is CalendarEventState.Editing.EditingEvent) {
             val old = calendarState.raw.eventTime
-            calendarState.raw.copyWithTimeline(old.copy(
+            calendarState.raw = calendarState.raw.copyWithTimeline(old.copy(
                 unspecifiedStart = newUSS ?: old.unspecifiedStart,
                 unspecifiedLength = newUSL ?: old.unspecifiedLength
             ))

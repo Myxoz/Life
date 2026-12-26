@@ -20,7 +20,7 @@ internal interface ReadPeopleDao {
     @Query("SELECT * FROM events AS e INNER JOIN people_mapping AS pm ON e.id = pm.event_id WHERE pm.person_id = :personId AND e.ends < :now ORDER BY e.ends DESC LIMIT 1")
     suspend fun getLastInteractionByPerson(personId: Long, now: Long): EventEntity?
 
-    @Query("SELECT * FROM events AS e INNER JOIN people_mapping AS pm ON e.id = pm.event_id WHERE pm.person_id = :personId AND e.start > :now ORDER BY e.ends DESC LIMIT 1")
+    @Query("SELECT * FROM events AS e INNER JOIN people_mapping AS pm ON e.id = pm.event_id WHERE pm.person_id = :personId AND e.start > :now ORDER BY e.start ASC LIMIT 1")
     suspend fun getNextInteractionByPerson(personId: Long, now: Long): EventEntity?
 
     @Query("SELECT * FROM people")

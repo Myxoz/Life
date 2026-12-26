@@ -12,30 +12,36 @@ import com.myxoz.life.presentation.BankingFormating.getIcon
 import com.myxoz.life.presentation.R
 import com.myxoz.life.presentation.events.InstantEventFormatable.ALARMCLOCKTITLE
 import com.myxoz.life.presentation.events.InstantEventFormatable.SYSTEMALARMTITLE
+import java.time.Instant
 
-class InstantEventFormatting(@DrawableRes val icon: Int, val subText: String) {
+class InstantEventFormatting(@DrawableRes val icon: Int, val subText: String, val timestamp: Instant) {
     companion object {
         fun InstantEvent.formattable() =
             when(this) {
                 is SystemAlarm -> InstantEventFormatting(
                     R.drawable.alarm_clock,
                     SYSTEMALARMTITLE,
+                    timestamp
                 )
                 is Todo -> InstantEventFormatting(
                     R.drawable.todos_icon,
                     todoSyncable.short,
+                    timestamp
                 )
                 is Transaction -> InstantEventFormatting(
                     transaction.getIcon(),
                     transaction.amount.formatCents(),
+                    timestamp
                 )
                 is Commit -> InstantEventFormatting(
                     R.drawable.commit,
                     commitSyncable.repoName,
+                    timestamp
                 )
                 is LifeAlarmClock -> InstantEventFormatting(
                     R.drawable.alarm_clock,
-                    ALARMCLOCKTITLE
+                    ALARMCLOCKTITLE,
+                    timestamp
                 )
             }
     }

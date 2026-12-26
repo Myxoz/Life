@@ -48,7 +48,7 @@ class SocialGraphPanel {
         ALL("All", null),
         YEAR("365d", 365),
         QUATER("90d", 90),
-        MONTH("30d", 303),
+        MONTH("30d", 30),
         WEEK("1w", 7);
         companion object {
             private val ascendingEntries = entries.sortedBy{ it.days ?: Long.MAX_VALUE }
