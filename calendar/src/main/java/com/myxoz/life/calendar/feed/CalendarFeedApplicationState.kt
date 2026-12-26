@@ -44,6 +44,7 @@ import com.myxoz.life.storage.interfaces.LocationInterface
 import com.myxoz.life.storage.interfaces.PeopleInterface
 import com.myxoz.life.storage.interfaces.StepInterface
 import com.myxoz.life.storage.interfaces.TodoInterface
+import com.myxoz.life.storage.interfaces.aggregator.AlarmAggregator
 import com.myxoz.life.storage.stored.CalendarStored
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -68,6 +69,7 @@ abstract class CalendarFeedApplicationState(
     extensionInterface: ExtensionInterface,
     internal val peopleInterface: PeopleInterface,
     internal val locationInterface: LocationInterface,
+    alarmAggregator: AlarmAggregator,
     commitsInterface: CommitsInterface,
     todoInterface: TodoInterface,
     lastAPIResponse: StateFlow<API.SyncingResponse?>
@@ -76,7 +78,8 @@ abstract class CalendarFeedApplicationState(
         calendarInterface,
         commitsInterface,
         bankingInterface,
-        todoInterface
+        todoInterface,
+        alarmAggregator
     )
     internal val topBarAggregator = TopBarAggregator(
         screenTimeCollector,

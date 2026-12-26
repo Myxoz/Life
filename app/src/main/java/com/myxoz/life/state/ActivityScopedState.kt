@@ -60,6 +60,7 @@ class ActivityScopedState(
             dbInterface.extensionInterface,
             dbInterface.peopleInterface,
             dbInterface.locationInterface,
+            dbInterface.aggregators.alarmAggregators,
             dbInterface.commitsInterface,
             dbInterface.todoInterface,
             syncEngine.lastApiResponse,

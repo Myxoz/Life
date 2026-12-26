@@ -31,14 +31,13 @@ fun Duration.formatDuration(ignoreSeconds: Boolean=true): String {
         displayAfter = hasDays
         if(displayAfter) append("${days}d ")
 
+        if(displayAfter && hasHours && hours < 10) append("0")
         displayAfter = displayAfter || hasHours
         if(displayAfter) append("${hours}h ")
 
+        if(displayAfter && hasMinutes && minute < 10) append("0")
         displayAfter = displayAfter || hasMinutes
-        if(displayAfter) {
-            if(minute<=9) append("0")
-            append("${minute}m")
-        }
+        if(displayAfter) append("${minute}m")
 
         if(ignoreSeconds) return@buildString
 

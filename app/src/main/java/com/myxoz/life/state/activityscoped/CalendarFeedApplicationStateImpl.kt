@@ -15,6 +15,7 @@ import com.myxoz.life.storage.interfaces.LocationInterface
 import com.myxoz.life.storage.interfaces.PeopleInterface
 import com.myxoz.life.storage.interfaces.StepInterface
 import com.myxoz.life.storage.interfaces.TodoInterface
+import com.myxoz.life.storage.interfaces.aggregator.AlarmAggregator
 import kotlinx.coroutines.flow.StateFlow
 
 class CalendarFeedApplicationStateImpl(
@@ -28,6 +29,7 @@ class CalendarFeedApplicationStateImpl(
     extensionInterface: ExtensionInterface,
     peopleInterface: PeopleInterface,
     locationInterface: LocationInterface,
+    alarmAggregator: AlarmAggregator,
     commitsInterface: CommitsInterface,
     todoInterface: TodoInterface,
     lastAPIResponse: StateFlow<API.SyncingResponse?>,
@@ -45,6 +47,7 @@ class CalendarFeedApplicationStateImpl(
     extensionInterface,
     peopleInterface,
     locationInterface,
+    alarmAggregator,
     commitsInterface,
     todoInterface,
     lastAPIResponse,

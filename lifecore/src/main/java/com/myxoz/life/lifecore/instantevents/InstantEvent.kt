@@ -13,10 +13,17 @@ sealed class InstantEvent(
     val timestamp: Instant,
     val openInstantEvent: InstantEventOpener.(LocalNavigationProvider) -> Unit
 ) {
-    class AlarmClock(val alarmInfo: AlarmManager.AlarmClockInfo) : InstantEvent(
+    class SystemAlarm(val alarmInfo: AlarmManager.AlarmClockInfo) : InstantEvent(
         alarmInfo.triggerTime.toInstant(),
         {
             openIntent(alarmInfo.showIntent)
+        }
+    )
+
+    class LifeAlarmClock(val nextAlarmTs: Instant) : InstantEvent(
+        nextAlarmTs,
+        { nav ->
+            nav.navigate(NavPath.Menu.Alarm.AlarmClock)
         }
     )
 

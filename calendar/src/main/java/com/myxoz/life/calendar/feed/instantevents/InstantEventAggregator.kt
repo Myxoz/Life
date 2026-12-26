@@ -10,8 +10,10 @@ import com.myxoz.life.storage.interfaces.BankingInterface
 import com.myxoz.life.storage.interfaces.CalendarInterface
 import com.myxoz.life.storage.interfaces.CommitsInterface
 import com.myxoz.life.storage.interfaces.TodoInterface
+import com.myxoz.life.storage.interfaces.aggregator.AlarmAggregator
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import java.time.Instant
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.hours
 
@@ -19,16 +21,18 @@ internal class InstantEventAggregator(
     private val calendarInterface: CalendarInterface,
     private val commitsInterface: CommitsInterface,
     private val bankingInterface: BankingInterface,
-    private val todoInterface: TodoInterface
+    private val todoInterface: TodoInterface,
+    private val alarmAggregator: AlarmAggregator
 ) {
     fun getInstantEventsForDay(date: LocalDate) = combine(
         calendarInterface.nextAlarmClockTs,
         commitsInterface.getCommitsForDay(date).filterNotNull(),
         bankingInterface.getSortedTransactionsAt(date),
-        todoInterface.getTodosForDay(date).filterNotNull()
-    ) { nextAlarm, commits, transactions, todos ->
+        todoInterface.getTodosForDay(date).filterNotNull(),
+        alarmAggregator.nextAlarmTs
+    ) { nextSystemAlarm, commits, transactions, todos, nextLifeAlarm ->
         val instantEvents = buildList {
-            val alarmEvent = nextAlarm?.alarmToInstantEvent()
+            val alarmEvent = nextSystemAlarm?.alarmToInstantEvent()
             if(alarmEvent != null) add(alarmEvent)
             commits.forEach {
                 val commit = commitToInstantEvent(it)
@@ -40,6 +44,8 @@ internal class InstantEventAggregator(
             todos.forEach {
                 add(todoToInstantEvent(it))
             }
+            val nextLifeAlarmTime = nextLifeAlarm.value?.toLifeInstantEvent()
+            if(nextLifeAlarmTime != null) add(nextLifeAlarmTime)
         }
         createGroupedInstantEvents(instantEvents)
     }
@@ -67,6 +73,9 @@ internal class InstantEventAggregator(
             InstantEvent.Todo(todoSyncable)
 
         private fun AlarmManager.AlarmClockInfo.alarmToInstantEvent() =
-            InstantEvent.AlarmClock(this)
+            InstantEvent.SystemAlarm(this)
+
+        private fun Instant.toLifeInstantEvent() =
+            InstantEvent.LifeAlarmClock(this)
     }
 }
