@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -27,6 +28,7 @@ import java.time.Instant
 import kotlin.time.Duration
 
 val chartBasedAnimation = tween<Float>(durationMillis = 1000, easing = FastOutSlowInEasing)
+val chartBasedIntSizeAnimation = tween<IntSize>(durationMillis = 1000, easing = FastOutSlowInEasing)
 val chartBasedInstantAnimation = tween<Instant>(durationMillis = 1000, easing = FastOutSlowInEasing)
 val chartBasedDurationAnimation = tween<Duration>(durationMillis = 1000, easing = FastOutSlowInEasing)
 class PieChart{

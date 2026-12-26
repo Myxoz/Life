@@ -56,9 +56,7 @@ internal fun TimeChart(profileInfoModel: ProfileInfoModel) {
     ) {
         val width = smallerScreenDimension*.95f-10.dp*2
         Text("Aufteilung", style = TypoStyle(Theme.secondary, FontSize.MEDIUM), modifier = Modifier.fillMaxWidth())
-        val chart = remember {
-            PieChart()
-        }
+        val chart = remember { PieChart() }
         val boxWidth = width
         LaunchedEffect(Unit) {
             profileInfoModel.pieChart.collect {

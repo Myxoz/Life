@@ -1,6 +1,5 @@
 package com.myxoz.life.streak
 
-import android.R.attr.type
 import android.graphics.Color
 import androidx.compose.ui.text.input.VisualTransformation
 import com.myxoz.life.core.nullIfEmpty

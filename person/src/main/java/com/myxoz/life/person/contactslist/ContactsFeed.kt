@@ -112,7 +112,7 @@ fun ContactsFeed(contactsApplicationState: ContactsApplicationState) {
                 item {
                     Spacer(Modifier.height(innerPadding.calculateBottomPadding() + BOTTOMSEARCHBARHEIGHT))
                 }
-                RenderItems(favoriteContacts, contactsApplicationState, "Favorite", true)
+                RenderItems(favoriteContacts, contactsApplicationState, "Favoriten", true)
                 for(letter in ContactsApplicationState.letterRenderOrder) {
                     RenderItems(lettered[letter] ?: continue, contactsApplicationState, letter.uppercase())
                 }

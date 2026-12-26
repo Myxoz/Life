@@ -38,7 +38,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Life"
         android:enableOnBackInvokedCallback="true"
-        android:configChanges="keyboardHidden|orientation|screenSize"
         android:name=".android.MainApplication"
         tools:targetApi="33">
         <meta-data
@@ -64,7 +63,9 @@
         </receiver>
         <activity
             android:name=".MainActivity"
+            android:launchMode="singleTop"
             android:exported="true"
+            android:configChanges="keyboardHidden|orientation|screenSize"
             android:theme="@style/Theme.Life">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

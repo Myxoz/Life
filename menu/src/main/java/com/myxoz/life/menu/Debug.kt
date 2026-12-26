@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.provider.CallLog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import com.myxoz.life.core.plus
 import com.myxoz.life.core.toInstant
 import com.myxoz.life.lifecore.android.AlarmScheduler
@@ -113,7 +115,7 @@ fun DebugScreen(
                 val intent = Intent().apply {
                     setClassName(
                         context,
-                        "{your.package.name}.activities.AlarmActivity"
+                        "com.myxoz.life.activities.AlarmActivity"
                     )
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                             Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -148,6 +150,23 @@ fun DebugScreen(
             }) {
                 Text("Ring alarm now")
             }
+            Button({
+                val notificationManager = context.getSystemService(NotificationManager::class.java)
+                if (
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                    !notificationManager.canUseFullScreenIntent()
+                ) {
+                    val intent = Intent(
+                        android.provider.Settings
+                            .ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT
+                    ).apply {
+                        data = "package:${context.packageName}".toUri()
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+
+                    context.startActivity(intent)
+                }
+            }) {Text("Ask for fullscreen intent permission") }
             Button({
                 alarmScheduler.setAlarm(Instant.now() + 10.seconds, context)
             }) {

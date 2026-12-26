@@ -17,24 +17,35 @@ fun Long.formatMsToDuration(ignoreSeconds: Boolean=false): String {
 
 fun Duration.formatDuration(ignoreSeconds: Boolean=true): String {
     if(inWholeMilliseconds == 0L) return if(ignoreSeconds) "0m" else "0s"
+    val days = inWholeDays
+    val hasDays = days != 0L
     val hours = inWholeHours % 24
     val hasHours = hours != 0L
     val minute = inWholeMinutes % 60
     val hasMinutes = minute != 0L
     val seconds = inWholeSeconds % 60
     val hasSeconds = seconds != 0L
+    // displayEverytingAfter dea
+    var displayAfter: Boolean
     return buildString {
-        if(hasHours) append("${hours}h")
-        if(hasHours && hasMinutes) append(" ")
-        if(hasMinutes) {
-            if(minute<=9) append(" 0") else append(" ")
+        displayAfter = hasDays
+        if(displayAfter) append("${days}d ")
+
+        displayAfter = displayAfter || hasHours
+        if(displayAfter) append("${hours}h ")
+
+        displayAfter = displayAfter || hasMinutes
+        if(displayAfter) {
+            if(minute<=9) append("0")
             append("${minute}m")
         }
+
         if(ignoreSeconds) return@buildString
-        if((hasHours || hasMinutes) && hasSeconds) append(" ")
-        if(hasSeconds) {
+
+        displayAfter = displayAfter || hasSeconds
+        if(displayAfter) {
             if(seconds<=9) append(" 0") else append(" ")
             append("${seconds}s")
         }
-    }
+    }.trim()
 }

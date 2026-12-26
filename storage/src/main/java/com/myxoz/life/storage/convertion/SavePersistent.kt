@@ -182,12 +182,12 @@ internal object SavePersistent{
         )
     }
     suspend fun Syncable.saveAndRequestSync(waitingSyncDao: WaitingSyncDao, writeSyncableDaos: API.WriteSyncableDaos, readSyncableDaos: API.ReadSyncableDaos, context: Context) {
+        RemoveSyncableFromDatabase.removeSyncable(this, writeSyncableDaos, context, false)
+        saveToPersistentStorage(this, writeSyncableDaos, readSyncableDaos, context)
         waitingSyncDao.insertWaitingSync(
             WaitingSyncEntity(id, getCalendarId(), System.currentTimeMillis())
         )
         API.requestSync()
-        RemoveSyncableFromDatabase.removeSyncable(this, writeSyncableDaos, context, false)
-        saveToPersistentStorage(this, writeSyncableDaos, readSyncableDaos, context)
     }
     suspend fun AutoDetectLocalEvent.saveToDB(autoDetectLocalEventsDao: AutoDetectLocalEventsDao) {
         autoDetectLocalEventsDao.insertAutoDetectLocalEvent(AutoDetectLocalEventEntity(

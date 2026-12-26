@@ -21,17 +21,17 @@ class LargeDataCache {
     // From https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Nummerierung/ONRufnr/Einteilung_ONB/start.html?r=1
     val vorwahlMap = LDCStore("vorwahlen.csv") {
         val split = it.split(";")
-        split[0] to split[1]
+        split[0] to LandlinePrefix(split[0], split[1])
     }
 
     // From https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Nummerierung/MobileDienste/zugeteilteRNB/start.html
     val carrierMap = LDCStore("cariermap.csv") {
-        it.substringBefore(";") to it.substringAfter(";")
+        it.substringBefore(";") to CarrierInformation(it.substringBefore(";"), it.substringAfter(";"))
     }
 
     // From https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-E.164B-2012-PDF-E.pdf
     val mobileCountryCodes = LDCStore("country_codes.csv") {
-        it.substringAfterLast(";") to it.substringBeforeLast(";")
+        it.substringAfterLast(";") to MobileCountryCode(it.substringAfterLast(";"), it.substringBeforeLast(";"))
     }
     class LDCStore<K, T>(private val filename: String, private val mapLine: (String) -> Pair<K, T>) {
         @Volatile

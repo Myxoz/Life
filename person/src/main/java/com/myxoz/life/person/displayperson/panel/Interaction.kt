@@ -10,8 +10,8 @@ import com.myxoz.life.lifecore.NavPath
 import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.time.updatingMinute
-import com.myxoz.life.person.displayperson.ProfileInfoModel
 import com.myxoz.life.person.R
+import com.myxoz.life.person.displayperson.ProfileInfoModel
 import com.myxoz.life.presentation.calendar.DigSocPlatformFormatting.Companion.formattable
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.events.DigSocEvent
@@ -30,7 +30,7 @@ internal fun FlowRowScope.LastAndNextInteracted(profileInfoModel: ProfileInfoMod
         nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(lastInteraction?.id ?: return@ContactInteraction)))
     }
     ContactInteraction(
-        "Zuletzt interagiert",
+        "Nächste Interaktion",
         nextInteraction?.raw?.eventTime?.start,
         lastInteraction?.icon,
     ) {

@@ -44,6 +44,8 @@ class AlarmActivity: ComponentActivity() {
     val alarmScheduler by lazy { (application as? AlarmReceiver.AlarmHandler)?.alarmScheduler }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
 
         // wake the screen
         window.addFlags(

@@ -110,22 +110,20 @@ class ProfileInfoModel(
     internal suspend fun getPieChartFor(id: Long, chartScale: ProfileInfoChartScale): Map<String, PieChart.Companion.PieChartPart> {
         val totals = mutableMapOf<FormattableEvent, Duration>()
         val (socialEvents, overlappingEvents) = peopleEventAggregator.getEventsWithPerson(id, chartScale.durationConsiderInfinite())
-        for (social in socialEvents) {
-            val sStart = social.raw.eventTime.start
-            val sEnd = social.raw.eventTime.end
-            val time = social.raw.eventTime
+        for ((eventId, _, _, raw) in socialEvents) {
+            val sStart = raw.eventTime.start
+            val sEnd = raw.eventTime.end
+            val time = raw.eventTime
             val overlapping = overlappingEvents.filter { it.raw.eventTime.overlaps(time) }
             val coverage = mutableListOf<Pair<Instant, Instant>>()
-            for (e in overlapping) {
-                if (e.id == social.id) continue
-                val eTime = e.raw.eventTime
+            for ((seondId, _, _, innerRaw) in overlapping) {
+                if (seondId == eventId) continue
+                val eTime = innerRaw.eventTime
                 val oStart = maxOf(sStart, eTime.start)
                 val oEnd = minOf(sEnd, eTime.end)
                 if (oStart < oEnd) {
                     val duration = oEnd - oStart
-                    totals.merge(e.raw.formattable(), duration) { old, new ->
-                        old + new
-                    }
+                    totals.merge(innerRaw.formattable(), duration, Duration::plus)
                     coverage += oStart to oEnd
                 }
             }
@@ -135,13 +133,13 @@ class ProfileInfoModel(
             for ((cStart, cEnd) in merged) {
                 if (cursor < cStart) {
                     val pureSocial = cStart - cursor
-                    totals.merge(social.raw.formattable(), pureSocial) { old, new -> old + new}
+                    totals.merge(raw.formattable(), pureSocial, Duration::plus)
                 }
                 cursor = maxOf(cursor, cEnd)
             }
             if (cursor < sEnd) {
                 val pureSocial = sEnd - cursor
-                totals.merge(social.raw.formattable(), pureSocial) { old, new -> old + new}
+                totals.merge(raw.formattable(), pureSocial, Duration::plus)
             }
         }
         val newChart = PieChart.build {
@@ -160,12 +158,9 @@ class ProfileInfoModel(
     internal val platformInputs = MutableStateFlow(listOf<String>())
     internal val isProfilePictureFullScreen = MutableStateFlow(false) /* This doesnt belong here, but this is my app so I dont care */
 
-    internal val pieChart = combine(
-            peopleEventAggregator.getLastInteraction(inspectedPersonId),
-            chartScale
-        ) { _, scale ->
-            getPieChartFor(inspectedPersonId, scale)
-        }.subscribeToColdFlow(viewModelScope, null)
+    internal val pieChart = chartScale.map { scale ->
+        getPieChartFor(inspectedPersonId, scale)
+    }.subscribeToColdFlow(viewModelScope, null)
 
     internal val profilePic = peopleInterface.getProfilePicture(inspectedPersonId).subscribeToColdFlow(viewModelScope, null)
 

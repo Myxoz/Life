@@ -129,6 +129,8 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                                 is EditingTodo -> fullScreenAggregator.createOrUpdateTodo(superState)
                                 CalendarSuper.CalendarEventState.NotEditing -> { /* no-op, shouldnt happen */ }
                             }
+                            fullScreenAggregator.discardChanges()
+                            nav.back()
                             isSending = false
                         }
                     }

@@ -92,6 +92,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import kotlin.reflect.typeOf
 import kotlin.system.exitProcess
@@ -120,9 +121,10 @@ class MainActivity : ComponentActivity() {
     }
     private lateinit var imagePicker: ImagePicker
     private val navigationIntentProvider by lazy {
-        NavigationIntentProvider(Intent(applicationContext, MainActivity::class.java))
+        NavigationIntentProvider(Intent(applicationContext, MainActivity::class.java).apply { action = Intent.ACTION_VIEW })
+
     }
-    private var stashedRoute: String? = null
+    private var stashedRoute: NavPath? = null
     private var controller: NavController? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -427,14 +429,10 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent){
         Log.w("Activity", "Might be an old intent")
         // TODO Handled via channel
-        val route = intent.getStringExtra("targetRoute") ?: return
+        val route = Json.decodeFromString<NavPath>(intent.getStringExtra("targetRoute") ?: return)
         val navController = controller
         if(navController!=null) {
-            if (route.isNotBlank()) {
-                if (navController.currentDestination?.route != route) {
-                    navController.navigate(route)
-                }
-            }
+            navController.navigate(route)
         } else {
             stashedRoute = route
         }

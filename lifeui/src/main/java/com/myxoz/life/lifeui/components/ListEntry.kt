@@ -1,8 +1,6 @@
 package com.myxoz.life.lifeui.components
 
-import android.R.attr.animationDuration
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,15 +28,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.myxoz.life.lifeui.diagrams.chartBasedAnimation
+import com.myxoz.life.lifeui.diagrams.chartBasedIntSizeAnimation
 import com.myxoz.life.lifeui.modifiers.holdToCopy
 import com.myxoz.life.lifeui.providers.Theme
+import com.myxoz.life.lifeui.reusedcompose.rememberLastValidNonNull
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
@@ -110,16 +110,15 @@ fun ListEditingField(isEditing: Boolean, displayText: String, subtext: String?, 
             overflow = TextOverflow.Ellipsis
         )
     }
-    val rememberedText = remember { Ref<String?>() }
-    rememberedText.value = subtext ?: rememberedText.value
     Column {
         AnimatedVisibility(
             subtext!=null && !isEditing,
-            enter = fadeIn(tween(animationDuration)) + expandVertically(tween(animationDuration)),
-            exit = fadeOut(tween(animationDuration)) + shrinkVertically(tween(animationDuration)),
+            enter = fadeIn(chartBasedAnimation) + expandVertically(chartBasedIntSizeAnimation),
+            exit = fadeOut(chartBasedAnimation) + shrinkVertically(chartBasedIntSizeAnimation),
         ) {
+            val rememberedText = rememberLastValidNonNull(subtext)
             Spacer(Modifier.height(5.dp))
-            Text(rememberedText.value?:"", style = TypoStyle(Theme.secondary, FontSize.SMALL))
+            Text(rememberedText?:"", style = TypoStyle(Theme.secondary, FontSize.SMALL))
         }
     }
 }
