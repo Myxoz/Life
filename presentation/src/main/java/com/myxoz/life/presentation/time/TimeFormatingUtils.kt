@@ -11,6 +11,11 @@ private val dateFormatter =
 private val timeFormatter =
     DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.GERMANY)
 
+private val dateTimeFormatter =
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(Locale.GERMANY)
+
 fun LocalDate.formatToDate(): String = format(dateFormatter)
 
 fun Instant.formatDayTime(zone: ZoneId): String = atZone(zone).format(timeFormatter)
+
+fun Instant.formatDateTime(zone: ZoneId): String = atZone(zone).format(dateTimeFormatter)

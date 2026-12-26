@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
@@ -49,6 +51,7 @@ internal fun RenderPrerenderedEvent(
         val instantEventSize = INSTANTEVENTSIZE * oneHour
         val nav = LocalNavigation.current
         for (segment in prerenderedEvent.segments) {
+            val bg = prerenderedEvent.event.raw.formattable().bg
             Box(
                 Modifier
                     .padding(
@@ -63,7 +66,16 @@ internal fun RenderPrerenderedEvent(
                     } ) {
                         nav.navigate(NavPath.FullScreenSyncable(FullScreenable.Event(prerenderedEvent.event.id)))
                     }
-                    .background(prerenderedEvent.event.raw.formattable().bg, RoundedCornerShape(10.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                if(prerenderedEvent.event.raw.eventTime.unspecifiedStart) Color.Transparent else bg,
+                                bg,
+                                if(prerenderedEvent.event.raw.eventTime.unspecifiedLength) Color.Transparent else bg
+                            )
+                        ),
+                        RoundedCornerShape(10.dp)
+                    )
             ) {
                 if(segment.hasContent) {
                     RenderEventContentByType(

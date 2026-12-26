@@ -77,12 +77,12 @@ internal fun RenderEventPreview(syncedEvent: SyncedEvent, locationProvider: Loca
             )
             is TravelEvent -> {
                 val fontHeight = (.7f*height).toSp()
-                val allLocations by locationProvider.allLocationsFlow.collectAsState(listOf())
+                val allLocations by locationProvider.allLocationsFlow.collectAsState()
                 val from by remember { derivedStateOf {
-                    allLocations.find { it.id == event.from }
+                    allLocations?.find { it.id == event.from }
                 } }
                 val to by remember { derivedStateOf {
-                    allLocations.find { it.id == event.to }
+                    allLocations?.find { it.id == event.to }
                 } }
                 val fromDisplay = from?.name ?: "Von"
                 val toDisplay = to?.name ?: "Nach"

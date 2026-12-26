@@ -3,6 +3,8 @@ package com.myxoz.life.calendar.fullscreenevent
 import android.annotation.SuppressLint
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +46,7 @@ class InspectedEventViewModel(
     private val bankingInterface: BankingInterface
 ): ViewModel(), PeopleProvider, LocationProvider {
     override val allPeopleFlow = peopleInterface.getAllPeople()
-    override val allLocationsFlow = locationInterface.getAllLocations()
+    override val allLocationsFlow = locationInterface.getAllLocations().subscribeToColdFlow(viewModelScope, null)
     internal val displayState = MutableStateFlow(initial.fullScreenable)
     internal fun setCalendarEventState(calendarEventState: CalendarSuper.CalendarEventState) {
         calendarSuper.setCalendarEventState(calendarEventState)
@@ -64,7 +66,8 @@ class InspectedEventViewModel(
         this,
         this,
         calendarSuper.search,
-        calendarSuper::editRawEvent
+        calendarSuper::editRawEvent,
+        viewModelScope
     )
     @OptIn(ExperimentalCoroutinesApi::class)
     internal val displayContent = displayState.flatMapLatest { fullScreenable ->
@@ -80,7 +83,7 @@ class InspectedEventViewModel(
         }
     }.subscribeToColdFlow(viewModelScope, null)
     internal val fullScreenAggregator = FullScreenSaveAggregator(
-        calendarInterface, bankingInterface, todoInterface, calendarSuper, displayContent, this::startEditing
+        calendarInterface, bankingInterface, todoInterface, calendarSuper, displayState, displayContent, this::startEditing
     )
     internal fun updateEventUSSUSL(newUSS: Boolean?, newUSL: Boolean?) {
         calendarSuper.updateUSSUSL(newUSS, newUSL)
@@ -93,19 +96,22 @@ class InspectedEventViewModel(
     @Composable
     internal fun colorSchemeForDisplayState(state: FullDayRenderable?): ColorScheme {
         val theme = Theme
-        val color = remember(state) {
-            when(state) {
-                null -> theme.primary
-                is FullDayRenderable.Editing -> {
-                    when(state.edit) {
-                        is CalendarSuper.CalendarEventState.Editing.EditingEvent -> state.edit.raw.formattable().bg
+        val color by remember(state) {
+            derivedStateOf {
+                when(state) {
+                    null -> theme.primary
+                    is FullDayRenderable.Editing -> {
+                        when(state.edit) {
+                            is CalendarSuper.CalendarEventState.Editing.EditingEvent ->
+                                state.edit.raw.formattable().bg
 
-                        is EditingManualTransaction,
-                        is EditingTodo ->
-                            theme.primary
+                            is EditingManualTransaction,
+                            is EditingTodo ->
+                                theme.primary
+                        }
                     }
+                    is FullDayRenderable.FullDayEvent -> state.syncedEvent.raw.formattable().bg
                 }
-                is FullDayRenderable.FullDayEvent -> state.syncedEvent.raw.formattable().bg
             }
         }
         return rememberColorScemeFromColor(color)

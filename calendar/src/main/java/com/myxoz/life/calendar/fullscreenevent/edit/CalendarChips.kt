@@ -76,7 +76,7 @@ internal fun CalendarChips(event: RawEvent, updateEvent: (RawEvent)->Unit) {
             ))
         }
         CalendarChip(
-            FormattableEvent.Social,
+            FormattableEvent.Travel,
             event is TravelEvent
         ) {
             updateEvent(TravelEvent(

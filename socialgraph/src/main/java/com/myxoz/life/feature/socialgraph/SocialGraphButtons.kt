@@ -65,7 +65,6 @@ import com.myxoz.life.lifeui.time.updatingToday
 import com.myxoz.life.presentation.time.formatToDate
 import kotlinx.coroutines.delay
 import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.time.Duration.Companion.milliseconds
@@ -103,7 +102,6 @@ internal fun BoxScope.SocialGraphButtons(socialGraphApplicationState: SocialGrap
             ) {
                 val startDate by socialGraphApplicationState.earliestEventFlow.collectAsState()
                 val today by updatingToday()
-                val zone = ZoneId.systemDefault()
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -184,7 +182,6 @@ internal fun BoxScope.SocialGraphButtons(socialGraphApplicationState: SocialGrap
                     ,
                     verticalAlignment = Alignment.Top
                 ) {
-                    val zone = ZoneId.systemDefault()
                     val days = panel.chartScale.days
                     val timelineInDays = today - startDate
                     val displayedStartDate by animateFloatAsState(

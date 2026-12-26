@@ -286,5 +286,5 @@ class ProfileInfoModel(
         peopleInterface.updatePP(inspectedPersonId, processedBitmap)
     }
 
-    override val allLocationsFlow = locationInterface.getAllLocations()
+    override val allLocationsFlow = locationInterface.getAllLocations().subscribeToColdFlow(viewModelScope, null)
 }

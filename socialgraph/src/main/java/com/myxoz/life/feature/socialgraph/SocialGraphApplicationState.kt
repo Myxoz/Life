@@ -28,8 +28,8 @@ class SocialGraphApplicationState(
     private val nodeGenerator = NodeGenerator(socialGraphAggregator)
     val zone: ZoneId = ZoneId.systemDefault()
     val earliestEventFlow = calendarInterface.firstEventTimestamp
-        .map { it?.toLocalDate(zone) ?: LocalDate.now() }
-        .subscribeToColdFlow<LocalDate>(viewModelScope, LocalDate.now())
+        .map { it?.toLocalDate(zone) ?: LocalDate.of(1970, 1, 1) }
+        .subscribeToColdFlow<LocalDate>(viewModelScope, LocalDate.of(1970, 1, 1))
     val controlPanel = SocialGraphPanel()
     val socialGraph = RenderableSocialGraph()
     val socialGraphQueryFlow: Flow<SocialGraphQuery> =

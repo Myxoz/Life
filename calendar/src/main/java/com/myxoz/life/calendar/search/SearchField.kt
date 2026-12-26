@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.myxoz.life.calendar.feed.events.prerendered.PrerenderedEvent
+import com.myxoz.life.lifecore.flows.subscribeToColdFlow
 import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.lifeui.bars.PeopleProvider
 import com.myxoz.life.presentation.calendar.DigSocPlatformFormatting
@@ -291,7 +292,7 @@ internal class SearchField(
     val allLocations = locationInterface.getAllLocations()
 
     override val allPeopleFlow = peopleInterface.getAllPeople()
-    override val allLocationsFlow = locationInterface.getAllLocations()
+    override val allLocationsFlow = locationInterface.getAllLocations().subscribeToColdFlow(viewModelScope, null)
 
     fun searchWith(search: SearchMode.Target, run: SearchMode.Target.() -> Unit) {
         search.run()

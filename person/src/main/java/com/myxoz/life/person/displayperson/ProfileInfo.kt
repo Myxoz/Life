@@ -376,10 +376,10 @@ internal fun ProfileInfo(profileInfoModel: ProfileInfoModel) {
                         }
                     }
                 }
-                val allLocations by profileInfoModel.allLocationsFlow.collectAsState(listOf())
+                val allLocations by profileInfoModel.allLocationsFlow.collectAsState()
                 val displayLocationRaw by remember {
                     derivedStateOf {
-                        allLocations.find { it.id == inspectedPerson?.home }
+                        allLocations?.find { it.id == inspectedPerson?.home }
                     }
                 }
                 val displayLocation = displayLocationRaw

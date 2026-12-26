@@ -74,7 +74,7 @@ fun ScreenTimeOverview(screenTimeOverviewModel: ScreenTimeOverviewModel) {
                     androidScreenTime
                 else associatedDaySummary?.topApps?.map {
                     AccUsageDataSession(it.packagename, it.duration)
-                }
+                }?.sortedByDescending { it.duration }
             Column(
                 Modifier
                     .fillMaxWidth()

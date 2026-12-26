@@ -180,15 +180,15 @@ internal fun DisplayEvent(fullEvent: SyncedEvent, displayEventAggregator: Displa
             }
         }
         if (rawEvent is TravelEvent) {
-            val allLocations by displayEventAggregator.allLocationsFlow.collectAsState(listOf())
+            val allLocations by displayEventAggregator.allLocationsFlow.collectAsState()
             val from by remember {
                 derivedStateOf {
-                    allLocations.find { it.id == rawEvent.from }
+                    allLocations?.find { it.id == rawEvent.from }
                 }
             }
             val to by remember {
                 derivedStateOf {
-                    allLocations.find { it.id == rawEvent.to }
+                    allLocations?.find { it.id == rawEvent.to }
                 }
             }
             val size = FontSize.MEDIUM.size.toDp()

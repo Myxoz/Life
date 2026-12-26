@@ -30,14 +30,14 @@ import androidx.compose.ui.unit.dp
 import com.myxoz.life.calendar.R
 import com.myxoz.life.calendar.fullscreenevent.repeatingevent.RepeatingEventAggregator
 import com.myxoz.life.lifecore.NavPath
+import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.providers.LocalNavigation
 import com.myxoz.life.lifeui.providers.Theme
-import com.myxoz.life.lifeui.modifiers.rippleClick
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.events.FormattableEvent.Companion.formattable
-import com.myxoz.life.presentation.time.formatDayTime
+import com.myxoz.life.presentation.time.formatDateTime
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -138,8 +138,8 @@ internal fun DisplayFullScreenEvent(
             Spacer(Modifier.height(10.dp))
             val zone = remember { ZoneId.systemDefault() }
             Text(
-                "Erstellt " + event.created.formatDayTime(zone) +
-                        if (event.edited != null) " · Bearbeitet ${event.edited?.formatDayTime(zone)}" else "",
+                "Erstellt " + event.created.formatDateTime(zone) +
+                        if (event.edited != null) " · Bearbeitet ${event.edited?.formatDateTime(zone)}" else "",
                 Modifier
                     .fillMaxWidth(),
                 style = TypoStyle(Theme.secondary, FontSize.SMALLM)

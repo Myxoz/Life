@@ -2,6 +2,7 @@ package com.myxoz.life.alarm.alarming
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.myxoz.life.lifecore.flows.subscribeToColdFlow
 import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.interfaces.CalendarInterface
@@ -16,7 +17,7 @@ class AlarmingViewModel(
     internal val snooze: ()-> Unit
 ): ViewModel(), LocationProvider {
     internal val nextEvent = MutableStateFlow<SyncedEvent?>(null)
-    override val allLocationsFlow = locationInterface.getAllLocations()
+    override val allLocationsFlow = locationInterface.getAllLocations().subscribeToColdFlow(viewModelScope, null)
 
     init {
         viewModelScope.launch {

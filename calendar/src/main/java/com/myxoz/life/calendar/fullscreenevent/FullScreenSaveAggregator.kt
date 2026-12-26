@@ -5,6 +5,7 @@ import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingE
 import com.myxoz.life.calendar.CalendarSuper.CalendarEventState.Editing.EditingSyncable
 import com.myxoz.life.core.def
 import com.myxoz.life.core.nullIfEmpty
+import com.myxoz.life.lifecore.fullscreenevent.FullScreenable
 import com.myxoz.life.storage.interfaces.BankingInterface
 import com.myxoz.life.storage.interfaces.CalendarInterface
 import com.myxoz.life.storage.interfaces.TodoInterface
@@ -15,6 +16,7 @@ internal class FullScreenSaveAggregator(
     private val bankingInterface: BankingInterface,
     private val todoInterface: TodoInterface,
     private val calendarSuper: CalendarSuper,
+    internal val displayState: StateFlow<FullScreenable>,
     internal val displayContent: StateFlow<InspectedEventViewModel.FullDayRenderable?>,
     val startEditing: ()-> Unit,
 ) {

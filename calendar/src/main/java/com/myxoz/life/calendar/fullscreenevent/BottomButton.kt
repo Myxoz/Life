@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
     val nav = LocalNavigation.current
     val calendarSuperState by fullScreenAggregator.calendarSuperState.collectAsState()
+    val displayState by fullScreenAggregator.displayState.collectAsState()
     val displayContent by fullScreenAggregator.displayContent.collectAsState()
     Column(
         Modifier
@@ -116,18 +117,20 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                 when(val stateContent = displayContent) {
                     is InspectedEventViewModel.FullDayRenderable.Editing -> {
                         val invalidReson = getInvalidReason(stateContent.edit)
-                        if(invalidReson != null) Toast.makeText(context, invalidReson, Toast.LENGTH_SHORT).show()
-                            coroutineScope.launch {
-                                isSending = true
-                                when (val superState = calendarSuperState) {
-                                    is EditingEvent -> fullScreenAggregator.createOrUpdateEvent(superState)
-                                    is EditingManualTransaction -> fullScreenAggregator.createOrUpdateManualTransaction(superState)
-                                    is EditingTodo -> fullScreenAggregator.createOrUpdateTodo(superState)
-                                    CalendarSuper.CalendarEventState.NotEditing -> { /* no-op, shouldnt happen */
-                                    }
-                                }
-                                isSending = false
+                        if(invalidReson != null) {
+                            Toast.makeText(context, invalidReson, Toast.LENGTH_SHORT).show()
+                            return@ActionBar
+                        }
+                        coroutineScope.launch {
+                            isSending = true
+                            when (val superState = calendarSuperState) {
+                                is EditingEvent -> fullScreenAggregator.createOrUpdateEvent(superState)
+                                is EditingManualTransaction -> fullScreenAggregator.createOrUpdateManualTransaction(superState)
+                                is EditingTodo -> fullScreenAggregator.createOrUpdateTodo(superState)
+                                CalendarSuper.CalendarEventState.NotEditing -> { /* no-op, shouldnt happen */ }
                             }
+                            isSending = false
+                        }
                     }
                     is InspectedEventViewModel.FullDayRenderable.FullDayEvent -> {
                         fullScreenAggregator.edit(stateContent)
@@ -143,7 +146,7 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                     .height(IntrinsicSize.Min)
             ) { // We need this to keep the size up
                 androidx.compose.animation.AnimatedVisibility(
-                    displayContent is InspectedEventViewModel.FullDayRenderable.Editing,
+                    displayState is FullScreenable.InitialEditing,
                     Modifier.fillMaxSize(),
                     enter = fadeIn() + slideInHorizontally { it / 2 },
                     exit = fadeOut() + slideOutHorizontally { -it / 2 }
@@ -179,7 +182,7 @@ internal fun BottomButton(fullScreenAggregator: FullScreenSaveAggregator) {
                     }
                 }
                 androidx.compose.animation.AnimatedVisibility(
-                    displayContent !is InspectedEventViewModel.FullDayRenderable.Editing,
+                    displayState is FullScreenable.Event,
                     Modifier.fillMaxSize(),
                     enter = fadeIn() + slideInHorizontally { it / 2 },
                     exit = fadeOut() + slideOutHorizontally { -it / 2 }

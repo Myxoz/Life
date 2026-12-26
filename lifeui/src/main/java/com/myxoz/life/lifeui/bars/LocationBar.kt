@@ -25,12 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.filteredWith
 import com.myxoz.life.lifecore.NavPath
-import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.components.Chip
 import com.myxoz.life.lifeui.components.ImeActionClicked
 import com.myxoz.life.lifeui.components.InputField
 import com.myxoz.life.lifeui.components.RowChip
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 import com.myxoz.life.presentation.LocationFormatting
@@ -45,10 +45,10 @@ fun LocationBar(
 ){
     var selectedLocation by remember { mutableLongStateOf(defaultLocation) }
     val nav = LocalNavigation.current
-    val allLocations by locationProvider.allLocationsFlow.collectAsState(listOf())
+    val allLocations by locationProvider.allLocationsFlow.collectAsState()
     val decodedLocation: LocationSyncable? by remember {
         derivedStateOf {
-            allLocations.find { it.id == selectedLocation }
+            allLocations?.find { it.id == selectedLocation }
         }
     }
     var search: String? by remember {
@@ -56,9 +56,9 @@ fun LocationBar(
     }
     val leftItems by remember {
         derivedStateOf {
-            val locs = allLocations.filter {
+            val locs = allLocations?.filter {
                 it.id != selectedLocation
-            }
+            } ?: listOf()
             val search = search
             if(search != null)
                 locs.filteredWith(search, { LocationFormatting.formatAddress(it, false) }){ it.name }

@@ -30,11 +30,11 @@ import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.filteredWith
 import com.myxoz.life.core.nullIfEmpty
 import com.myxoz.life.lifeui.bars.LocationProvider
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.components.Chip
 import com.myxoz.life.lifeui.components.ImeActionClicked
 import com.myxoz.life.lifeui.components.InputField
 import com.myxoz.life.lifeui.modifiers.rippleClick
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.reusedcompose.toDp
 import com.myxoz.life.lifeui.theme.FontColor
 import com.myxoz.life.lifeui.theme.FontSize
@@ -52,15 +52,15 @@ internal fun MultipleLoctionBar(
     updateLocations: (Set<Long>)->Unit
 ){
     val selectedLocations = remember { defaultSelectedLocations.toMutableStateList() }
-    val allLocations by locationProvider.allLocationsFlow.collectAsState(listOf())
+    val allLocations by locationProvider.allLocationsFlow.collectAsState()
     var search: String? by remember {
         mutableStateOf(null)
     }
     val leftItems by remember {
         derivedStateOf {
-            val locations = allLocations.filter {
+            val locations = allLocations?.filter {
                 it.id !in selectedLocations
-            }
+            } ?: listOf()
             val search = search
             if(search != null)
                 locations.filteredWith(search, { LocationFormatting.formatAddress(it, true) }){ it.name }
@@ -79,7 +79,7 @@ internal fun MultipleLoctionBar(
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             selectedLocations.forEach { person ->
-                val decPerson = allLocations.firstOrNull { it.id == person }
+                val decPerson = allLocations?.firstOrNull { it.id == person }
                 Chip({
                     selectedLocations.remove(person)
                     updateLocations(selectedLocations.toSet())

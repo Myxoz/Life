@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.myxoz.life.feature.socialgraph.RenderableSocialGraph.Companion.rotateBy
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.presentation.time.formatDuration
 import com.myxoz.life.storage.api.syncables.PersonSyncable
 import kotlinx.coroutines.flow.Flow
@@ -74,12 +74,12 @@ internal fun SocialGraphGraph(
 
     // 3. Rendering
     val textPaint = Paint().apply {
-        color = MaterialTheme.colorScheme.primary.toArgb()
+        color = Theme.primary.toArgb()
         textSize = SocialGraphVisual.NodeState.INITIALFONTSIZE
         textAlign = Paint.Align.CENTER
     }
     val relevantEdgeTextPaint = Paint().apply {
-        color = MaterialTheme.colorScheme.secondary.toArgb()
+        color = Theme.secondary.toArgb()
         textSize = 30f
         textAlign = Paint.Align.CENTER
     }
@@ -89,7 +89,7 @@ internal fun SocialGraphGraph(
     val edgeAnimations = remember {
         mutableStateMapOf<SocialGraph.EdgeKey, SocialGraphVisual.EdgeState>()
     }
-    @Suppress("LocalVariableName") val CurrentTheme = MaterialTheme.colorScheme
+    @Suppress("LocalVariableName") val CurrentTheme = Theme
     LaunchedEffect(socialGraph.selectedNode, socialGraph.renderedNodes.keys, socialGraph.edges.keys) {
         val selectedNode = socialGraph.selectedNode
         val nodeSelected = selectedNode != null

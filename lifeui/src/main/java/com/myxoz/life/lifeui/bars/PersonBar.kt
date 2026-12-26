@@ -3,7 +3,6 @@ package com.myxoz.life.lifeui.bars
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,17 +19,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.myxoz.life.core.filteredWith
 import com.myxoz.life.lifecore.NavPath
-import com.myxoz.life.lifeui.providers.LocalNavigation
-import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.components.Chip
 import com.myxoz.life.lifeui.components.ImeActionClicked
 import com.myxoz.life.lifeui.components.InputField
 import com.myxoz.life.lifeui.components.RowChip
+import com.myxoz.life.lifeui.providers.LocalNavigation
+import com.myxoz.life.lifeui.providers.Theme
 import com.myxoz.life.lifeui.theme.FontSize
 import com.myxoz.life.lifeui.theme.TypoStyle
 
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PersonBar(
     peopleCollector: PeopleProvider,
@@ -41,8 +39,8 @@ fun PersonBar(
 ) {
     val nav = LocalNavigation.current
     val allPeople by peopleCollector.allPeopleFlow.collectAsState(listOf())
-    var selectedPeople = remember { defaultSelectedPeople }
-    var more by remember { mutableStateOf(if(isMoreEvent) defaultMore else false) }
+    var selectedPeople by remember { mutableStateOf(defaultSelectedPeople) }
+    var more by remember { mutableStateOf(isMoreEvent && defaultMore) }
     var search: String? by remember {
         mutableStateOf(null)
     }

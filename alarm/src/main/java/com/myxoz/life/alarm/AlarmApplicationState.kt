@@ -2,8 +2,10 @@ package com.myxoz.life.alarm
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.myxoz.life.core.minus
 import com.myxoz.life.lifecore.android.AlarmScheduler
+import com.myxoz.life.lifecore.flows.subscribeToColdFlow
 import com.myxoz.life.lifeui.bars.LocationProvider
 import com.myxoz.life.storage.api.syncables.SyncedEvent
 import com.myxoz.life.storage.interfaces.CalendarInterface
@@ -42,5 +44,5 @@ class AlarmApplicationState(
         alarmSound.value = it.cached
     }
 
-    override val allLocationsFlow = locationInterface.getAllLocations()
+    override val allLocationsFlow = locationInterface.getAllLocations().subscribeToColdFlow(viewModelScope, null)
 }
